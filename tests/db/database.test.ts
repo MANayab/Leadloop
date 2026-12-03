@@ -36,9 +36,9 @@ describe.skipIf(!databaseAvailable)("PostgreSQL database foundation", () => {
 
     const rows = await getDb().select().from(plans);
     expect(rows.map((row) => row.key).sort()).toEqual(["free", "pro"]);
-    expect(rows.every((row) => row.limitsStatus === "pending" && Object.keys(row.limits).length === 0)).toBe(
-      true,
-    );
+    expect(
+      rows.every((row) => row.limitsStatus === "pending" && Object.keys(row.limits).length === 0),
+    ).toBe(true);
   });
 
   it("enforces unique plan keys", async () => {

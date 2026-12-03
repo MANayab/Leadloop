@@ -5,14 +5,16 @@ const initialPlans = [
   {
     key: "free",
     name: "Free",
-    description: "Free plan placeholder. Limits and entitlements are pending Product Owner decision.",
+    description:
+      "Free plan placeholder. Limits and entitlements are pending Product Owner decision.",
     limits: {},
     limitsStatus: "pending",
   },
   {
     key: "pro",
     name: "Pro",
-    description: "Pro plan placeholder. Limits and entitlements are pending Product Owner decision.",
+    description:
+      "Pro plan placeholder. Limits and entitlements are pending Product Owner decision.",
     limits: {},
     limitsStatus: "pending",
   },
