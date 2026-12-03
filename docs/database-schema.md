@@ -42,9 +42,9 @@
 
 ## Plan catalogue
 
-The initial `plans` rows represent Free and Pro plan identifiers only. All quota/feature values are placeholders labelled **Product Owner decision pending**. They must not be treated as approved pricing, limits or entitlements. Enforcement is out of scope for M2.
+The global `plans` catalogue currently contains only the `free` and `pro` identifiers. Its columns are `id` (UUID), `key` (unique), `name`, `description`, `limits` (JSONB), `limits_status`, `is_active`, `created_at`, and `updated_at`. The seed inserts the two identifiers with empty `limits` and `limits_status = pending`; conflict handling does nothing so rerunning the seed does not overwrite later catalogue edits. All quota/feature values are placeholders labelled **Product Owner decision pending**. They must not be treated as approved pricing, limits or entitlements. Enforcement is out of scope for M2.
 
-## Operational safety
+## Running database tasks\n\n- Set a local, non-production `DATABASE_URL` before running database commands.\n- Apply committed migrations with `pnpm db:migrate`; seed the catalogue with `pnpm db:seed`. Both commands require a reachable PostgreSQL database.\n- CI provisions a fresh ephemeral PostgreSQL service, applies migrations, seeds the catalogue, then runs the database integration tests.\n\n## Operational safety
 
 - Keep connection strings and credentials out of source, logs, test snapshots and error responses.
 - Health responses expose only a minimal status; never return SQL errors, hostnames, credentials, stack traces or database metadata.
