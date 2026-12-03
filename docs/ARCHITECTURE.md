@@ -1,34 +1,36 @@
 # Architecture
 
-## Current foundation
+## M0 foundation
 
 - Next.js App Router with React Server Components by default.
-- TypeScript strict mode.
-- Tailwind CSS v4 for the application shell.
-- Zod schemas at input boundaries.
-- Server-only environment access in `src/lib/env.ts`.
-- Vitest for deterministic unit tests.
+- Strict TypeScript configuration.
+- Tailwind CSS v4.
+- Server-only environment parsing with Zod.
+- ESLint flat configuration and Prettier.
+- Vitest for the foundation test.
+- GitHub Actions CI with read-only repository permissions.
 
-## Current limitations
+## M0 boundary
 
-The dashboard is a static preview with in-file sample records. It has no persistence, user identity, tenant boundary, server actions, API routes, or external integrations. Do not use it to store or process real customer information.
+The home route is a static placeholder only. This milestone contains no product UI, sample data, persistence, authentication, tenant model, API routes, server actions, or third-party integrations.
 
-## Target system boundaries
+## Future design decisions
 
-The intended product workflow is Enquiry → Lead → Follow-up → Quotation → Payment. Before implementing persistent workflows, select and document:
+Before introducing customer data or workflows, document and review:
 
 1. Database and migration strategy.
 2. Authentication and session management.
-3. Tenant isolation and authorization model.
-4. Audit logging and data retention.
-5. WhatsApp provider, consent, templates, and webhook verification.
-6. Payment provider and reconciliation model.
+3. Tenant isolation and authorization.
+4. Audit logging, retention, export, and deletion.
+5. Messaging and email provider boundaries.
+6. Payment provider and reconciliation.
+7. Hosting, backups, observability, and incident response.
 
 ## Engineering rules
 
-- Validate all untrusted input on the server.
+- Validate untrusted input on the server.
 - Enforce tenant ownership in every data access path.
 - Keep provider credentials server-side.
-- Make webhook handlers idempotent and verify signatures.
+- Verify webhook signatures and make handlers idempotent.
 - Never trust client-supplied prices, ownership, or payment state.
-- Add tests for authorization boundaries and tenant isolation before shipping data features.
+- Add authorization and tenant-isolation tests before shipping data features.

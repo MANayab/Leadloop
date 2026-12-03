@@ -17,7 +17,7 @@ jobs:
   quality:
     name: Quality checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -32,9 +32,21 @@ jobs:
         with:
           node-version: 24
 
-      # The initial PR bootstraps dependency resolution; frozen installs follow with the lockfile.
+      # Bootstrap only: generate the lockfile in this run so it can be reviewed
+      # and committed. The normal frozen install is still exercised below.
+      - name: Generate lockfile for review
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+
+      - name: Upload generated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: pnpm-lockfile-bootstrap
+          path: pnpm-lock.yaml
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Lint
         run: pnpm lint
@@ -44,6 +56,9 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: Format check
+        run: pnpm format:check
 
       - name: Production build
         run: pnpm build

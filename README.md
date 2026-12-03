@@ -1,41 +1,33 @@
 # Leadloop
 
-Leadloop is a free-first, WhatsApp-first lead-to-payment CRM for small businesses and independent service providers.
+Leadloop is the working name for a free-first, WhatsApp-first lead-to-payment CRM concept for small businesses and independent service providers. The name has a known naming-conflict risk; it is not trademark, domain, company-name, or app-store cleared.
 
-**Core workflow:** Enquiry → Lead → Follow-up → Quotation → Payment
+**Intended workflow:** Enquiry → Lead → Follow-up → Quotation → Payment
 
-The product is being built in reviewed milestones. The current branch establishes the application foundation and a clearly labelled dashboard preview; it does not yet connect to a database, authenticate users, send WhatsApp messages, issue quotations, or process payments.
+## Current milestone: M0
 
-## Current status
+This repository currently contains foundation scaffolding only:
 
-- [x] Next.js App Router application shell
-- [x] Responsive dashboard preview with sample data clearly labelled
-- [x] Strict TypeScript configuration
-- [x] Tailwind CSS v4
-- [x] Server-only Zod environment validation
-- [x] Lead input schema with unit tests
-- [x] ESLint flat configuration and Prettier
-- [x] GitHub Actions quality workflow
-- [ ] Reproducible dependency lockfile and frozen CI install
-- [ ] Database, authentication, and tenant isolation
-- [ ] Persistent lead and follow-up workflows
-- [ ] WhatsApp integration and payment workflows
+- Next.js App Router and React
+- Strict TypeScript
+- Tailwind CSS v4
+- Server-only Zod environment validation
+- ESLint and Prettier
+- Vitest foundation test
+- GitHub Actions quality checks
+- Architecture, security, and decision records
 
-## Technology
+The home page is a static placeholder. There is no product UI, sample customer data, database, authentication, CRM workflow, WhatsApp integration, email sending, payment processing, or deployment configuration.
+
+## Requirements
 
 - Node.js 24+
 - pnpm 12.26.0
-- Next.js 16 App Router
-- React 19
-- TypeScript 6
-- Tailwind CSS 4
-- Zod 4
-- Vitest 5
 
 ## Local development
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 cp .env.example .env.local
 pnpm dev
 ```
@@ -52,13 +44,12 @@ pnpm build
 pnpm format:check
 ```
 
-## Project decisions
+## Documentation
 
-Architecture, security boundaries, and unresolved product decisions are documented in [docs/](docs/).
+- [Architecture](docs/ARCHITECTURE.md)
+- [Decisions and open questions](docs/decisions.md)
+- [Security](docs/SECURITY.md)
 
-## Security
+## Repository governance
 
-- Never commit real credentials or customer data.
-- Keep secrets in deployment environment variables.
-- Treat the dashboard data as demonstration content, not customer records.
-- Do not connect third-party services without a documented security and privacy review.
+Work proceeds through reviewed milestones and pull requests. M0 is foundation only. Do not add database, authentication, tenant, CRM, messaging, email, or payment functionality as part of M0.

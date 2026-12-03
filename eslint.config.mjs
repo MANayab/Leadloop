@@ -7,10 +7,4 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  {
-    files: ["**/*.{js,mjs,cjs,ts,tsx}"],
-    rules: {
-      "no-console": "warn",
-    },
-  },
 );

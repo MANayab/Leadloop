@@ -1,22 +1,20 @@
 # Security
 
-## Baseline
+## M0 baseline
 
-- Repository is private-data-safe: no real secrets or customer data belong in source control.
-- `.env.example` contains placeholders only.
-- Server environment parsing is isolated behind the `server-only` package.
+- No secrets or customer records are stored in this repository.
+- `.env.example` contains non-secret configuration placeholders only.
+- Server environment access is guarded by the `server-only` package.
 - Baseline response headers disable MIME sniffing, framing, and unnecessary browser permissions.
-- GitHub Actions uses read-only repository permissions for CI.
+- GitHub Actions has `contents: read` permissions only.
 
 ## Before production data
 
-- Choose an authentication provider and threat model.
-- Define tenant isolation and authorization tests.
-- Add CSRF/origin protections appropriate to the chosen request model.
+- Define authentication, authorization, and tenant-isolation threat models.
 - Add rate limits and abuse controls.
-- Define audit events and retention/deletion procedures.
-- Verify webhook signatures and idempotency.
-- Review dependency and container/build supply-chain risks.
+- Define audit events and data retention/deletion procedures.
+- Verify messaging and payment webhook signatures and idempotency.
+- Review dependency, build, and supply-chain risks.
 - Publish privacy disclosures and incident-response procedures.
 
 ## Reporting
