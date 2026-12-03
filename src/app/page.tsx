@@ -120,7 +120,7 @@ export default function HomePage() {
         <div className="content-wrap">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Thursday, December 4, 2026</p>
+              <p className="text-sm font-medium text-indigo-600">Friday, December 4, 2026</p>
               <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">Good morning.</h1>
               <p className="mt-2 text-sm text-slate-500">Here&apos;s what&apos;s happening with your business today.</p>
             </div>
