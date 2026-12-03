@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from "vitest";\n\nvi.mock("server-only", () => ({}));
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 import { createHealthResponse } from "../../src/app/api/health/route";
 
