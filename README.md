@@ -35,21 +35,36 @@ pnpm dev
 
 Open http://localhost:3000.
 
+## Troubleshooting
+
+Next.js uses Turbopack by default for development. Turbopack may not be supported on some platform and architecture combinations, including Android/arm64 environments running under Termux. Android is not an officially supported development target for this project.
+
+If `pnpm dev` fails with a Turbopack platform or WASM-bindings error, try the Webpack development command:
+
+```bash
+pnpm dev:webpack
+```
+
+Webpack may run more slowly, particularly when the environment relies on WebAssembly bindings. This is a compatibility workaround, not a claim of full Android support.
+
 ## Quality checks
 
 ```bash
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm build
 pnpm format:check
+pnpm build
 ```
+
+To apply Prettier formatting locally, run `pnpm format`. CI runs the matching non-mutating `pnpm format:check` script.
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Decisions and open questions](docs/decisions.md)
 - [Security](docs/SECURITY.md)
+- [Repository governance](docs/repo-governance.md)
 
 ## Repository governance
 
