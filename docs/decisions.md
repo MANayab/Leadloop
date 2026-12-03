@@ -57,3 +57,10 @@ The CI run linked from PR #1 is the evidence for resolver compatibility and exec
 ## Decision process
 
 Record context, options, trade-offs, selection, and consequences before implementing decisions that affect customer data, recurring cost, security, or vendor lock-in.
+
+
+## M0.1 — repository safeguards
+
+- **Branch protection status:** Not verified or changed by the agent. The Product Owner must manually configure and verify protection for `main`, required status checks, up-to-date branches, force-push/deletion restrictions, bypass policy, and agent direct-push restrictions. Secret scanning and push protection availability and enablement are also unverified.
+- **CI trigger change:** The existing CI workflow now runs on pull requests targeting `main` and on pushes to `main`. The stable required-check job name is `Quality checks`; CI retains `contents: read`, uses concurrency cancellation, and has a 20-minute job timeout.
+- **Merge authorization:** No merge without explicit Product Owner approval. A passing CI run or draft/ready status does not constitute merge authorization.
