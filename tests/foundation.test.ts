@@ -10,8 +10,6 @@ describe("server environment schema", () => {
   });
 
   it("rejects an empty application name", () => {
-    expect(
-      envSchema.safeParse({ NODE_ENV: "test", APP_NAME: " " }).success,
-    ).toBe(false);
+    expect(envSchema.safeParse({ NODE_ENV: "test", APP_NAME: " " }).success).toBe(false);
   });
 });
