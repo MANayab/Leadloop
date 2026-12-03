@@ -12,6 +12,7 @@ Leadloop is intended to be WhatsApp-first, but the initial MVP should avoid the 
 ## MVP: assisted mode
 
 **Recommendation:** Initial MVP uses:
+
 - A click-to-chat link generated from a validated phone number and prefilled message text.
 - Copyable message templates for enquiry response, follow-up, quotation and payment reminder.
 - A user-controlled action to open WhatsApp, review/edit the message and send it manually.

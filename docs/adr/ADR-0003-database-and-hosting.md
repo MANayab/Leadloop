@@ -41,12 +41,12 @@ Leadloop is intended to become a commercial SaaS. The M0 repository is a Next.js
 
 **Estimate — USD/month, before taxes, domain, email, monitoring, support, backups not included in provider allowance, and variable egress:**
 
-| Component | Low scenario | Higher early-use scenario |
-|---|---:|---:|
-| Vercel Pro | $20 | $20 |
+| Component           |                 Low scenario |      Higher early-use scenario |
+| ------------------- | ---------------------------: | -----------------------------: |
+| Vercel Pro          |                          $20 |                            $20 |
 | Neon Launch compute | 10 CU-hours × $0.106 = $1.06 | 250 CU-hours × $0.106 = $26.50 |
-| Neon storage | 1 GB × $0.35 = $0.35 | 10 GB × $0.35 = $3.50 |
-| **Subtotal** | **about $21.41** | **about $50.00** |
+| Neon storage        |         1 GB × $0.35 = $0.35 |          10 GB × $0.35 = $3.50 |
+| **Subtotal**        |             **about $21.41** |               **about $50.00** |
 
 **Estimate assumptions:** One production project, one primary database compute, no additional paid branches, no read replicas, storage at stated levels, and modest traffic. Neon rates are source-verified; the usage volumes are illustrative estimates, not forecasts or plan guarantees. Taxes, egress above allowance, restore history, logging, domain, email, support and any separate worker/queue service are excluded. The total is not a quote.
 

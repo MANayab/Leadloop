@@ -22,6 +22,7 @@ The Product Owner selected “Leadloop” as the working product name. Existing 
 ## Three alternative names to evaluate
 
 These are brainstorming candidates only, not availability-checked, searched, recommended as legally safe or cleared:
+
 - **LeadNest**
 - **LoopDesk**
 - **FollowMint**
@@ -39,6 +40,7 @@ Before choosing any candidate, search exact, phonetic and confusingly similar ma
 ## Product and engineering readiness checklist
 
 **Recommendation — map to the Act and Rules with Indian counsel before production:**
+
 - Identify whether Leadloop acts as Data Fiduciary for account, billing, telemetry and product data, and whether customer businesses are Data Fiduciaries for their own lead/customer records while Leadloop acts as processor under contract.
 - Maintain a data inventory, purpose register, lawful-use/consent basis, notice text and evidence of consent/withdrawal where consent is used.
 - Provide clear notices, accessible rights request channels and a grievance contact/process.

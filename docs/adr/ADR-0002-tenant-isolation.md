@@ -16,6 +16,7 @@ Leadloop is a multi-tenant CRM. Leads, contacts, follow-ups, quotations, payment
 **Recommendation:** Use one shared schema and place a non-null `organization_id` on every tenant-owned table. Enforce organization-scoped foreign keys and unique constraints where appropriate. All tenant queries and mutations go through a server-only DAL.
 
 **Recommendation — schema invariants:**
+
 - Every tenant-owned row has a non-null organization ID.
 - Composite foreign keys include organization ID where a child must belong to the same tenant as its parent (for example, lead_id + organization_id).
 - Unique constraints for tenant-scoped values include organization ID.
@@ -36,6 +37,7 @@ Leadloop is a multi-tenant CRM. Leads, contacts, follow-ups, quotations, payment
 **Verified:** PostgreSQL RLS policies can restrict which rows are visible or modifiable by normal queries. When RLS is enabled and no applicable policy allows an operation, access is denied by default. Table owners and roles with BYPASSRLS can bypass policies unless the configuration is designed to prevent that. [PostgreSQL Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) (accessed 2026-12-04).
 
 **Recommendation:** Treat RLS as a later defense-in-depth layer, not a replacement for the DAL. Before enabling it:
+
 - use a non-owner, non-BYPASSRLS application database role;
 - set tenant context transaction-locally, never as a pooled connection's persistent session state;
 - define policies for SELECT, INSERT, UPDATE and DELETE, including WITH CHECK semantics;

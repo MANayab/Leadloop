@@ -13,20 +13,20 @@ Leadloop is free-first with optional paid capabilities. Exact limits, price and 
 
 <small>All values are **PLACEHOLDERS**. They must not be presented publicly or encoded into product code until approved.</small>
 
-| Entitlement | Free (placeholder) | Pro (placeholder) |
-|---|---:|---:|
-| Organizations per user | 1 | 3 |
-| Members per organization | 2 | 10 |
-| Active leads | 100 | 2,000 |
-| Monthly quotations | 20 | 500 |
-| Follow-up reminders | Unlimited in-app | Unlimited in-app |
-| Data export | CSV, manual | CSV + full history |
-| Activity history retention | 90 days | 2 years |
-| Custom fields | 3 | 20 |
-| Email digest | 1 weekly digest | Daily or weekly |
-| WhatsApp | Assisted mode only | Assisted mode only initially |
-| Cloud API automation | Not included | Not included in initial Pro proposal |
-| Support | Community/email best effort | Priority email (capacity-dependent) |
+| Entitlement                |          Free (placeholder) |                    Pro (placeholder) |
+| -------------------------- | --------------------------: | -----------------------------------: |
+| Organizations per user     |                           1 |                                    3 |
+| Members per organization   |                           2 |                                   10 |
+| Active leads               |                         100 |                                2,000 |
+| Monthly quotations         |                          20 |                                  500 |
+| Follow-up reminders        |            Unlimited in-app |                     Unlimited in-app |
+| Data export                |                 CSV, manual |                   CSV + full history |
+| Activity history retention |                     90 days |                              2 years |
+| Custom fields              |                           3 |                                   20 |
+| Email digest               |             1 weekly digest |                      Daily or weekly |
+| WhatsApp                   |          Assisted mode only |         Assisted mode only initially |
+| Cloud API automation       |                Not included | Not included in initial Pro proposal |
+| Support                    | Community/email best effort |  Priority email (capacity-dependent) |
 
 **Estimate:** No price is proposed in this ADR because willingness-to-pay and support cost have not been validated. Do not infer a price from competitor pricing.
 
@@ -43,6 +43,7 @@ Begin with hard caps for scarce resources (members, active leads, monthly quotat
 ## Enforcement design
 
 **Recommendation — server-side entitlement service:**
+
 - Store the current plan and entitlement version on the organization, not in client-controlled state.
 - Resolve plan from trusted billing/subscription records; never accept plan or quota values from a request payload.
 - Define a central typed entitlement registry with units, limits, reset windows and feature flags.

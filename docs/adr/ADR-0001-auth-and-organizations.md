@@ -31,18 +31,19 @@ Leadloop needs individual identities and organization workspaces. One person may
 
 ## Proposed role model
 
-| Role | Proposed authority | Important boundary |
-|---|---|---|
-| owner | Full organization control; billing/plan ownership; transfer/delete organization | Exactly one active owner unless an explicit ownership-transfer workflow is approved |
-| admin | Manage members, settings and CRM records | Cannot transfer ownership, delete organization, or change billing owner |
-| member | Work with leads, follow-ups, quotations and payments according to assigned operational permissions | No member administration or billing |
-| viewer (later) | Read-only access to explicitly permitted CRM records and reports | Must not create, update, delete, export sensitive data, send messages, or change settings by default |
+| Role           | Proposed authority                                                                                 | Important boundary                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| owner          | Full organization control; billing/plan ownership; transfer/delete organization                    | Exactly one active owner unless an explicit ownership-transfer workflow is approved                  |
+| admin          | Manage members, settings and CRM records                                                           | Cannot transfer ownership, delete organization, or change billing owner                              |
+| member         | Work with leads, follow-ups, quotations and payments according to assigned operational permissions | No member administration or billing                                                                  |
+| viewer (later) | Read-only access to explicitly permitted CRM records and reports                                   | Must not create, update, delete, export sensitive data, send messages, or change settings by default |
 
 **Recommendation:** Start with owner/admin/member, but define an application permission matrix independent of UI labels. Do not assume the plugin's default member read-only semantics are the intended sales-member permissions; define and test explicit CRM permissions. Treat viewer as a future custom role with read-only permissions, not as an alias for member.
 
 ## Session and Next.js authorization design
 
 **Recommendation:**
+
 1. Resolve the session on the server for each protected request.
 2. Resolve the requested organization ID from a validated route/action input, then verify the authenticated user is an active member of that organization.
 3. Resolve the member's current role/permissions from trusted server-side data; never trust a client-supplied role, active organization, plan, or owner flag.
