@@ -1,4 +1,4 @@
-import { checkDatabaseConnection } from "@/lib/db";
+import { checkDatabaseConnection } from "../../../lib/db";
 
 export async function createHealthResponse(check: () => Promise<unknown>) {
   try {
