@@ -1,6 +1,6 @@
 import "server-only";
 
-import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { sql } from "drizzle-orm";\nimport { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
 import * as schema from "./schema";
@@ -31,7 +31,7 @@ export function getDb() {
 }
 
 export async function checkDatabaseConnection() {
-  await getDb().execute("select 1");
+  await getDb().execute(sql`select 1`);
 }
 
 export async function closeDatabaseConnection() {
