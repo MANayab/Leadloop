@@ -39,11 +39,22 @@ jobs:
       - name: Generate lockfile for review
         run: pnpm install --lockfile-only --no-frozen-lockfile
 
-      - name: Upload generated lockfile
+      # Temporary bootstrap: commit these formatter corrections and the generated lockfile,
+      # then remove this step and artifact upload before the final M0 verification run.
+      - name: Apply formatting corrections
+        run: pnpm exec prettier --write src/app/layout.tsx src/app/page.tsx src/lib/env.ts tests/foundation.test.ts tsconfig.json
+
+      - name: Upload M0 bootstrap files
         uses: actions/upload-artifact@v4
         with:
-          name: pnpm-lockfile-bootstrap
-          path: pnpm-lock.yaml
+          name: m0-bootstrap-files
+          path: |
+            pnpm-lock.yaml
+            src/app/layout.tsx
+            src/app/page.tsx
+            src/lib/env.ts
+            tests/foundation.test.ts
+            tsconfig.json
           if-no-files-found: error
           retention-days: 1
 
