@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";\n\nvi.mock("server-only", () => ({}));
 import { sql } from "drizzle-orm";
 
 import { closeDatabaseConnection, getDb } from "../../src/lib/db";
