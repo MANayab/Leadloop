@@ -28,6 +28,20 @@ The product direction is WhatsApp-first, but M0 includes no WhatsApp SDK, API, p
 
 The intended original M0 branch name was `feat/m0-foundation`. PR #1 currently uses `feat/m0-production-foundation`. This is a naming deviation only; the branch is retained to honor the instruction to correct the existing PR without creating another branch. No other branch is in scope.
 
+## Toolchain versions and compatibility
+
+All direct dependencies are exact-pinned in `package.json` and resolved in `pnpm-lock.yaml` using pnpm 12.26.0. GitHub Actions validated the package resolution and frozen installation.
+
+- **Next.js 16.5.0 + React/React DOM 19.3.1:** the selected App Router and React runtime versions resolved together in the lockfile and passed the production build.
+- **TypeScript 6.0.3:** deliberately pinned below 6.1. Next 16.5's TypeScript integration and `typescript-eslint@8.74.0` both declare a compatible TypeScript range ending before 6.1; TypeScript 7 is therefore not used.
+- **ESLint 10.16.0 + `@eslint/js@10.0.1` + `typescript-eslint@8.74.0`:** the flat-config stack has compatible ESLint 10 peer ranges. The project does not add `eslint-config-next`: its bundled React/import/accessibility plugin dependency tree has narrower ESLint peer ranges, so M0 uses the compatible core JavaScript and TypeScript flat configs without introducing peer overrides.
+- **Tailwind CSS 4.3.5 + `@tailwindcss/postcss@4.3.5` + PostCSS 8.5.34:** the Tailwind v4 PostCSS integration is used as a matched version pair.
+- **Vitest 5.1.2 + Vite 8.4.1:** Vitest 5.1.2 accepts Vite 8; both run on the Node 24 CI runtime.
+- **Prettier 3.10.1:** pinned to the prior stable release instead of 3.10.2, which was less than the registry release-age window at initial resolution and caused pnpm to generate an unnecessary workspace exception.
+- **Node.js 24 / pnpm 12.26.0:** CI runs Node 24 and verifies the exact pnpm version before frozen installation.
+
+The CI run linked from PR #1 is the evidence for resolver compatibility and executable checks. Exact pins and the committed lockfile keep subsequent installs reproducible.
+
 ## Open decisions — do not silently assume
 
 - Database provider, hosting region, backups, and migration strategy.
