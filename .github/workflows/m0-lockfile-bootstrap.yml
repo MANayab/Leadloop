@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # One-time bootstrap: this workflow is removed after the lockfile is committed.
   commit-foundation-artifacts:
     name: Commit generated lockfile and formatting
     if: ${{ !contains(github.event.head_commit.message, '[skip lockfile bootstrap]') }}
