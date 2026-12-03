@@ -23,6 +23,7 @@ The home page is a static placeholder. There is no product UI, sample customer d
 
 - Node.js 24+
 - pnpm 12.26.0
+- Committed pnpm lockfile; use frozen installs for reproducibility
 
 ## Local development
 
