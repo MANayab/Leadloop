@@ -1,13 +1,17 @@
 ## Scope
+
 <!-- What is included? What is explicitly excluded? -->
 
 ## Files changed
+
 <!-- List the paths changed and why. -->
 
 ## Dependencies added
+
 <!-- List new dependencies and exact versions, or write "None". -->
 
 ## Tests run
+
 <!-- List commands and outcomes. Do not claim checks that were not run. -->
 
 ## Security checklist
