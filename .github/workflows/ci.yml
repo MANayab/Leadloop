@@ -3,8 +3,6 @@ name: CI
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [feat/m0-production-foundation]
 
 permissions:
   contents: read
