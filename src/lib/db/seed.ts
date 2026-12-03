@@ -16,7 +16,7 @@ const initialPlans = [
     limits: {},
     limitsStatus: "pending",
   },
-] as const;
+];
 
 export async function seedPlans() {
   await getDb().insert(plans).values(initialPlans).onConflictDoNothing({
