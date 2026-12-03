@@ -12,7 +12,7 @@ describe.skipIf(!databaseAvailable)("PostgreSQL database foundation", () => {
     await closeDatabaseConnection();
   });
 
-  it("applies the initial migration to an empty database", async () => {
+  it("exposes the plans table after the clean-database migration step", async () => {
     const result = await getDb().execute<{ table_name: string }>(
       sql`select table_name from information_schema.tables where table_schema = 'public' and table_name = 'plans'`,
     );
