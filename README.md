@@ -62,6 +62,7 @@ To apply Prettier formatting locally, run `pnpm format`. CI runs the matching no
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Architecture Decision Records (Proposed)](docs/adr/README.md)
 - [Decisions and open questions](docs/decisions.md)
 - [Security](docs/SECURITY.md)
 - [Repository governance](docs/repo-governance.md)
