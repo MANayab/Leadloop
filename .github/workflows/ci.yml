@@ -31,6 +31,7 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
+          package-manager-cache: false
 
       # Bootstrap only: generate the lockfile in this run so it can be reviewed
       # and committed. The normal frozen install is still exercised below.
