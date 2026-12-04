@@ -61,11 +61,11 @@ Prove cross-tenant denial for follow-up reads/mutations; member assignment restr
 
 The merged M7 baseline tests cover integer-paise calculations, quotation and invoice snapshots, partial payments, overpayment rejection, void behavior and cross-tenant denial. Product Owner acceptance is still pending.
 
-Additional hardening tests are not yet implemented and must be added in a separate M7 hardening PR:
+The M7 hardening draft PR adds automated tests for the following; CI and review must pass on its exact final head before these controls are considered merged:
 
-- Race-safe, gapless quotation (`QTN-YYYY-YY-NNNN`) and invoice (`INV-YYYY-YY-NNNN`) numbering, reset on the 1 April–31 March financial-year boundary; verify that a rolled-back transaction consumes no number and concurrent creation cannot duplicate or skip committed numbers.
+- Race-safe, gapless per-organization quotation (`QTN-YYYY-YY-NNNN`) and invoice (`INV-YYYY-YY-NNNN`) numbering by document type and financial year; organization timezone determines the 1 April–31 March boundary. Verify rollback reuse and concurrent creation.
 - Payment idempotency: replaying the same idempotency key must not create a second payment or alter the balance twice; conflicting reuse must be rejected safely.
-- Payment reversal: append-only reversal/audit events, authorization, reason and immutable original payment history.
+- Payment reversal: full/partial reversal rows, owner/admin authorization, mandatory reason, immutable original payment history and database-protected append-only audit events.
 - Concurrent-payment integration test: submit two independent payments concurrently against an invoice whose remaining balance can accept only one; verify no overpayment, no lost update and correct persisted ledger/balance.
 - Prove no customer PII, payment references or secrets appear in captured logs for success and failure paths.
 
