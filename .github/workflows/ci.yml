@@ -55,15 +55,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Temporary Prettier diagnostic
-        run: |
-          pnpm exec prettier --write src/app/components/finance-panel.tsx src/lib/db/schema.ts src/lib/finance/dal.ts tests/finance/finance-dal.test.ts
-          for file in src/app/components/finance-panel.tsx src/lib/db/schema.ts src/lib/finance/dal.ts tests/finance/finance-dal.test.ts; do
-            echo "=== BEGIN FORMATTED FILE: $file ==="
-            cat "$file"
-            echo "=== END FORMATTED FILE: $file ==="
-          done
-
       - name: Apply database migrations
         run: pnpm db:migrate
 
