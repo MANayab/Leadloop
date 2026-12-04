@@ -11,10 +11,7 @@ import { AccessDeniedError } from "../../src/lib/auth/errors";
 import { getActiveOrganizationContext } from "../../src/lib/auth/session";
 import { closeDatabaseConnection, getDb } from "../../src/lib/db";
 import { followups, leads, member, organization, user } from "../../src/lib/db/schema";
-import {
-  archiveLead,
-  updateLead,
-} from "../../src/lib/leads/dal";
+import { archiveLead, updateLead } from "../../src/lib/leads/dal";
 import {
   completeFollowUp,
   createOrRescheduleFollowUp,
@@ -104,7 +101,13 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
       .insert(leads)
       .values([
         { id: ids.leadA, organizationId: ids.orgA, name: "Lead A", createdBy: ids.userA },
-        { id: ids.leadOtherAssigned, organizationId: ids.orgA, name: "Other assignee lead", assignedTo: ids.memberA2, createdBy: ids.userA },
+        {
+          id: ids.leadOtherAssigned,
+          organizationId: ids.orgA,
+          name: "Other assignee lead",
+          assignedTo: ids.memberA2,
+          createdBy: ids.userA,
+        },
         { id: ids.leadB, organizationId: ids.orgB, name: "Lead B", createdBy: ids.userB },
         { id: ids.leadWon, organizationId: ids.orgA, name: "Won lead", createdBy: ids.userA },
         { id: ids.leadLost, organizationId: ids.orgA, name: "Lost lead", createdBy: ids.userA },
@@ -167,9 +170,7 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
     await expect(createOrRescheduleFollowUp(input(ids.leadB))).rejects.toBeInstanceOf(
       AccessDeniedError,
     );
-    await expect(completeFollowUp({ id: ids.followUpB })).rejects.toBeInstanceOf(
-      AccessDeniedError,
-    );
+    await expect(completeFollowUp({ id: ids.followUpB })).rejects.toBeInstanceOf(AccessDeniedError);
     await expect(
       snoozeFollowUp({ id: ids.followUpB, dueAt: "2026-12-07T04:30:00.000Z" }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
@@ -190,9 +191,7 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
         dueAt: "2026-12-08T04:30:00.000Z",
       }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
-    await expect(getTodayOverview({ scope: "everyone" })).rejects.toBeInstanceOf(
-      AccessDeniedError,
-    );
+    await expect(getTodayOverview({ scope: "everyone" })).rejects.toBeInstanceOf(AccessDeniedError);
     await expect(createOrRescheduleFollowUp(input(ids.leadOtherAssigned))).rejects.toBeInstanceOf(
       AccessDeniedError,
     );
@@ -287,9 +286,15 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
           ids.leadArchived,
         ]),
       );
-    await db().delete(member).where(inArray(member.id, [ids.memberA, ids.memberA2, ids.memberB]));
-    await db().delete(organization).where(inArray(organization.id, [ids.orgA, ids.orgB]));
-    await db().delete(user).where(inArray(user.id, [ids.userA, ids.userA2, ids.userB]));
+    await db()
+      .delete(member)
+      .where(inArray(member.id, [ids.memberA, ids.memberA2, ids.memberB]));
+    await db()
+      .delete(organization)
+      .where(inArray(organization.id, [ids.orgA, ids.orgB]));
+    await db()
+      .delete(user)
+      .where(inArray(user.id, [ids.userA, ids.userA2, ids.userB]));
     await closeDatabaseConnection();
   });
 });
