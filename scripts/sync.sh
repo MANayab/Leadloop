@@ -30,16 +30,18 @@ pnpm lint
 pnpm typecheck
 pnpm test
 
-# Build-only placeholders stay inside this subshell: they are never persisted,
-# never affect earlier checks, and never replace values supplied by the user.
+# These sentinels are allowed only during Next.js production-build phase.
+# The subshell keeps them out of the caller's environment and all files.
 (
-  if [[ -z "${BETTER_AUTH_URL+x}" ]]; then
+  export LEADLOOP_BUILD_ONLY=1
+
+  if [[ -z "${BETTER_AUTH_URL:-}" ]]; then
     export BETTER_AUTH_URL="http://localhost:3000"
   fi
-  if [[ -z "${BETTER_AUTH_SECRET+x}" ]]; then
+  if [[ -z "${BETTER_AUTH_SECRET:-}" ]]; then
     export BETTER_AUTH_SECRET="leadloop-build-only-placeholder-secret-not-for-runtime-000000000000"
   fi
-  if [[ -z "${DATABASE_URL+x}" ]]; then
+  if [[ -z "${DATABASE_URL:-}" ]]; then
     export DATABASE_URL="postgres://user:pass@localhost:5432/placeholder"
   fi
 
