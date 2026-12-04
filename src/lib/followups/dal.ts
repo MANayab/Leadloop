@@ -5,7 +5,6 @@ import {
   asc,
   desc,
   eq,
-  gte,
   isNull,
   lt,
   notExists,
@@ -211,14 +210,15 @@ export async function listLeadFollowUps(input: unknown) {
 }
 
 export async function getTodayOverview(input: unknown) {
-  const scope = parseInput(todayScopeSchema, input ?? {});
+  const { scope } = parseInput(todayScopeSchema, input ?? {});
   const context = await getContext();
 
   if (scope === "everyone" && context.role === "member") {
     throw new AccessDeniedError();
   }
 
-  const bounds = getTodayBounds();
+  const now = new Date();
+  const bounds = getTodayBounds(now);
   const assignedFilter = scope === "mine" ? eq(followups.assignedTo, context.memberId) : undefined;
   const rows = await getDb()
     .select({
@@ -250,9 +250,9 @@ export async function getTodayOverview(input: unknown) {
     )
     .orderBy(asc(followups.dueAt), asc(followups.id));
 
-  const overdue = rows.filter((row) => classifyFollowUpDue(row.dueAt) === "overdue");
-  const dueToday = rows.filter((row) => classifyFollowUpDue(row.dueAt) === "today");
-  const upcoming = rows.filter((row) => classifyFollowUpDue(row.dueAt) === "upcoming");
+  const overdue = rows.filter((row) => classifyFollowUpDue(row.dueAt, now) === "overdue");
+  const dueToday = rows.filter((row) => classifyFollowUpDue(row.dueAt, now) === "today");
+  const upcoming = rows.filter((row) => classifyFollowUpDue(row.dueAt, now) === "upcoming");
 
   const newLeadAssignedFilter =
     scope === "mine" ? eq(leads.assignedTo, context.memberId) : undefined;
