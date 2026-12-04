@@ -28,6 +28,112 @@ CREATE TABLE "financial_document_sequences" (
 CREATE UNIQUE INDEX "financial_document_sequences_scope_unique"
   ON "financial_document_sequences" ("organization_id", "document_type", "financial_year_start");
 --> statement-breakpoint
+DO $$
+DECLARE
+  document_source record;
+  issue_date_type text;
+  local_issue_date_expression text;
+  number_pattern text;
+BEGIN
+  FOR document_source IN
+    SELECT *
+    FROM (VALUES
+      ('quotations', 'quote_number', 'QTN', 'quotation'),
+      ('invoices', 'invoice_number', 'INV', 'invoice')
+    ) AS sources(table_name, number_column, prefix, document_type)
+  LOOP
+    SELECT data_type
+      INTO issue_date_type
+      FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = document_source.table_name
+       AND column_name = 'issue_date';
+
+    IF issue_date_type = 'date' THEN
+      local_issue_date_expression := 'd.issue_date';
+    ELSIF issue_date_type = 'timestamp with time zone' THEN
+      local_issue_date_expression := '(d.issue_date AT TIME ZONE o.time_zone)';
+    ELSIF issue_date_type = 'timestamp without time zone' THEN
+      local_issue_date_expression :=
+        '(d.issue_date AT TIME ZONE ''UTC'' AT TIME ZONE o.time_zone)';
+    ELSE
+      RAISE EXCEPTION
+        'Unsupported issue_date type on %: %',
+        document_source.table_name,
+        issue_date_type;
+    END IF;
+
+    number_pattern :=
+      '^' || document_source.prefix || '-([0-9]{4})-([0-9]{2})-([0-9]{4})$';
+
+    EXECUTE format(
+      $backfill$
+        INSERT INTO "financial_document_sequences" (
+          "organization_id",
+          "document_type",
+          "financial_year_start",
+          "last_number"
+        )
+        SELECT
+          parsed.organization_id,
+          %L,
+          parsed.derived_financial_year_start,
+          MAX(parsed.sequence_number)
+        FROM (
+          SELECT
+            source_rows.organization_id,
+            source_rows.number_parts[1]::integer
+              AS encoded_financial_year_start,
+            source_rows.number_parts[2]::integer
+              AS encoded_financial_year_end,
+            source_rows.number_parts[3]::integer
+              AS sequence_number,
+            CASE
+              WHEN EXTRACT(MONTH FROM source_rows.local_issue_date) >= 4
+                THEN EXTRACT(YEAR FROM source_rows.local_issue_date)::integer
+              ELSE EXTRACT(YEAR FROM source_rows.local_issue_date)::integer - 1
+            END AS derived_financial_year_start
+          FROM (
+            SELECT
+              d.organization_id,
+              %s AS local_issue_date,
+              regexp_match(d.%I, %L) AS number_parts
+            FROM %I d
+            INNER JOIN "organization" o
+              ON o."id" = d."organization_id"
+          ) source_rows
+        ) parsed
+        WHERE parsed.number_parts IS NOT NULL
+          AND parsed.encoded_financial_year_start =
+              parsed.derived_financial_year_start
+          AND parsed.encoded_financial_year_end =
+              MOD(parsed.derived_financial_year_start + 1, 100)
+          AND parsed.sequence_number BETWEEN 1 AND 9999
+        GROUP BY
+          parsed.organization_id,
+          parsed.derived_financial_year_start
+        ON CONFLICT (
+          "organization_id",
+          "document_type",
+          "financial_year_start"
+        )
+        DO UPDATE SET
+          "last_number" = GREATEST(
+            "financial_document_sequences"."last_number",
+            EXCLUDED."last_number"
+          ),
+          "updated_at" = now()
+      $backfill$,
+      document_source.document_type,
+      local_issue_date_expression,
+      document_source.number_column,
+      number_pattern,
+      document_source.table_name
+    );
+  END LOOP;
+END;
+$$;
+--> statement-breakpoint
 CREATE TABLE "payment_reversals" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "organization_id" uuid NOT NULL,
