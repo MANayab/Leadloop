@@ -82,9 +82,6 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Format diagnostic (temporary)
-        run: pnpm exec prettier README.md
-
       - name: Format check
         run: pnpm format:check
 
