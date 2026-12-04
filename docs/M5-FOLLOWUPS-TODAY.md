@@ -1,6 +1,6 @@
 # M5 — Follow-ups and Today screen
 
-**Status:** Implementation in progress. Product decisions are final and recorded in [docs/decisions.md](decisions.md).
+**Status:** Implemented and merged in PR #17. Product decisions are final and recorded in [docs/decisions.md](decisions.md).
 
 ## Follow-up model
 
