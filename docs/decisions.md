@@ -204,3 +204,14 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Existing organization membership and server-side authorization remain mandatory. M7 adds no team-collaboration feature or multi-workspace administration.
 - WhatsApp paste-to-lead remains the only approved WhatsApp boundary for this milestone; no WhatsApp API, deep links, automation or message sending is included.
 - CSV/dashboard work remains M8. PDF generation, tax-compliance claims, payment processing, AI, recurring billing, multi-currency selection and integrations are deferred.
+
+## M8 — dashboard, CSV export and security email (scope confirmed 2026-12-04)
+
+- Confirmed milestone scope: tenant-scoped dashboard, CSV export and security-only transactional email plus one optional digest.
+- Sequence: M8 → M9 WhatsApp assisted mode → M10 production hardening. Each milestone has one PR with documentation, tests and a completion report.
+- Carry forward the shared-schema `organization_id`, server-only DAL, fresh server-side membership/role checks, Zod validation, generic errors, no-PII logging, mobile-first/accessibility and green exact-head CI requirements.
+- In-app reminders remain the primary operational reminder channel. Do not email every lead follow-up by default; security messages take priority over digest delivery.
+- Provider, sender domain, exact security-event triggers, digest content/cadence, quotas, delivery delay and fallback remain deferred under ADR-0005. Resend is a candidate only, not an approved provider.
+- Dashboard metrics, filters, default landing behavior and role visibility are not specified yet.
+- CSV export is in scope; CSV import is not. Dataset, column allowlist, PII/financial fields, filters, role access and export limits remain unspecified. The M8 planning document records these questions without treating examples as approved product decisions.
+- No new dependencies without the Product Owner's exact `pnpm add -E package@version` command. No deployment, provider credentials, sender-domain setup, tags/releases or repository-settings changes.
