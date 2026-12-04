@@ -34,9 +34,7 @@ describe("Asia/Kolkata follow-up time boundaries", () => {
   });
 
   it("converts a local wall-clock time to UTC", () => {
-    expect(localDateTimeToUtc("2026-12-05T10:00").toISOString()).toBe(
-      "2026-12-05T04:30:00.000Z",
-    );
+    expect(localDateTimeToUtc("2026-12-05T10:00").toISOString()).toBe("2026-12-05T04:30:00.000Z");
   });
 
   it("caps Later today at 20:00 and hides it after 20:00", () => {
@@ -45,6 +43,8 @@ describe("Asia/Kolkata follow-up time boundaries", () => {
     expect(later?.localValue).toBe("2026-12-04T20:00");
 
     const afterEight = new Date("2026-12-04T15:30:00.000Z");
-    expect(getFollowUpPresets(afterEight).some((preset) => preset.id === "later-today")).toBe(false);
+    expect(getFollowUpPresets(afterEight).some((preset) => preset.id === "later-today")).toBe(
+      false,
+    );
   });
 });
