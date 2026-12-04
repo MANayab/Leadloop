@@ -131,6 +131,21 @@ export async function createOrRescheduleFollowUp(input: unknown) {
     }
 
     const assignedTo = lead.assignedTo ?? context.memberId;
+    const [assignee] = await tx
+      .select({ id: member.id })
+      .from(member)
+      .where(
+        and(
+          eq(member.id, assignedTo),
+          eq(member.organizationId, context.organizationId),
+        ),
+      )
+      .limit(1);
+
+    if (!assignee) {
+      throw new InvalidInputError();
+    }
+
     const now = new Date();
 
     if (existing) {
