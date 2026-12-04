@@ -99,7 +99,11 @@ function FollowUpRow({ item }: { item: FollowUpRowData }) {
           </p>
         </div>
         {tel && (
-          <a className="secondary touch inline-flex items-center" href={"tel:" + tel} aria-label={"Call " + item.leadName}>
+          <a
+            className="secondary touch inline-flex items-center"
+            href={"tel:" + tel}
+            aria-label={"Call " + item.leadName}
+          >
             Call
           </a>
         )}
@@ -120,7 +124,12 @@ function FollowUpRow({ item }: { item: FollowUpRowData }) {
                   onChange={(event) => setNote(event.target.value)}
                 />
               </label>
-              <button className="primary mt-2 w-full" type="button" disabled={busy} onClick={complete}>
+              <button
+                className="primary mt-2 w-full"
+                type="button"
+                disabled={busy}
+                onClick={complete}
+              >
                 Confirm done
               </button>
             </div>
@@ -129,7 +138,13 @@ function FollowUpRow({ item }: { item: FollowUpRowData }) {
             <summary className="secondary touch cursor-pointer list-none">Snooze</summary>
             <div className="mt-2 flex flex-wrap gap-2">
               {presets.map((preset) => (
-                <button className="secondary touch" key={preset.id} type="button" disabled={busy} onClick={() => snooze(preset.dueAt)}>
+                <button
+                  className="secondary touch"
+                  key={preset.id}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => snooze(preset.dueAt)}
+                >
                   {preset.label}
                 </button>
               ))}
@@ -142,7 +157,13 @@ function FollowUpRow({ item }: { item: FollowUpRowData }) {
           <p className="muted mt-1">Choose a preset or skip for now.</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {presets.map((preset) => (
-              <button className="secondary touch" key={preset.id} type="button" disabled={busy} onClick={() => scheduleNext(preset.dueAt)}>
+              <button
+                className="secondary touch"
+                key={preset.id}
+                type="button"
+                disabled={busy}
+                onClick={() => scheduleNext(preset.dueAt)}
+              >
                 {preset.label}
               </button>
             ))}
@@ -158,14 +179,23 @@ function FollowUpRow({ item }: { item: FollowUpRowData }) {
             </button>
           </div>
           {item.leadStatus === "new" && (
-            <button className="secondary mt-3 w-full" type="button" disabled={busy} onClick={markContacted}>
+            <button
+              className="secondary mt-3 w-full"
+              type="button"
+              disabled={busy}
+              onClick={markContacted}
+            >
               Mark lead as contacted
             </button>
           )}
         </div>
       )}
 
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      )}
     </li>
   );
 }
@@ -181,7 +211,11 @@ function NewLeadRow({ lead }: { lead: NewLeadRowData }) {
         <p className="muted mt-1">No open follow-up</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        {tel && <a className="secondary touch" href={"tel:" + tel} aria-label={"Call " + lead.name}>Call</a>}
+        {tel && (
+          <a className="secondary touch" href={"tel:" + tel} aria-label={"Call " + lead.name}>
+            Call
+          </a>
+        )}
         <Link className="secondary touch inline-flex items-center" href={"/leads/" + lead.id}>
           Schedule
         </Link>
@@ -193,10 +227,14 @@ function NewLeadRow({ lead }: { lead: NewLeadRowData }) {
 function Section({ title, items }: { title: string; items: FollowUpRowData[] }) {
   return (
     <section className="mt-6" aria-label={title}>
-      <h2 className="text-lg font-semibold">{title} <span className="muted">({items.length})</span></h2>
+      <h2 className="text-lg font-semibold">
+        {title} <span className="muted">({items.length})</span>
+      </h2>
       {items.length ? (
         <ul className="mt-3 space-y-3">
-          {items.map((item) => <FollowUpRow item={item} key={item.id} />)}
+          {items.map((item) => (
+            <FollowUpRow item={item} key={item.id} />
+          ))}
         </ul>
       ) : (
         <p className="muted mt-2">Nothing here.</p>
@@ -235,14 +273,20 @@ export function TodayWorkspace({
         {overview.canViewEveryone && (
           <nav aria-label="Today assignment scope" className="flex gap-2">
             <Link
-              className={"touch inline-flex items-center " + (overview.scope === "mine" ? "primary" : "secondary")}
+              className={
+                "touch inline-flex items-center " +
+                (overview.scope === "mine" ? "primary" : "secondary")
+              }
               href="/today"
               aria-current={overview.scope === "mine" ? "page" : undefined}
             >
               Mine
             </Link>
             <Link
-              className={"touch inline-flex items-center " + (overview.scope === "everyone" ? "primary" : "secondary")}
+              className={
+                "touch inline-flex items-center " +
+                (overview.scope === "everyone" ? "primary" : "secondary")
+              }
               href="/today?scope=everyone"
               aria-current={overview.scope === "everyone" ? "page" : undefined}
             >
@@ -269,7 +313,9 @@ export function TodayWorkspace({
         </h2>
         {overview.newLeads.length ? (
           <ul className="mt-3 space-y-3">
-            {overview.newLeads.map((lead) => <NewLeadRow key={lead.id} lead={lead} />)}
+            {overview.newLeads.map((lead) => (
+              <NewLeadRow key={lead.id} lead={lead} />
+            ))}
           </ul>
         ) : (
           <p className="muted mt-2">No new leads waiting for a first follow-up.</p>
