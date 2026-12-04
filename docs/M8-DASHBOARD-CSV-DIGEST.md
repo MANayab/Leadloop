@@ -19,13 +19,17 @@ The dashboard must be organization-scoped and mobile-first. The actual metrics, 
 
 ### CSV export
 
-CSV export must be generated server-side after fresh membership/role checks and explicit organization predicates. The export entities, columns, date formats, maximum row count, and whether archived leads or financial records are included remain unapproved.
+CSV export must be generated server-side after fresh membership/role checks and explicit organization predicates. The export entities, columns, date formats, maximum row count, role access, and whether archived leads or financial records are included remain unapproved. CSV import is not in scope.
 
 Any CSV field that can contain user-entered text must be protected against spreadsheet formula injection. Never export another organization's data. Do not log exported customer data or file contents.
 
-### Optional security email digest
+### Security email and optional digest
 
-The digest must remain optional and security-focused. Its recipient rules, cadence, event categories, content, opt-in/out behavior, delivery provider, sending limits, suppression handling and retention policy are unresolved. Do not send marketing, sales or customer follow-up emails as part of this milestone.
+ADR-0005 accepts transactional email only for account/security events and one optional digest. In-app reminders remain the primary operational reminder channel. Do not email every lead follow-up by default. Security messages take priority over digest delivery.
+
+The digest is optional; its content, recipients, cadence, opt-in/preferences and retention are unresolved. Weekly was proposed in ADR-0005 but is not a final commitment. Provider selection is also deferred: Resend is a candidate only, not an approved provider. Sender domain, quotas, delivery delay, retry/fallback expectations and bounce/suppression handling require explicit approval. Do not add provider credentials or attempt delivery until provider and sender-domain decisions are approved. Any provider adapter must be server-only, rate-limited, idempotent, auditable and suppression-aware.
+
+Do not send marketing, sales or per-lead follow-up emails as part of this milestone.
 
 ## Security and acceptance gates
 
@@ -43,6 +47,6 @@ The digest must remain optional and security-focused. Its recipient rules, caden
 2. Which records and columns should CSV export include (leads, quotations, invoices, payments, or a narrower subset), and should archived records be included?
 3. What export row limit and date/time format should apply?
 4. Which security events belong in the digest, who receives it, and should it be daily or weekly?
-5. Which email provider and sender-domain policy should be used? Provider choice must include current pricing, limits, verification and suppression behavior.
+5. What digest content, cadence, opt-in/preferences and recipients should apply? ADR-0005's weekly cadence is a proposal only.\n6. Which email provider and sender-domain policy should be used? Provider choice must include current pricing, limits, verification and suppression behavior. Resend remains a candidate only.
 
 Until these decisions are recorded in `docs/decisions.md`, M8 remains a planning draft and no application implementation should begin.
