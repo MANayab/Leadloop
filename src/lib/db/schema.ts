@@ -81,4 +81,63 @@ export const leads = pgTable(
   ],
 );
 
+export const followups = pgTable(
+  "followups",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    leadId: uuid("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    channel: varchar("channel", { length: 16 }).notNull().default("other"),
+    status: varchar("status", { length: 16 }).notNull().default("open"),
+    assignedTo: uuid("assigned_to").references(() => member.id, { onDelete: "set null" }),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    completedBy: uuid("completed_by").references(() => user.id, { onDelete: "set null" }),
+    completedNote: text("completed_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("followups_title_length_check", sql`char_length(${table.title}) between 1 and 200`),
+    check(
+      "followups_channel_check",
+      sql`${table.channel} in ('call','whatsapp','visit','other')`,
+    ),
+    check(
+      "followups_status_check",
+      sql`${table.status} in ('open','done','cancelled')`,
+    ),
+    check(
+      "followups_completion_check",
+      sql`(${table.status} = 'done' and ${table.completedAt} is not null and ${table.completedBy} is not null) or (${table.status} <> 'done' and ${table.completedAt} is null and ${table.completedBy} is null)`,
+    ),
+    uniqueIndex("followups_one_open_per_lead_unique")
+      .on(table.organizationId, table.leadId)
+      .where(sql`${table.status} = 'open'`),
+    index("followups_organization_due_idx").on(
+      table.organizationId,
+      table.dueAt,
+      table.id,
+    ),
+    index("followups_organization_assignee_due_idx").on(
+      table.organizationId,
+      table.assignedTo,
+      table.dueAt,
+    ),
+    index("followups_organization_lead_history_idx").on(
+      table.organizationId,
+      table.leadId,
+      table.createdAt,
+    ),
+  ],
+);
+
 export * from "./auth-schema";
