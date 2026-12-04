@@ -52,3 +52,13 @@ Map authorization failures, missing tenant records and database constraint failu
 ## Production readiness gaps
 
 Before production, complete rate limiting, recovery/MFA decisions, audit logging, retention/deletion, backup/restore, dependency review, privacy disclosures, incident response, webhook verification and independent security review. This project is pre-release and not deployed.
+
+
+## Financial-record integrity (M7)
+
+- Store INR values as integer paise in PostgreSQL BIGINT columns; never use binary floating-point arithmetic for totals or balances.
+- Calculate line totals, discounts, tax and invoice totals in the server-only DAL. Ignore any client-supplied subtotal, tax, total, paid amount or balance.
+- Snapshot quotation and invoice line-item descriptions, quantities and unit prices. Editing a lead or a later quotation must not rewrite an issued invoice.
+- Record manual payments as append-only rows. Calculate outstanding balance from the invoice total minus recorded payments inside a transaction; lock the invoice row and reject overpayment.
+- Tenant-scope every quotation, item, invoice and payment query and relationship. Use generic errors for cross-tenant IDs and constraint failures.
+- Never log amounts together with customer identity, payment references, bank details or notes. M7 does not collect card/bank credentials or process payments.
