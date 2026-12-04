@@ -7,6 +7,7 @@ import {
   eq,
   isNull,
   lt,
+  ne,
   notExists,
 } from "drizzle-orm";
 import { z } from "zod";
@@ -207,7 +208,7 @@ export async function listLeadFollowUps(input: unknown) {
     context.role === "member" ? eq(followups.assignedTo, context.memberId) : undefined,
   ];
 
-  const rows = await getDb()
+  const [open] = await getDb()
     .select({
       id: followups.id,
       leadId: followups.leadId,
@@ -221,14 +222,28 @@ export async function listLeadFollowUps(input: unknown) {
       createdAt: followups.createdAt,
     })
     .from(followups)
-    .where(and(...conditions))
-    .orderBy(desc(followups.createdAt), desc(followups.id))
-    .limit(6);
+    .where(and(...conditions, eq(followups.status, "open")))
+    .limit(1);
 
-  return {
-    open: rows.find((row) => row.status === "open") ?? null,
-    history: rows.filter((row) => row.status !== "open").slice(0, 5),
-  };
+  const history = await getDb()
+    .select({
+      id: followups.id,
+      leadId: followups.leadId,
+      dueAt: followups.dueAt,
+      title: followups.title,
+      channel: followups.channel,
+      status: followups.status,
+      assignedTo: followups.assignedTo,
+      completedAt: followups.completedAt,
+      completedNote: followups.completedNote,
+      createdAt: followups.createdAt,
+    })
+    .from(followups)
+    .where(and(...conditions, ne(followups.status, "open")))
+    .orderBy(desc(followups.createdAt), desc(followups.id))
+    .limit(5);
+
+  return { open: open ?? null, history };
 }
 
 export async function getTodayOverview(input: unknown) {
@@ -266,6 +281,7 @@ export async function getTodayOverview(input: unknown) {
       and(
         eq(followups.organizationId, context.organizationId),
         eq(followups.status, "open"),
+        isNull(leads.archivedAt),
         lt(followups.dueAt, bounds.startAfterSevenDays),
         assignedFilter,
       ),
