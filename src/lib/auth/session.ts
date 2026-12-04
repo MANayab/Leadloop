@@ -11,6 +11,7 @@ import { member } from "@/lib/db/schema";
 import { AccessDeniedError, AuthenticationRequiredError } from "./errors";
 
 const organizationIdSchema = z.string().uuid();
+const organizationRoleSchema = z.enum(["owner", "admin", "member"]);
 
 export async function getOptionalSession() {
   return auth.api.getSession({ headers: await headers() });
@@ -57,9 +58,15 @@ export async function getActiveOrganizationContext() {
     throw new AccessDeniedError();
   }
 
+  const role = organizationRoleSchema.safeParse(membership.role);
+
+  if (!role.success) {
+    throw new AccessDeniedError();
+  }
+
   return {
     userId: session.user.id,
     organizationId,
-    role: membership.role,
+    role: role.data,
   };
 }
