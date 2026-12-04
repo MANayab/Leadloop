@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Leadloop",
+    title: "Leadloop (working name)",
     statusBarStyle: "default",
   },
   robots: {
