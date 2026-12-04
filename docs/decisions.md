@@ -148,7 +148,6 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Integration tests prove User A cannot list, read, update or archive Org B leads; non-members receive no lead data; duplicate detection never crosses organizations.
 - Never log lead phone, email or notes.
 
-
 ## M5 — follow-ups and Today (Product Owner confirmed 2026-12-04)
 
 ### Follow-up record and lifecycle
