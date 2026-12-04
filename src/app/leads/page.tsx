@@ -1,5 +1,10 @@
 import {redirect} from "next/navigation";
 import {AppShell} from "../components/app-shell";
 import {LeadsWorkspace} from "../components/leads-workspace";
-import {listLeads} from "@/lib/leads/dal";
-export default async function LeadsPage(){let initial;try{initial=await listLeads({limit:20});}catch{redirect("/onboarding");}return <AppShell active="leads"><LeadsWorkspace initial={initial}/></AppShell>}
+import {listLeadAssignees,listLeads} from "@/lib/leads/dal";
+export default async function LeadsPage(){
+ let initial,assignees;
+ try{[initial,assignees]=await Promise.all([listLeads({limit:20}),listLeadAssignees()]);}
+ catch{redirect("/onboarding");}
+ return <AppShell active="leads"><LeadsWorkspace initial={initial} assignees={assignees}/></AppShell>;
+}
