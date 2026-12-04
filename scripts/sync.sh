@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 fail() {
-  printf 'sync: %s\n' "$*" >&2
+  printf 'sync: %s\\n' "$*" >&2
   exit 1
 }
 
@@ -29,7 +29,22 @@ pnpm exec prettier --write .
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm build
+
+# Build-only placeholders stay inside this subshell: they are never persisted,
+# never affect earlier checks, and never replace values supplied by the user.
+(
+  if [[ -z "${BETTER_AUTH_URL+x}" ]]; then
+    export BETTER_AUTH_URL="http://localhost:3000"
+  fi
+  if [[ -z "${BETTER_AUTH_SECRET+x}" ]]; then
+    export BETTER_AUTH_SECRET="leadloop-build-only-placeholder-secret-not-for-runtime-000000000000"
+  fi
+  if [[ -z "${DATABASE_URL+x}" ]]; then
+    export DATABASE_URL="postgres://user:pass@localhost:5432/placeholder"
+  fi
+
+  pnpm build
+)
 
 git add -u
 if ! git diff --cached --quiet; then
