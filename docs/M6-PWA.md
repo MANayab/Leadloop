@@ -1,36 +1,31 @@
 # M6 — Progressive Web App foundation
 
-**Status:** In progress. M5 is merged; M6 is limited to installability and a privacy-safe offline shell.
+**Implementation status: merged. Acceptance status: pending.** M6 implementation is merged. This does not claim Android/iPhone device acceptance, a public HTTPS deployment or production readiness.
 
-## Goals
+## Delivered scope
 
-- Provide a web app manifest and platform-compatible 192px/512px icons.
-- Register a same-origin service worker only in production.
-- Cache versioned static build assets, the manifest, neutral icons and a generic offline fallback page.
-- Show a safe offline message when a navigation cannot reach the server.
-- Preserve the existing authenticated server-rendered application when online.
+- Web app manifest and platform-compatible 192px/512px icons.
+- Same-origin service worker registered only in production.
+- Versioned static build assets, manifest, neutral icons and generic offline fallback page.
+- Safe offline message when navigation cannot reach the server.
+- Existing authenticated server-rendered application remains online-only.
 
 ## Privacy and offline boundary
 
-The service worker must not cache:
+The service worker must not cache authenticated HTML pages, API/server-action responses, lead/follow-up/organization/account/session data, user-entered content or mutation requests.
 
-- Authenticated HTML pages such as /today or /leads.
-- API or server-action responses.
-- Lead, follow-up, organization, account or session data.
-- User-entered content or mutation requests.
+M6 is read-only while offline. There are no queued actions, background sync, push notifications or messaging. The cache is restricted to the explicit static allowlist in public/sw.js. Cache-version changes remove only older leadloop-static-* caches.
 
-M6 is read-only while offline. Do not queue actions, synchronize mutations, register background sync, add push notifications or introduce messaging. Cache only the explicit static allowlist in public/sw.js. A cache-version change removes only older leadloop-static-* caches.
+## Installability and manual acceptance
 
-## Installability
+- Manifest metadata uses **Leadloop (working name)**; it does not establish a cleared public brand.
+- Neutral placeholder artwork is not a final brand identity.
+- HTTPS is required for real-device acceptance. Localhost is not a substitute for an approved HTTPS staging origin.
+- Android: test Chrome's install surface or browser menu.
+- iPhone: test Safari Share → Add to Home Screen.
 
-- Manifest name and metadata use **Leadloop (working name)**; no public brand or logo claim is made.
-- Use neutral placeholder artwork, not a final brand identity.
-- HTTPS is required for device acceptance. Localhost is suitable for local development but does not replace a real-device HTTPS check.
-- Android: Chrome's install surface or browser menu.
-- iPhone: Safari Share → Add to Home Screen. iOS does not use the Android-style automatic install prompt.
+**Still pending:** manual Android and iPhone device acceptance using [the M6 device checklist](M6-PWA-TEST-CHECKLIST.md). No hosting provider or staging origin is selected by this document.
 
 ## Verification
 
-- Automated tests validate manifest JSON, icon dimensions/signatures, service-worker syntax and the explicit static-only cache policy.
-- CI must pass migrations, schema snapshot, lint, typecheck, tests, Prettier and production build on the exact PR head.
-- Follow the Android and iPhone manual checklist in M6-PWA-TEST-CHECKLIST.md on an approved HTTPS staging origin. This PR does not deploy or select hosting.
+Automated tests validate manifest JSON, icon dimensions/signatures, service-worker syntax and the explicit static-only cache policy. Exact PR-head CI must pass migrations, schema snapshot, lint, typecheck, tests, Prettier and production build. Automated checks do not replace device acceptance.
