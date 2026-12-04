@@ -14,17 +14,17 @@ Small teams can lose enquiries across chats, notebooks and spreadsheets. Leadloo
 
 **Enquiry → Lead capture → Follow-up → Quotation → Payment tracking**
 
-| Capability | Status |
-| --- | --- |
-| Authentication and sessions | Done (M3) |
-| Organizations and membership roles | Done (M3/M3b) |
-| Lead capture, list, search and archive | Done (M4) |
-| Follow-ups and Today workflow | Planned (M5) |
-| PWA and installability | Planned (M6) |
-| Quotations and payment status | Planned (M7) |
-| Dashboard, CSV and security email digest | Planned (M8) |
-| WhatsApp assisted workflow | Planned (M9) |
-| Production hardening | Planned (M10) |
+| Capability                               | Status        |
+| ---------------------------------------- | ------------- |
+| Authentication and sessions              | Done (M3)     |
+| Organizations and membership roles       | Done (M3/M3b) |
+| Lead capture, list, search and archive   | Done (M4)     |
+| Follow-ups and Today workflow            | Planned (M5)  |
+| PWA and installability                   | Planned (M6)  |
+| Quotations and payment status            | Planned (M7)  |
+| Dashboard, CSV and security email digest | Planned (M8)  |
+| WhatsApp assisted workflow               | Planned (M9)  |
+| Production hardening                     | Planned (M10) |
 
 “Done” means merged implementation and automated checks, not completed production, accessibility or device acceptance review.
 
@@ -44,19 +44,19 @@ Open http://localhost:3000. The app is intentionally noindex and is not deployed
 
 ## Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Start Next.js development server |
-| `pnpm dev:webpack` | Development server using Webpack |
-| `pnpm build` | Production build |
-| `pnpm start` | Start production build locally |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | TypeScript checks |
-| `pnpm test` | Vitest |
-| `pnpm format` | Format with Prettier |
-| `pnpm format:check` | Check formatting |
-| `pnpm db:migrate` | Apply Drizzle migrations |
-| `pnpm db:seed` | Seed plan catalogue |
+| Command             | Purpose                          |
+| ------------------- | -------------------------------- |
+| `pnpm dev`          | Start Next.js development server |
+| `pnpm dev:webpack`  | Development server using Webpack |
+| `pnpm build`        | Production build                 |
+| `pnpm start`        | Start production build locally   |
+| `pnpm lint`         | ESLint                           |
+| `pnpm typecheck`    | TypeScript checks                |
+| `pnpm test`         | Vitest                           |
+| `pnpm format`       | Format with Prettier             |
+| `pnpm format:check` | Check formatting                 |
+| `pnpm db:migrate`   | Apply Drizzle migrations         |
+| `pnpm db:seed`      | Seed plan catalogue              |
 
 ## Project structure
 
