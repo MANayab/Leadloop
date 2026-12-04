@@ -1,0 +1,56 @@
+name: Temporary M7 formatter
+
+on:
+  push:
+    branches: [feat/m7-quotations-payments]
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.event.head_commit.message == 'chore: run m7 formatter'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v7
+        with:
+          ref: feat/m7-quotations-payments
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.26.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format M7 source and tests
+        run: |
+          pnpm exec prettier --write \
+            src/app/components/finance-panel.tsx \
+            src/lib/db/schema.ts \
+            src/lib/finance/dal.ts \
+            tests/finance/finance-dal.test.ts \
+            tests/finance/money.test.ts
+
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            src/app/components/finance-panel.tsx \
+            src/lib/db/schema.ts \
+            src/lib/finance/dal.ts \
+            tests/finance/finance-dal.test.ts \
+            tests/finance/money.test.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style(m7): apply Prettier formatting"
+            git push origin HEAD:feat/m7-quotations-payments
+          fi
