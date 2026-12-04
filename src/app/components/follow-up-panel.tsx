@@ -79,7 +79,7 @@ export function FollowUpPanel({
     setError("");
     const result = await completeFollowUpAction({
       id: openFollowUp.id,
-      completedNote,
+      completedNote: completionNote,
     });
     setBusy(false);
 
