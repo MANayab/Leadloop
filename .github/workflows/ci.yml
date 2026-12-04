@@ -63,14 +63,6 @@ jobs:
           pnpm exec drizzle-kit generate --name=ci_schema_check
           if [ -n "$(git status --short --untracked-files=all -- drizzle)" ]; then
             git status --short -- drizzle
-            if [ -f drizzle/0005_ci_schema_check.sql ]; then
-              echo "=== GENERATED SQL ==="
-              cat drizzle/0005_ci_schema_check.sql
-            fi
-            if [ -f drizzle/meta/0005_snapshot.json ]; then
-              echo "=== SNAPSHOT DIFF ==="
-              diff -u drizzle/meta/0004_snapshot.json drizzle/meta/0005_snapshot.json | head -240 || true
-            fi
             echo "Drizzle schema or migration metadata differs from the committed snapshot."
             exit 1
           fi
