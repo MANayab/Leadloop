@@ -4,10 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { updateLeadAction } from "@/lib/leads/actions";
-import {
-  completeFollowUpAction,
-  createOrRescheduleFollowUpAction,
-} from "@/lib/followups/actions";
+import { completeFollowUpAction, createOrRescheduleFollowUpAction } from "@/lib/followups/actions";
 import {
   formatOrganizationDateTime,
   formatUtcAsLocalInput,
@@ -254,7 +251,10 @@ export function FollowUpPanel({
             {history.map((item) => (
               <li className="text-sm" key={item.id}>
                 <span className="font-medium">{item.title}</span>
-                <span className="muted"> · {item.status} · {formatOrganizationDateTime(item.dueAt)}</span>
+                <span className="muted">
+                  {" "}
+                  · {item.status} · {formatOrganizationDateTime(item.dueAt)}
+                </span>
                 {item.completedNote && <p className="muted mt-1">{item.completedNote}</p>}
               </li>
             ))}
