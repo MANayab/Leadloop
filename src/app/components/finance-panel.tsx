@@ -9,6 +9,7 @@ import {
   createQuotationAction,
   markQuotationSentAction,
   recordPaymentAction,
+  reversePaymentAction,
   rejectQuotationAction,
   updateQuotationAction,
   voidInvoiceAction,
@@ -54,6 +55,7 @@ type Invoice = {
     amountPaise: bigint | string;
     method: string;
     paidAt: Date | string;
+    reversedPaise: bigint | string;
   }>;
   paidPaise: bigint | string;
   outstandingPaise: bigint | string;
@@ -69,11 +71,13 @@ export function FinancePanel({
   leadName,
   quotations,
   invoices,
+  role,
 }: {
   leadId: string;
   leadName: string;
   quotations: Quote[];
   invoices: Invoice[];
+  role: string;
 }) {
   const router = useRouter();
   const [items, setItems] = useState<DraftItem[]>([
@@ -85,6 +89,9 @@ export function FinancePanel({
   const [taxRate, setTaxRate] = useState("0");
   const [paymentAmounts, setPaymentAmounts] = useState<Record<string, string>>({});
   const [paymentMethods, setPaymentMethods] = useState<Record<string, string>>({});
+  const [paymentIdempotencyKeys, setPaymentIdempotencyKeys] = useState<Record<string, string>>({});
+  const [reversalAmounts, setReversalAmounts] = useState<Record<string, string>>({});
+  const [reversalReasons, setReversalReasons] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -399,22 +406,66 @@ export function FinancePanel({
                     </p>
                   ))}
                   {record.payments.map((payment) => (
-                    <p className="muted mt-1 text-xs" key={payment.id}>
-                      {formatInr(payment.amountPaise)} · {payment.method}
-                    </p>
+                    <div className="mt-2 rounded-lg bg-slate-50 p-2" key={payment.id}>
+                      <p className="muted text-xs">
+                        {formatInr(payment.amountPaise)} · {payment.method}
+                        {BigInt(payment.reversedPaise) > 0n ? " · reversed " + formatInr(payment.reversedPaise) : ""}
+                      </p>
+                      {(role === "owner" || role === "admin") && BigInt(payment.reversedPaise) < BigInt(payment.amountPaise) && (
+                        <form className="mt-2 grid grid-cols-2 gap-2" onSubmit={async (event) => {
+                          event.preventDefault();
+                          const ok = await run(() => reversePaymentAction({
+                            paymentId: payment.id,
+                            amount: reversalAmounts[payment.id] ?? paiseToInput(BigInt(payment.amountPaise) - BigInt(payment.reversedPaise)),
+                            reason: reversalReasons[payment.id] ?? "",
+                          }));
+                          if (ok) {
+                            setReversalAmounts((current) => ({ ...current, [payment.id]: "" }));
+                            setReversalReasons((current) => ({ ...current, [payment.id]: "" }));
+                          }
+                        }}>
+                          <label className="col-span-2 block text-xs">
+                            Reversal amount (₹)
+                            <input className="field mt-1" inputMode="decimal" required
+                              value={reversalAmounts[payment.id] ?? ""}
+                              onChange={(event) => setReversalAmounts((current) => ({ ...current, [payment.id]: event.target.value }))} />
+                          </label>
+                          <label className="col-span-2 block text-xs">
+                            Required reason
+                            <input className="field mt-1" maxLength={500} required
+                              value={reversalReasons[payment.id] ?? ""}
+                              onChange={(event) => setReversalReasons((current) => ({ ...current, [payment.id]: event.target.value }))} />
+                          </label>
+                          <button className="secondary col-span-2" type="submit" disabled={busy}>Record reversal</button>
+                        </form>
+                      )}
+                    </div>
                   ))}
                   {invoice.status === "open" && (
                     <form
                       className="mt-3 grid grid-cols-2 gap-2"
                       onSubmit={async (event) => {
                         event.preventDefault();
-                        await run(() =>
+                        const idempotencyKey = paymentIdempotencyKeys[invoice.id] ?? crypto.randomUUID();
+                        if (!paymentIdempotencyKeys[invoice.id]) {
+                          setPaymentIdempotencyKeys((current) => ({ ...current, [invoice.id]: idempotencyKey }));
+                        }
+                        const succeeded = await run(() =>
                           recordPaymentAction({
                             invoiceId: invoice.id,
                             amount: paymentAmounts[invoice.id] ?? "",
                             method: paymentMethods[invoice.id] ?? "upi",
+                            idempotencyKey,
                           }),
                         );
+                        if (succeeded) {
+                          setPaymentIdempotencyKeys((current) => {
+                            const next = { ...current };
+                            delete next[invoice.id];
+                            return next;
+                          });
+                          setPaymentAmounts((current) => ({ ...current, [invoice.id]: "" }));
+                        }
                       }}
                     >
                       <label className="col-span-2 block text-sm">
