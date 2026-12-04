@@ -112,14 +112,8 @@ export const followups = pgTable(
       foreignColumns: [leads.organizationId, leads.id],
     }).onDelete("cascade"),
     check("followups_title_length_check", sql`char_length(${table.title}) between 1 and 200`),
-    check(
-      "followups_channel_check",
-      sql`${table.channel} in ('call','whatsapp','visit','other')`,
-    ),
-    check(
-      "followups_status_check",
-      sql`${table.status} in ('open','done','cancelled')`,
-    ),
+    check("followups_channel_check", sql`${table.channel} in ('call','whatsapp','visit','other')`),
+    check("followups_status_check", sql`${table.status} in ('open','done','cancelled')`),
     check(
       "followups_completion_check",
       sql`(${table.status} = 'done' and ${table.completedAt} is not null and ${table.completedBy} is not null) or (${table.status} <> 'done' and ${table.completedAt} is null and ${table.completedBy} is null)`,
@@ -127,11 +121,7 @@ export const followups = pgTable(
     uniqueIndex("followups_one_open_per_lead_unique")
       .on(table.organizationId, table.leadId)
       .where(sql`${table.status} = 'open'`),
-    index("followups_organization_due_idx").on(
-      table.organizationId,
-      table.dueAt,
-      table.id,
-    ),
+    index("followups_organization_due_idx").on(table.organizationId, table.dueAt, table.id),
     index("followups_organization_assignee_due_idx").on(
       table.organizationId,
       table.assignedTo,
