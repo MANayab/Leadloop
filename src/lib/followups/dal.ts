@@ -256,7 +256,7 @@ export async function listLeadFollowUps(input: unknown) {
     })
     .from(followups)
     .where(and(...conditions, ne(followups.status, "open")))
-    .orderBy(desc(followups.createdAt), desc(followups.id))
+    .orderBy(desc(followups.updatedAt), desc(followups.id))
     .limit(5);
 
   return { open: open ?? null, history };
