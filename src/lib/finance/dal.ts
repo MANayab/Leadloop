@@ -28,6 +28,7 @@ import {
   invoiceIdSchema,
   quotationIdSchema,
   recordPaymentSchema,
+  reversePaymentSchema,
   updateQuotationSchema,
 } from "./schema";
 
@@ -693,7 +694,7 @@ export async function getQuotation(input: unknown) {
     )
     .orderBy(asc(quotationItems.sortOrder), asc(quotationItems.id));
 
-  const today = todayInOrganizationTimeZone();
+  const today = todayInOrganizationTimeZone(current.timeZone);
   const displayStatus =
     quote.status === "sent" && quote.validUntil !== null && quote.validUntil < today
       ? "expired"
