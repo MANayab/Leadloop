@@ -596,7 +596,7 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     const numbers = await Promise.all(created.map(async (invoice) =>
       (await getInvoice({ id: invoice.id })).invoice.invoiceNumber,
     ));
-    expect(numbers.every((number) => /^INV-\\d{4}-\\d{2}-\\d{4}$/.test(number))).toBe(true);
+    expect(numbers.every((number) => /^INV-\d{4}-\d{2}-\d{4}$/.test(number))).toBe(true);
     const sequence = numbers.map((number) => Number(number.slice(-4))).sort((a, b) => a - b);
     expect(sequence).toEqual(Array.from({ length: 5 }, (_, index) => sequence[0]! + index));
   });
