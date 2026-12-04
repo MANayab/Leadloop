@@ -262,6 +262,11 @@ export async function updateQuotation(input: unknown) {
         quotationId: parsed.id,
       })),
     );
+    await tx.insert(financialAuditEvents).values({
+      organizationId: current.organizationId, actorUserId: current.userId,
+      eventType: "quotation.updated", entityType: "quotation", entityId: parsed.id,
+      details: {},
+    });
 
     return { id: parsed.id, leadId: quote.leadId };
   });
@@ -309,6 +314,11 @@ export async function markQuotationSent(input: unknown) {
         .set({ status: "quoted", updatedAt: now })
         .where(and(eq(leads.id, quote.leadId), eq(leads.organizationId, current.organizationId)));
     }
+    await tx.insert(financialAuditEvents).values({
+      organizationId: current.organizationId, actorUserId: current.userId,
+      eventType: "quotation.sent", entityType: "quotation", entityId: quote.id,
+      details: {},
+    });
 
     return { id: parsed.id, leadId: quote.leadId };
   });
@@ -348,6 +358,11 @@ export async function acceptQuotation(input: unknown) {
       .where(
         and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       );
+    await tx.insert(financialAuditEvents).values({
+      organizationId: current.organizationId, actorUserId: current.userId,
+      eventType: "quotation.accepted", entityType: "quotation", entityId: quote.id,
+      details: {},
+    });
 
     return { id: parsed.id, leadId: quote.leadId };
   });
@@ -377,6 +392,11 @@ export async function rejectQuotation(input: unknown) {
       .where(
         and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       );
+    await tx.insert(financialAuditEvents).values({
+      organizationId: current.organizationId, actorUserId: current.userId,
+      eventType: "quotation.rejected", entityType: "quotation", entityId: quote.id,
+      details: {},
+    });
 
     return { id: parsed.id, leadId: quote.leadId };
   });
@@ -654,6 +674,11 @@ export async function voidInvoice(input: unknown) {
         updatedAt: new Date(),
       })
       .where(and(eq(invoices.id, invoice.id), eq(invoices.organizationId, current.organizationId)));
+    await tx.insert(financialAuditEvents).values({
+      organizationId: current.organizationId, actorUserId: current.userId,
+      eventType: "invoice.voided", entityType: "invoice", entityId: invoice.id,
+      details: {},
+    });
 
     return { id: invoice.id };
   });
