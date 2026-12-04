@@ -1,8 +1,8 @@
 # Testing strategy
 
-## Quality gates
+## CI quality gates
 
-Every pull request must pass the current CI workflow:
+Every pull request must pass the current GitHub Actions quality workflow on its exact latest head:
 
 1. Frozen pnpm install.
 2. PostgreSQL migrations from an empty ephemeral database.
@@ -14,45 +14,65 @@ Every pull request must pass the current CI workflow:
 8. Prettier check.
 9. Production build.
 
-CI is authoritative for the exact PR head.
+A green run on an earlier SHA does not verify a later commit.
+
+## Local commands
+
+    pnpm lint
+    pnpm typecheck
+    pnpm test
+    pnpm format:check
+    pnpm build
+
+Database integration tests require a reachable PostgreSQL test database. CI creates an ephemeral PostgreSQL service and applies migrations before tests.
 
 ## Test layers
 
-- **Unit:** validation schemas, normalization, business rules and pure utilities.
-- **DAL/integration:** PostgreSQL with at least two organizations and separate memberships; verify authorization and tenant predicates.
-- **Migration:** apply all migrations to an empty PostgreSQL database and verify schema.
-- **Build:** type generation, lint, typecheck, format and production build.
-- **Manual acceptance:** mobile layout, keyboard behavior, screen-reader labels, focus order, loading/empty/error states and touch targets. CI cannot prove real-device usability.
+- Unit: validation schemas, normalization, business rules and pure utilities.
+- DAL/integration: PostgreSQL with at least two organizations and separate memberships; verify authorization and tenant predicates.
+- Migration: apply all migrations to an empty PostgreSQL database and verify schema.
+- Build: type generation, lint, typecheck, format and production build.
+- Manual acceptance: mobile layout, keyboard behavior, screen-reader labels, focus order, loading/empty/error states and touch targets. CI cannot prove real-device usability.
 
 Use synthetic data only. Tests must not print customer contact details or notes.
 
 ## Tenant-isolation test matrix
 
-| Actor                | Target                                      | Operation                             | Expected result           |
-| -------------------- | ------------------------------------------- | ------------------------------------- | ------------------------- |
-| User A, Org A member | Org A lead                                  | List/read permitted records           | Allow                     |
-| User A, Org A member | Org B lead                                  | List/read by ID or guessed URL        | Deny or generic not-found |
-| User A, Org A member | Org B lead                                  | Create/update/archive using Org B IDs | Deny                      |
-| Non-member           | Any organization                            | Read or mutate tenant data            | Deny                      |
-| Org member           | Own organization                            | Owner-only role assignment            | Deny                      |
-| Org admin            | Ordinary member                             | Manage member within role rules       | Allow                     |
-| Org admin            | Owner/admin role                            | Promote or change owner               | Deny                      |
-| Org owner            | Own organization                            | Assign admin role                     | Allow                     |
-| Multi-org user       | Other organization without fresh membership | Change client active-org context      | Deny                      |
-| Any tenant actor     | Cross-tenant parent/child IDs               | Create relation                       | Reject with generic error |
+| Actor | Target | Operation | Expected result |
+|---|---|---|---|
+| User A, Org A member | Org A lead | List/read permitted records | Allow |
+| User A, Org A member | Org B lead | List/read by ID or guessed URL | Deny or generic not-found |
+| User A, Org A member | Org B lead | Create/update/archive using Org B IDs | Deny |
+| Non-member | Any organization | Read or mutate tenant data | Deny |
+| Org member | Own organization | Owner-only role assignment | Deny |
+| Org admin | Ordinary member | Manage member within role rules | Allow |
+| Org admin | Owner/admin role | Promote or change owner | Deny |
+| Org owner | Own organization | Assign admin role | Allow |
+| Multi-org user | Other organization without fresh membership | Change client active-org context | Deny |
+| Any tenant actor | Cross-tenant parent/child IDs | Create relation | Reject with generic error |
 
-Extend the matrix for every tenant-owned table and operation. Test list, search, count, pagination, export, mutation and relationship paths—not only detail-page reads.
+Extend the matrix for every tenant-owned table and operation.
 
 ## M5 follow-up acceptance tests
 
-M5 must prove User A cannot read, create, complete or snooze Org B follow-ups; members cannot act on another member's assigned items unless owner/admin; only one open follow-up exists per lead; won/lost/archived leads cancel open follow-ups; due-today and overdue boundaries use Asia/Kolkata around midnight; and the migration applies to an empty database.
+Prove cross-tenant denial for follow-up reads/mutations; member assignment restrictions; one open follow-up per lead; lifecycle cancellation; Asia/Kolkata day boundaries; and migration from an empty database.
 
 ## M7 quotation and payment acceptance tests
 
-- Use integer paise and prove totals, discount and tax rounding without floating-point drift.
-- Reject negative, zero, malformed or oversized amounts; reject discounts above subtotal and quantities outside the accepted range.
-- Prove quotation line-item snapshots remain stable after lead edits and sent/accepted quotations cannot be edited.
-- Convert an accepted quotation to one invoice only; invoice line items and totals must be an immutable copy.
-- Prove multiple partial payments produce exact unpaid, partially-paid and paid balances; reject overpayment, payment on void invoices and duplicate conversion.
-- Prove User A cannot read or mutate Org B quotations, quotation items, invoices, invoice items or payments.
-- Prove every relation is organization-scoped and migrations apply from an empty PostgreSQL database.
+The merged M7 baseline tests cover integer-paise calculations, quotation and invoice snapshots, partial payments, overpayment rejection, void behavior and cross-tenant denial. Product Owner acceptance is still pending.
+
+Additional hardening tests are not yet implemented and must be added in a separate M7 hardening PR:
+
+- Race-safe sequential quotation and invoice numbering under concurrent creation within one organization; verify uniqueness and sequence behavior across organizations.
+- Payment idempotency: replaying the same idempotency key must not create a second payment or alter the balance twice; conflicting reuse must be rejected safely.
+- Payment reversal: append-only reversal/audit events, authorization, reason and immutable original payment history.
+- Concurrent-payment integration test: submit two independent payments concurrently against an invoice whose remaining balance can accept only one; verify no overpayment, no lost update and correct persisted ledger/balance.
+- Prove no customer PII, payment references or secrets appear in captured logs for success and failure paths.
+
+## M8 acceptance gates
+
+Use [the final M8 decisions](decisions.md#m8--final-product-owner-decisions-confirmed-2026-12-04). Tests must cover dashboard tenant/role visibility, members receiving no financial aggregates, CSV allowlists/formula escaping/row/date/rate limits, content-free audit events, security email scope and digest opt-in/role restrictions. Each implementation slice needs tenant-isolation tests and green exact-head CI.
+
+## Manual acceptance
+
+Record device, browser, commit SHA, steps and result. Do not treat a local smoke test as Product Owner acceptance or production readiness. The [2026-12-04 local smoke test](acceptance/2026-12-04-local-smoke-test.md) is limited to one Android phone/browser.
