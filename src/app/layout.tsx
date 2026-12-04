@@ -1,15 +1,39 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Leadloop · WhatsApp-first lead CRM",
-  description: "A simple workspace to capture and manage business leads.",
+  title: {
+    default: "Leadloop (working name)",
+    template: "%s | Leadloop (working name)",
+  },
+  description:
+    "A pre-release CRM foundation for managing leads from enquiry through follow-up, quotation and payment tracking.",
+  applicationName: "Leadloop (working name)",
   robots: {
     index: false,
     follow: false,
   },
+  openGraph: {
+    type: "website",
+    title: "Leadloop (working name)",
+    description:
+      "A pre-release CRM foundation for managing leads from enquiry through follow-up, quotation and payment tracking.",
+    siteName: "Leadloop (working name)",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Leadloop (working name)",
+    description:
+      "A pre-release CRM foundation for managing leads from enquiry through follow-up, quotation and payment tracking.",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#f8fafc",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

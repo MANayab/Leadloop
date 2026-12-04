@@ -1,66 +1,83 @@
-# Leadloop
+![Leadloop (working name) — CRM workflow](docs/assets/readme-header.svg)
 
-Leadloop is the working name for a free-first, WhatsApp-first lead-to-payment CRM concept for small businesses and independent service providers. The name has a known naming-conflict risk; it is not trademark, domain, company-name, or app-store cleared.
+# Leadloop (working name)
 
-**Intended workflow:** Enquiry → Lead → Follow-up → Quotation → Payment
+A mobile-first, free-first CRM foundation for small businesses and independent service providers who need a clear path from enquiry to payment tracking.
 
-## Current milestone: M3b — authentication and organization security
+Small teams can lose enquiries across chats, notebooks and spreadsheets. Leadloop is being built to keep the customer journey visible: capture a lead, plan the next follow-up, prepare a quotation and track payment progress.
 
-The repository foundation includes:
+**Status:** pre-release, working name, not deployed. The name is not cleared for trademark, domain, company-name or app-store use. No public service is offered.
 
-- Next.js App Router and React with strict TypeScript
-- PostgreSQL, Drizzle ORM and committed migrations
-- Better Auth with Organization plugin and UUID identifiers
-- `/api/auth` Route Handler
-- Server-only session and active-organization membership helpers
-- Server-only organization DAL with organization scoping and owner/admin/member checks
-- Zod validation and generic authorization errors
-- PostgreSQL-backed cross-tenant and role tests
-- GitHub Actions quality checks
+[![CI](https://github.com/MANayab/Leadloop/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MANayab/Leadloop/actions/workflows/ci.yml)
 
-M3b does not include leads, follow-ups, quotations, payment workflows, M4 UI, WhatsApp integration, email sending or deployment. The product name remains an uncleared working name.
+## Workflow
 
-## Requirements
+**Enquiry → Lead capture → Follow-up → Quotation → Payment tracking**
 
-- Node.js 24+
-- pnpm 12.26.0
-- PostgreSQL for database-backed development and tests
-- Committed pnpm lockfile; use frozen installs for reproducibility
+| Capability                               | Status        |
+| ---------------------------------------- | ------------- |
+| Authentication and sessions              | Done (M3)     |
+| Organizations and membership roles       | Done (M3/M3b) |
+| Lead capture, list, search and archive   | Done (M4)     |
+| Follow-ups and Today workflow            | Planned (M5)  |
+| PWA and installability                   | Planned (M6)  |
+| Quotations and payment status            | Planned (M7)  |
+| Dashboard, CSV and security email digest | Planned (M8)  |
+| WhatsApp assisted workflow               | Planned (M9)  |
+| Production hardening                     | Planned (M10) |
 
-## Local development
+“Done” means merged implementation and automated checks, not completed production, accessibility or device acceptance review.
 
-Use `bash scripts/sync.sh` on a feature branch to fetch and fast-forward that branch, restore a tracked generated `next-env.d.ts` if present, install from the frozen lockfile, format the repository, run all quality checks, commit tracked formatting changes as `style: format`, and push only the current branch. The script refuses to run on `main` or `master`, detached HEAD, or a dirty working tree.
+## Quick start
+
+Requirements: Node.js 24+, pnpm 12.26.0 and PostgreSQL 16+.
 
 ```bash
 pnpm install --frozen-lockfile
 cp .env.example .env.local
-# Set a local PostgreSQL DATABASE_URL and a random BETTER_AUTH_SECRET.
+# Set DATABASE_URL, BETTER_AUTH_URL and BETTER_AUTH_SECRET locally.
 pnpm db:migrate
 pnpm dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. The app is intentionally noindex and is not deployed. See [Development](docs/development.md) for details.
 
-## Quality checks
+## Scripts
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm format:check
-pnpm build
+| Command             | Purpose                          |
+| ------------------- | -------------------------------- |
+| `pnpm dev`          | Start Next.js development server |
+| `pnpm dev:webpack`  | Development server using Webpack |
+| `pnpm build`        | Production build                 |
+| `pnpm start`        | Start production build locally   |
+| `pnpm lint`         | ESLint                           |
+| `pnpm typecheck`    | TypeScript checks                |
+| `pnpm test`         | Vitest                           |
+| `pnpm format`       | Format with Prettier             |
+| `pnpm format:check` | Check formatting                 |
+| `pnpm db:migrate`   | Apply Drizzle migrations         |
+| `pnpm db:seed`      | Seed plan catalogue              |
+
+## Project structure
+
+```text
+.github/       CI and contribution templates
+docs/          Architecture, decisions, security and plans
+drizzle/       SQL migrations and Drizzle metadata
+scripts/       Repository and database scripts
+src/app/       Next.js App Router
+src/lib/       Server-only auth, DAL and database modules
+tests/         Unit and PostgreSQL integration tests
 ```
-
-To apply Prettier formatting locally, run `pnpm format`. CI runs the matching non-mutating `pnpm format:check` script.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Architecture Decision Records](docs/adr/README.md)
-- [Database schema conventions](docs/database-schema.md)
-- [Security](docs/SECURITY.md)
-- [Repository governance](docs/repo-governance.md)
+- [Product](docs/product.md) · [Architecture](docs/architecture.md) · [Security](docs/security.md)
+- [Testing](docs/testing.md) · [Development](docs/development.md) · [Roadmap](docs/roadmap.md)
+- [Decisions](docs/decisions.md) · [ADRs](docs/adr/) · [Contributing](CONTRIBUTING.md)
+- [Releasing](docs/releasing.md) · [Draft alpha notes](docs/releases/v0.1.0-alpha.1.md)
+- [SEO/AEO/GEO launch plan](docs/launch/seo-aeo-geo-plan.md)
 
-## Repository governance
+## Governance
 
-Work proceeds through reviewed milestones and pull requests. Keep each milestone scoped to its approved PR. Do not deploy, create releases/tags, add secrets, or make out-of-scope CRM changes without explicit approval.
+Leadloop is pre-release and not deployed. Hosting, pricing, privacy terms, integrations and launch dates remain subject to review. **All rights reserved; no open-source licence has been selected.** See [NOTICE](NOTICE).
