@@ -91,7 +91,7 @@ export async function listLeads(input: unknown) {
       ? or(
           ilike(leads.name, `%${parsed.search}%`),
           ilike(leads.phone, `%${parsed.search}%`),
-          ilike(leads.phoneNormalized, `%${parsed.search.replace(/\D/g, "")}%`),
+          normalizedSearch ? ilike(leads.phoneNormalized, `%${normalizedSearch}%`) : undefined,
         )
       : undefined,
   ];
