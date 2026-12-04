@@ -83,10 +83,7 @@ jobs:
         run: pnpm test
 
       - name: Format check
-        run: |
-          pnpm exec prettier --write CHANGELOG.md docs/M6-PWA.md public/offline.html tests/pwa/pwa.test.ts
-          git diff -- CHANGELOG.md docs/M6-PWA.md public/offline.html tests/pwa/pwa.test.ts
-          exit 1
+        run: pnpm format:check
 
       - name: Production build
         env:
