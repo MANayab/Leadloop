@@ -63,7 +63,7 @@ The merged M7 baseline tests cover integer-paise calculations, quotation and inv
 
 Additional hardening tests are not yet implemented and must be added in a separate M7 hardening PR:
 
-- Race-safe sequential quotation and invoice numbering under concurrent creation within one organization; verify uniqueness and sequence behavior across organizations.
+- Race-safe, gapless quotation (`QTN-YYYY-YY-NNNN`) and invoice (`INV-YYYY-YY-NNNN`) numbering, reset on the 1 April–31 March financial-year boundary; verify that a rolled-back transaction consumes no number and concurrent creation cannot duplicate or skip committed numbers.
 - Payment idempotency: replaying the same idempotency key must not create a second payment or alter the balance twice; conflicting reuse must be rejected safely.
 - Payment reversal: append-only reversal/audit events, authorization, reason and immutable original payment history.
 - Concurrent-payment integration test: submit two independent payments concurrently against an invoice whose remaining balance can accept only one; verify no overpayment, no lost update and correct persisted ledger/balance.
