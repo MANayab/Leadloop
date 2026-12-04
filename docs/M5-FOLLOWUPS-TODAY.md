@@ -1,67 +1,73 @@
 # M5 — Follow-ups and Today screen
 
-**Status:** Draft planning only. No M5 product decisions are approved yet.
+**Status:** Implementation in progress. Product decisions are final and recorded in [docs/decisions.md](decisions.md).
 
-M5 adds a lightweight follow-up workflow to the M4 lead workspace. Follow-ups are first-class records linked to leads; they are never lead statuses. The Today screen surfaces follow-ups that need attention.
+## Follow-up model
 
-## Proposed scope
+Each follow-up belongs to one organization and one lead.
 
-### Follow-ups
-- Create a follow-up from a lead detail view.
-- Link every follow-up to exactly one lead and the lead's organization.
-- Capture a due date/time and a short action description.
-- List, read, update, complete and cancel follow-ups.
-- Show overdue, due-today and upcoming follow-ups.
-- Keep follow-up history available from the related lead.
-- Archive/delete behavior and lifecycle values remain undecided pending product-owner confirmation.
+| Field | Rule |
+| --- | --- |
+| `id` | UUID primary key |
+| `organization_id` | Required tenant scope |
+| `lead_id` | Required lead reference in the same organization |
+| `due_at` | Required UTC `timestamptz` |
+| `title` | Required, 1–200 characters |
+| `channel` | `call`, `whatsapp`, `visit`, `other` |
+| `status` | `open`, `done`, `cancelled` |
+| `assigned_to` | Organization member; defaults to lead assignee or creator |
+| `created_by` | Authenticated user |
+| `completed_at`, `completed_by` | Nullable completion metadata |
+| `created_at`, `updated_at` | Timestamp metadata |
+| `completed_note` | Optional note captured at completion |
 
-### Today screen
-- Replace the M4 placeholder with a useful daily action list.
-- Show overdue follow-ups first, then due today, then upcoming.
-- Include lead name and a direct link to the lead.
-- Provide clear loading, empty, error and completed states.
-- Keep the screen mobile-first at 360px with 44px minimum touch targets and accessible labels/focus.
+Only one open follow-up may exist per lead, enforced by a partial unique index on `(organization_id, lead_id) WHERE status = 'open'`. Scheduling again reschedules the existing open record. Done and cancelled records remain in history. Won, lost or archived leads automatically cancel their open follow-up.
 
-### Security and data boundaries
-- Follow-up reads and writes must use a server-only DAL.
-- Derive organization and actor identity from the authenticated server session; never trust client-supplied organization IDs or roles.
-- Include explicit organization predicates in every query and mutation.
-- Verify the linked lead belongs to the active organization.
-- Validate all inputs with Zod and return generic public errors.
-- Add PostgreSQL constraints and indexes for organization, lead and due-date access patterns.
-- Never log lead phone, email, notes or follow-up content.
+## Scheduling UX
 
-## Explicitly out of scope
-- WhatsApp message sending, WhatsApp Cloud API or unofficial WhatsApp automation.
-- Email, push, SMS or external notification delivery.
-- Recurring schedules, automated follow-up generation or background jobs.
-- Quotations, invoices, payments, billing, plan enforcement and analytics.
-- Production deployment or hosting changes.
+Presets:
+- Later today (+3 hours, capped at 20:00)
+- Tomorrow 10:00
+- In 3 days
+- Next week
+- Custom date and time
 
-## Product decisions required before implementation
+Use organization timezone `Asia/Kolkata` until organization settings exist. Persist UTC timestamps; compute Today and overdue in the organization timezone, never the device timezone.
 
-These questions are intentionally left open in this draft; do not silently choose defaults.
+Completion accepts an optional note, then prompts to schedule the next follow-up using the same presets with Skip. Offer a one-tap lead status change where appropriate (for example, new → contacted).
 
-1. **Follow-up content:** Is a short action label sufficient, or should a reminder also have notes?
-2. **Due time:** Should users choose an exact time, a date-only due date, or either?
-3. **Timezone:** Use the user's device timezone, an organization timezone, or a stored timezone per follow-up? What should happen when a member travels?
-4. **Lifecycle:** Which states are required (for example open, completed, cancelled), and can completed/cancelled reminders be reopened?
-5. **Completion metadata:** Should the system record who completed a follow-up and when?
-6. **Assignment:** Can a follow-up be assigned to a different organization member from the lead's assigned member?
-7. **Multiple reminders:** Can a lead have several active follow-ups, including multiple on the same day?
-8. **Lead status/archive interaction:** What happens to open follow-ups when a lead is won, lost or archived?
-9. **Today range:** Should Today show only local-calendar-day tasks, plus overdue, or also a configurable upcoming window?
-10. **Permissions:** Can every member create, edit, complete and cancel follow-ups, or are some actions owner/admin-only?
+## Today screen
 
-## Acceptance gates
+Sections in order:
+1. Overdue
+2. Due today
+3. Upcoming (next 7 days)
+4. New leads with no open follow-up
 
-- Product decisions are recorded in docs/decisions.md before implementation begins.
-- Migration applies cleanly to an empty PostgreSQL database and Drizzle snapshot metadata is synchronized.
-- Integration tests prove User A cannot list, read, update, complete or cancel Org B follow-ups; non-members receive no data; linked leads cannot cross organizations.
-- Tests cover due-date boundaries, timezone behavior, ordering, completion and archived/won/lost lead behavior once those rules are approved.
-- Lint, typecheck, tests, formatting and production build pass on the exact PR head.
-- Manual review covers 360px, keyboard navigation, visible focus, empty/loading/error states and Today ordering.
+Members see their own assigned items by default. Owners/admins also get an Everyone toggle. Each follow-up row offers open lead, `tel:` call when a phone exists, mark done and snooze presets. No WhatsApp deep links in M5.
 
-## M4 dependency
+Include loading, empty ("nothing due, nice") and error states. Target 360px screens, 44px touch targets and accessible labels.
 
-M4 provides the authenticated app shell, tenant-scoped leads DAL, member assignment, archive behavior and Today placeholder. M5 must build on those boundaries rather than bypassing them.
+## Lead detail
+
+Show the open follow-up and a short history of done/cancelled records, newest first.
+
+## Out of scope
+
+- Push notifications.
+- Email reminders (the M8 digest is separate).
+- Offline behavior (M6).
+- WhatsApp deep links or sending (M9).
+- New dependencies.
+
+## Security and tests
+
+All operations use a server-only DAL, explicit organization predicates, fresh membership/role checks, Zod validation and generic public errors.
+
+Required tests:
+- User A cannot read, create, complete or snooze Org B follow-ups.
+- Members cannot act on another member's assigned items; owner/admin can.
+- One-open-per-lead partial unique constraint and reschedule behavior.
+- Auto-cancel on won, lost and archived leads.
+- Asia/Kolkata due-today/overdue boundaries around midnight.
+- Migration applies from an empty PostgreSQL database.
