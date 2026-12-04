@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-vi.mock("server-only", () => ({}));
-
-import { createHealthResponse } from "../../src/app/api/health/route";
+import { createHealthResponse } from "../../src/lib/db/health-response";
 
 describe("database health response", () => {
   it("returns a minimal healthy response when the database check succeeds", async () => {
