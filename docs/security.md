@@ -36,18 +36,18 @@ Map authorization failures, missing tenant records and database constraint failu
 
 ## Threat model
 
-| Threat | Mitigation | Test reference |
-| --- | --- | --- |
-| Forged organization ID | Fresh membership check and tenant predicate | M3b DAL integration tests |
-| Cross-tenant ID probing | Tenant-scoped lookup and generic result | M3b and M4 isolation tests |
-| Member uses admin action | Server-only role checks | Organization DAL role tests |
-| Cross-tenant relation injection | Composite tenant constraints and parent ownership checks | ADR-0002 acceptance suite |
-| Constraint side channel | Tenant-scoped unique keys and generic errors | Database error mapping tests |
-| Sensitive data in logs | Structured allowlist logging | Logging review checklist |
-| Forged or oversized input | Zod schemas and database constraints | Validation unit tests |
-| Stolen session | Secure auth cookies; future rate limiting/MFA review | Auth tests and production checklist |
-| Malicious workflow/dependency | Frozen lockfile and reviewed CI changes | GitHub Actions CI |
-| Webhook replay | Future signature verification and idempotency | Planned M9/M10 tests |
+| Threat                          | Mitigation                                               | Test reference                      |
+| ------------------------------- | -------------------------------------------------------- | ----------------------------------- |
+| Forged organization ID          | Fresh membership check and tenant predicate              | M3b DAL integration tests           |
+| Cross-tenant ID probing         | Tenant-scoped lookup and generic result                  | M3b and M4 isolation tests          |
+| Member uses admin action        | Server-only role checks                                  | Organization DAL role tests         |
+| Cross-tenant relation injection | Composite tenant constraints and parent ownership checks | ADR-0002 acceptance suite           |
+| Constraint side channel         | Tenant-scoped unique keys and generic errors             | Database error mapping tests        |
+| Sensitive data in logs          | Structured allowlist logging                             | Logging review checklist            |
+| Forged or oversized input       | Zod schemas and database constraints                     | Validation unit tests               |
+| Stolen session                  | Secure auth cookies; future rate limiting/MFA review     | Auth tests and production checklist |
+| Malicious workflow/dependency   | Frozen lockfile and reviewed CI changes                  | GitHub Actions CI                   |
+| Webhook replay                  | Future signature verification and idempotency            | Planned M9/M10 tests                |
 
 ## Production readiness gaps
 
