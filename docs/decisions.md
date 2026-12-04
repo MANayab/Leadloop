@@ -147,3 +147,41 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Verify assigned_to belongs to the same organization.
 - Integration tests prove User A cannot list, read, update or archive Org B leads; non-members receive no lead data; duplicate detection never crosses organizations.
 - Never log lead phone, email or notes.
+
+
+## M5 — follow-ups and Today (Product Owner confirmed 2026-12-04)
+
+### Follow-up record and lifecycle
+
+- Follow-ups are first-class records linked to one lead and one organization; they are never lead statuses.
+- Required fields: UUID `id`, `organization_id`, `lead_id`, UTC `due_at` (`timestamptz`), `title` (1–200 characters), `channel` hint (`call`, `whatsapp`, `visit`, `other`), `status` (`open`, `done`, `cancelled`), `assigned_to`, `created_by`, `created_at`, `updated_at`; nullable `completed_at` and `completed_by`.
+- Assignment defaults to the lead's assignee when present; otherwise to the creator's organization membership.
+- Enforce one open follow-up per lead using a partial unique index on `(organization_id, lead_id) WHERE status = 'open'`.
+- Scheduling again on a lead with an open follow-up reschedules that record. Done and cancelled records remain as history.
+- When a lead becomes won, lost or archived, cancel its open follow-up automatically.
+- Completion captures who and when. The completion UI accepts an optional note and then offers to schedule the next follow-up; the completion note is stored with the completed record.
+
+### Scheduling and timezone
+
+- Presets: Later today (+3 hours, capped at 20:00), Tomorrow 10:00, In 3 days, Next week, and Custom date/time.
+- Date/time calculations use the organization timezone. Until organization settings exist, the default is `Asia/Kolkata`; never use the device timezone to determine Today or overdue.
+- Store all due timestamps in UTC and convert to/from the configured organization timezone at the boundary.
+- After completion, offer the same scheduling presets with a Skip option.
+- Offer a one-tap lead status update when appropriate (for example, new → contacted).
+
+### Today and lead detail
+
+- Today sections, in this exact order: Overdue; Due today; Upcoming (next 7 days); New leads with no open follow-up.
+- Members see their own assigned items by default. Owners/admins also get an Everyone toggle; member requests for Everyone are denied server-side.
+- Follow-up rows provide large tap targets to open the lead, call through a `tel:` link when a phone exists, mark done, and snooze using the preset menu.
+- No WhatsApp deep links or WhatsApp message actions in M5; WhatsApp assisted mode belongs to M9.
+- Today includes loading, empty ("nothing due, nice") and error states; the UI targets 360px layouts and 44px touch targets with accessible labels.
+- Lead detail shows the open follow-up and a short history of done/cancelled follow-ups, newest first.
+
+### Security and acceptance
+
+- All reads and writes go through a server-only DAL with explicit `organization_id` predicates, fresh membership/role checks and Zod validation. Public errors remain generic.
+- User A must not read, create, complete or snooze Org B follow-ups.
+- Members cannot act on another member's assigned follow-ups; owner/admin may act across assignments.
+- Tests cover the partial unique open-follow-up rule, rescheduling, automatic cancellation on won/lost/archive, Asia/Kolkata day boundaries around midnight, and migration from an empty database.
+- No push notifications, email reminders (M8 digest only), offline behavior (M6), WhatsApp deep links or new dependencies in M5.
