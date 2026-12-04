@@ -82,15 +82,6 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Temporary Prettier diagnostic
-        run: |
-          pnpm exec prettier --write docs/M7-QUOTATIONS-PAYMENTS.md src/lib/finance/dal.ts tests/finance/finance-dal.test.ts
-          for file in docs/M7-QUOTATIONS-PAYMENTS.md src/lib/finance/dal.ts tests/finance/finance-dal.test.ts; do
-            echo "=== BEGIN FORMATTED FILE: $file ==="
-            cat "$file"
-            echo "=== END FORMATTED FILE: $file ==="
-          done
-
       - name: Format check
         run: pnpm format:check
 
