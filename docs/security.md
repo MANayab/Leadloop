@@ -1,63 +1,59 @@
-# Security
+# Security model
 
-## Tenant isolation model
+**Status:** foundational controls are implemented; several production controls remain incomplete. This is the single canonical security reference.
 
-Leadloop uses a shared PostgreSQL schema with `organization_id` on tenant-owned rows. Every read and mutation passes through a server-only DAL, verifies current organization membership and role, and includes an explicit organization predicate. This is the accepted approach in [ADR-0002](adr/ADR-0002-tenant-isolation.md).
+## Implemented foundation
 
-The active-organization value is a selector, not proof of authorization. Never trust client-provided organization IDs, roles, plan keys, ownership, prices or payment state. Derive identity from the authenticated session and role from the current membership row.
+- Better Auth owns authentication sessions and organization membership; identifiers align with the UUID schema.
+- The App Router auth endpoint is handled by a Node.js Route Handler at `/api/auth`.
+- Session resolution and active-organization membership verification are server-only.
+- The organization DAL validates input with Zod, checks current membership for each operation, scopes tenant reads/writes by organization and enforces owner/admin/member boundaries.
+- DAL failures use non-enumerating generic messages. Raw PostgreSQL constraint errors and distinguishable tenant-existence errors must not reach clients.
+- Production configuration requires a valid PostgreSQL `DATABASE_URL`, `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET` of at least 32 characters.
+- PostgreSQL tests cover distinct users and organizations, cross-tenant denial, non-member denial and role restrictions.
 
-### PostgreSQL RLS limitation
+## Tenant isolation requirements
 
-RLS is deferred and is not the current isolation mechanism. PostgreSQL foreign-key and unique-constraint integrity checks can bypass row-level security to preserve database integrity. Constraint success/failure can reveal information about rows hidden by RLS. Use tenant-scoped constraints where appropriate and generic error mapping even if RLS is introduced later. See [PostgreSQL row security documentation](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) and [ADR-0002](adr/ADR-0002-tenant-isolation.md).
+- A client-provided organization ID is a resource selector, never proof of authorization.
+- Every tenant-owned query/mutation must include an explicit `organization_id` predicate and be preceded by server-derived membership and role checks.
+- Never expose an unscoped generic repository method.
+- Owner may manage admin/member assignments. Admin may manage ordinary members but cannot grant admin or change/remove an owner. Member cannot administer membership.
+- Every future Server Action, Route Handler, background job, import/export and webhook must repeat authorization at the data boundary.
+- PostgreSQL RLS is deferred. The DAL and cross-tenant tests remain mandatory.
 
-## Authorization rules
+## PostgreSQL constraint side channels
 
-- Every tenant-owned query and mutation includes an explicit `organization_id` predicate.
-- Verify membership for every server action, route handler, page data request, import, export, webhook and background job.
-- Derive roles from PostgreSQL membership records.
-- Baseline roles: owner, admin and member.
-- Members cannot administer organization membership.
-- Admins may manage ordinary members but cannot grant admin or change/remove an owner.
-- Only owners may assign admin privileges.
-- UI visibility is never an authorization boundary.
-- Composite tenant-scoped foreign keys protect cross-entity relationships.
+PostgreSQL referential-integrity checks, including foreign-key and unique-constraint checks, bypass RLS to preserve database integrity. Distinguishable constraint outcomes can disclose information about hidden rows. Keep tenant-scoped constraints tenant-scoped where appropriate and map database failures to generic public errors. See [ADR-0002](adr/ADR-0002-tenant-isolation.md).
 
-## Data handling
+## Input, errors and logs
 
-- Never write phone numbers, email addresses, lead names, customer notes, message contents, access tokens or credentials to application logs.
-- Log only operational metadata such as correlation ID, route category, result category and elapsed time. Do not attach customer payloads.
-- Keep secrets in local environment files or a secret manager; never commit real values.
-- Use synthetic test data. Do not include customer data in screenshots, fixtures, issues or CI output.
-- Public errors must not disclose whether another tenant's record exists or expose SQL, constraint names or stack traces.
+- Validate untrusted input with Zod and enforce business invariants in the server-only DAL and database constraints.
+- Do not expose raw SQL, constraint names, stack traces, hostnames or connection strings.
+- Never log passwords, secrets, access tokens, session cookies, customer names, phone numbers, email addresses, lead/follow-up notes, payment references, financial row contents or CSV export contents.
+- **Verification gap:** no automated test currently proves that PII cannot reach application logs. This rule is a documented requirement, not a verified guarantee.
+- Use synthetic test data. Do not include customer data in screenshots, fixtures, issues, test output or CI logs.
+- Prefer an explicit allowlist for operational event fields. Do not log request bodies, authentication headers, database URLs or provider credentials.
 
-## Generic errors
+## Local secrets
 
-Map authorization failures, missing tenant records and database constraint failures to safe generic messages. Keep detailed diagnostics server-side and scrubbed of customer data. Avoid distinguishable responses that enable identifier or constraint probing.
-
-## Threat model
-
-| Threat                          | Mitigation                                               | Test reference                      |
-| ------------------------------- | -------------------------------------------------------- | ----------------------------------- |
-| Forged organization ID          | Fresh membership check and tenant predicate              | M3b DAL integration tests           |
-| Cross-tenant ID probing         | Tenant-scoped lookup and generic result                  | M3b and M4 isolation tests          |
-| Member uses admin action        | Server-only role checks                                  | Organization DAL role tests         |
-| Cross-tenant relation injection | Composite tenant constraints and parent ownership checks | ADR-0002 acceptance suite           |
-| Constraint side channel         | Tenant-scoped unique keys and generic errors             | Database error mapping tests        |
-| Sensitive data in logs          | Structured allowlist logging                             | Logging review checklist            |
-| Forged or oversized input       | Zod schemas and database constraints                     | Validation unit tests               |
-| Stolen session                  | Secure auth cookies; future rate limiting/MFA review     | Auth tests and production checklist |
-| Malicious workflow/dependency   | Frozen lockfile and reviewed CI changes                  | GitHub Actions CI                   |
-| Webhook replay                  | Future signature verification and idempotency            | Planned M9/M10 tests                |
-
-## Production readiness gaps
-
-Before production, complete rate limiting, recovery/MFA decisions, audit logging, retention/deletion, backup/restore, dependency review, privacy disclosures, incident response, webhook verification and independent security review. This project is pre-release and not deployed.
+Keep `.env.local` git-ignored and never commit real credentials. Never paste secrets or database connection strings into chats, issues or screenshots. If a secret or connection string is exposed, rotate it immediately and review for unauthorized use.
 
 ## Financial-record integrity (M7)
 
-- Store INR values as integer paise in PostgreSQL BIGINT columns; never use binary floating-point arithmetic for totals or balances.
-- Calculate line totals, discounts, tax and invoice totals in the server-only DAL. Ignore any client-supplied subtotal, tax, total, paid amount or balance.
-- Snapshot quotation and invoice line-item descriptions, quantities and unit prices. Editing a lead or a later quotation must not rewrite an issued invoice.
-- Record manual payments as append-only rows. Calculate outstanding balance from the invoice total minus recorded payments inside a transaction; lock the invoice row and reject overpayment.
-- Tenant-scope every quotation, item, invoice and payment query and relationship. Use generic errors for cross-tenant IDs and constraint failures.
-- Never log amounts together with customer identity, payment references, bank details or notes. M7 does not collect card/bank credentials or process payments.
+- Store INR values as integer paise in PostgreSQL BIGINT columns.
+- Calculate line totals, discounts, tax and invoice totals in the server-only DAL. Ignore client-supplied subtotal, tax, total, paid amount or balance.
+- Snapshot quotation and invoice line-item descriptions, quantities and unit prices.
+- The application only inserts payment rows; it never updates or deletes them. Database-level immutability is not enforced.
+- Calculate outstanding balance from invoice total minus recorded payments inside a transaction; lock the invoice row and reject overpayment.
+- Tenant-scope every quotation, item, invoice and payment query and relationship.
+- M7 lacks request-level payment idempotency, sequential per-organization number allocation, payment reversal workflow and concurrent-payment integration test. These are hardening gaps, not implemented controls.
+
+## Reporting a vulnerability
+
+Do not disclose suspected vulnerabilities in public issues. Avoid including secrets, access tokens, customer records or personal data in reports.
+
+**Security contact:** to be defined.
+
+## Production readiness gaps — not completed
+
+Rate limits and auth abuse controls; final account recovery/MFA/session policy; complete append-only audit-event policy and retention/deletion; webhook signature and replay protection; production dependency/supply-chain review; privacy disclosures and data-processing terms; backup/restore policy; monitoring/alerting; incident response; independent security review.

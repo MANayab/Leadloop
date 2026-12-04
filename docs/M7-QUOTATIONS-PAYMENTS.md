@@ -10,6 +10,14 @@
 - One workspace per user; reuse existing organization membership and server authorization without adding collaboration features.
 - WhatsApp remains paste-to-lead only. No WhatsApp API, automation or message sending.
 
+## Final numbering and transaction decisions (Product Owner confirmed 2026-12-04)
+
+- Quotation number format: `QTN-2026-27-0001` (prefix `QTN`, financial-year label, four-digit sequence).
+- Invoice number format: `INV-2026-27-0001` (prefix `INV`, financial-year label, four-digit sequence).
+- The financial year runs from 1 April through 31 March; the sequence resets at the start of each financial year.
+- Number allocation is transactional and gapless: a rolled-back transaction consumes no number. Do not allocate a number outside the transaction or persist sequence advancement when document creation rolls back.
+- These are approved hardening requirements; they are not implemented in the merged M7 baseline yet.
+
 ## Included workflow
 
 1. Create a draft quotation from a lead with item descriptions, integer quantities, unit prices, optional discount, tax rate and validity date.
