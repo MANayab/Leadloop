@@ -47,6 +47,7 @@ Do not send marketing, sales or per-lead follow-up emails as part of this milest
 2. Which records and columns should CSV export include (leads, quotations, invoices, payments, or a narrower subset), and should archived records be included?
 3. What export row limit and date/time format should apply?
 4. Which security events belong in the digest, who receives it, and should it be daily or weekly?
-5. What digest content, cadence, opt-in/preferences and recipients should apply? ADR-0005's weekly cadence is a proposal only.\n6. Which email provider and sender-domain policy should be used? Provider choice must include current pricing, limits, verification and suppression behavior. Resend remains a candidate only.
+5. What digest content, cadence, opt-in/preferences and recipients should apply? ADR-0005's weekly cadence is a proposal only.
+6. Which email provider and sender-domain policy should be used? Provider choice must include current pricing, limits, verification and suppression behavior. Resend remains a candidate only.
 
 Until these decisions are recorded in `docs/decisions.md`, M8 remains a planning draft and no application implementation should begin.

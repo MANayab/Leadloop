@@ -1,6 +1,6 @@
 # M7 — Quotations, invoices and payment status
 
-**Status:** In progress. This milestone adds a manual lead-to-payment record workflow; it does not process or move money.
+**Status:** Merged; Product Owner acceptance review pending. This milestone adds a manual lead-to-payment record workflow; it does not process or move money.
 
 ## Approved product baseline
 

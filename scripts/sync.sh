@@ -29,7 +29,24 @@ pnpm exec prettier --write .
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm build
+
+# These sentinels are allowed only during Next.js production-build phase.
+# The subshell keeps them out of the caller's environment and all files.
+(
+  export LEADLOOP_BUILD_ONLY=1
+
+  if [[ -z "${BETTER_AUTH_URL:-}" ]]; then
+    export BETTER_AUTH_URL="http://localhost:3000"
+  fi
+  if [[ -z "${BETTER_AUTH_SECRET:-}" ]]; then
+    export BETTER_AUTH_SECRET="leadloop-build-only-placeholder-secret-not-for-runtime-000000000000"
+  fi
+  if [[ -z "${DATABASE_URL:-}" ]]; then
+    export DATABASE_URL="postgres://user:pass@localhost:5432/placeholder"
+  fi
+
+  pnpm build
+)
 
 git add -u
 if ! git diff --cached --quiet; then

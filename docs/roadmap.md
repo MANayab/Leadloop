@@ -1,21 +1,27 @@
 # Roadmap
 
-Milestones describe the current plan, not delivery dates. M0–M7 implementation is merged; M6 real-device acceptance is pending. M8 is in planning.
+M0–M7 implementation is merged. This describes implementation status, not Product Owner acceptance or a production launch.
 
-| Milestone | Scope                                             | Status                            |
-| --------- | ------------------------------------------------- | --------------------------------- |
-| M0        | Repository and toolchain foundation               | Done                              |
-| M1        | Architecture decisions and engineering guardrails | Done                              |
-| M2        | PostgreSQL and database foundation                | Done                              |
-| M3        | Authentication and organizations                  | Done                              |
-| M3b       | Tenant-safe auth and organization DAL             | Done                              |
-| M4        | Mobile-first app shell and leads                  | Done                              |
-| M5        | Follow-ups and Today workflow                     | Done                              |
-| M6        | PWA foundation and installability                 | Merged; device acceptance pending |
-| M7        | Quotations and payment status                     | Done                              |
-| M8        | Dashboard, CSV and security email digest          | Planning                          |
-| M9        | WhatsApp assisted mode                            | Planned                           |
-| M10       | Production hardening                              | Planned                           |
+## Milestone status
+
+- **M0 — Repository and toolchain foundation:** Implemented.
+- **M1 — Architecture decisions and engineering guardrails:** Implemented.
+- **M2 — PostgreSQL and database foundation:** Implemented.
+- **M3 — Authentication and organizations:** Implemented.
+- **M3b — Tenant-safe auth and organization DAL:** Implemented.
+- **M4 — Mobile-first app shell and leads:** Implemented.
+- **M5 — Follow-ups and Today workflow:** Implemented.
+- **M6 — PWA foundation and installability:** Implemented; Android/iPhone device acceptance pending.
+- **M7 — Quotations and payment status:** Implementation merged (PR #20); Product Owner acceptance pending.
+- **M8 — Dashboard, CSV and security email digest:** Planning merged (PR #22); implementation pending.
+- **M9 — WhatsApp assisted mode:** Planned.
+- **M10 — Production hardening:** Planned.
+
+## Recorded local smoke test — not acceptance
+
+A local smoke test was reported on 2026-12-04 against the PR #20 head commit, not current `main`. It is recorded as test evidence only; it does not close M6 device acceptance or M7 Product Owner acceptance.
+
+See [2026-12-04 local smoke test](acceptance/2026-12-04-local-smoke-test.md).
 
 ## Milestone sequence
 
