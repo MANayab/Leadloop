@@ -10,9 +10,10 @@ import {
   markQuotationSentAction,
   recordPaymentAction,
   rejectQuotationAction,
+  updateQuotationAction,
   voidInvoiceAction,
 } from "@/lib/finance/actions";
-import { formatInr } from "@/lib/finance/money";
+import { formatInr, formatTaxRate, paiseToInput } from "@/lib/finance/money";
 
 type QuoteItem = {
   id: string;
@@ -77,6 +78,7 @@ export function FinancePanel({
   const router = useRouter();
   const [items, setItems] = useState<DraftItem[]>([{ description: "Service", quantity: 1, unitPrice: "0.00" }]);
   const [validUntil, setValidUntil] = useState("");
+  const [editingQuoteId, setEditingQuoteId] = useState<string | null>(null);
   const [discount, setDiscount] = useState("0.00");
   const [taxRate, setTaxRate] = useState("0");
   const [paymentAmounts, setPaymentAmounts] = useState<Record<string, string>>({});
@@ -130,10 +132,14 @@ export function FinancePanel({
         className="mt-4 space-y-3 border-b border-slate-200 pb-5"
         onSubmit={async (event) => {
           event.preventDefault();
-          await run(() => createQuotationAction({ leadId, validUntil: validUntil || undefined, discount, taxRate, items }));
+          const payload = { leadId, validUntil: validUntil || undefined, discount, taxRate, items };
+          const succeeded = await run(() => editingQuoteId
+            ? updateQuotationAction({ id: editingQuoteId, ...payload })
+            : createQuotationAction(payload));
+          if (succeeded) setEditingQuoteId(null);
         }}
       >
-        <h3 className="font-semibold">New draft quotation</h3>
+        <h3 className="font-semibold">{editingQuoteId ? "Edit draft quotation" : "New draft quotation"}</h3>
         {items.map((item, index) => (
           <fieldset className="rounded-xl border border-slate-200 p-3" key={index}>
             <legend className="px-1 text-sm font-medium">Item {index + 1}</legend>
@@ -179,7 +185,7 @@ export function FinancePanel({
             <input className="field mt-1" inputMode="decimal" value={taxRate} onChange={(event) => setTaxRate(event.target.value)} />
           </label>
         </div>
-        <button className="primary w-full" type="submit" disabled={busy}>Save draft quotation</button>
+        <button className="primary w-full" type="submit" disabled={busy}>{editingQuoteId ? "Save draft changes" : "Save draft quotation"}</button>
       </form>
 
       <div className="mt-5">
