@@ -4,25 +4,27 @@ Leadloop is the working name for a free-first, WhatsApp-first lead-to-payment CR
 
 **Intended workflow:** Enquiry → Lead → Follow-up → Quotation → Payment
 
-## Current milestone: M0
+## Current milestone: M3b — authentication and organization security
 
-This repository currently contains foundation scaffolding only:
+The repository foundation includes:
 
-- Next.js App Router and React
-- Strict TypeScript
-- Tailwind CSS v4
-- Server-only Zod environment validation
-- ESLint and Prettier
-- Vitest foundation test
+- Next.js App Router and React with strict TypeScript
+- PostgreSQL, Drizzle ORM and committed migrations
+- Better Auth with Organization plugin and UUID identifiers
+- `/api/auth` Route Handler
+- Server-only session and active-organization membership helpers
+- Server-only organization DAL with organization scoping and owner/admin/member checks
+- Zod validation and generic authorization errors
+- PostgreSQL-backed cross-tenant and role tests
 - GitHub Actions quality checks
-- Architecture, security, and decision records
 
-The home page is a static placeholder. There is no product UI, sample customer data, database, authentication, CRM workflow, WhatsApp integration, email sending, payment processing, or deployment configuration.
+M3b does not include leads, follow-ups, quotations, payment workflows, M4 UI, WhatsApp integration, email sending or deployment. The product name remains an uncleared working name.
 
 ## Requirements
 
 - Node.js 24+
 - pnpm 12.26.0
+- PostgreSQL for database-backed development and tests
 - Committed pnpm lockfile; use frozen installs for reproducibility
 
 ## Local development
@@ -32,22 +34,12 @@ Use `bash scripts/sync.sh` on a feature branch to fetch and fast-forward that br
 ```bash
 pnpm install --frozen-lockfile
 cp .env.example .env.local
+# Set a local PostgreSQL DATABASE_URL and a random BETTER_AUTH_SECRET.
+pnpm db:migrate
 pnpm dev
 ```
 
 Open http://localhost:3000.
-
-## Troubleshooting
-
-Next.js uses Turbopack by default for development. Turbopack may not be supported on some platform and architecture combinations, including Android/arm64 environments running under Termux. Android is not an officially supported development target for this project.
-
-If `pnpm dev` fails with a Turbopack platform or WASM-bindings error, try the Webpack development command:
-
-```bash
-pnpm dev:webpack
-```
-
-Webpack may run more slowly, particularly when the environment relies on WebAssembly bindings. This is a compatibility workaround, not a claim of full Android support.
 
 ## Quality checks
 
@@ -64,11 +56,11 @@ To apply Prettier formatting locally, run `pnpm format`. CI runs the matching no
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Architecture Decision Records (Proposed)](docs/adr/README.md)
-- [Decisions and open questions](docs/decisions.md)
+- [Architecture Decision Records](docs/adr/README.md)
+- [Database schema conventions](docs/database-schema.md)
 - [Security](docs/SECURITY.md)
 - [Repository governance](docs/repo-governance.md)
 
 ## Repository governance
 
-Work proceeds through reviewed milestones and pull requests. M0 is foundation only. Do not add database, authentication, tenant, CRM, messaging, email, or payment functionality as part of M0.
+Work proceeds through reviewed milestones and pull requests. Keep each milestone scoped to its approved PR. Do not deploy, create releases/tags, add secrets, or make out-of-scope CRM changes without explicit approval.
