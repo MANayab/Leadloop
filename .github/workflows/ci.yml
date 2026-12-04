@@ -82,22 +82,6 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Format M7 source files for review artifact
-        run: |
-          pnpm exec prettier --write src/app/components/finance-panel.tsx src/lib/db/schema.ts src/lib/finance/dal.ts tests/finance/finance-dal.test.ts tests/finance/money.test.ts
-
-      - name: Upload formatted M7 source files
-        uses: actions/upload-artifact@v4
-        with:
-          name: formatted-m7-source
-          path: |
-            src/app/components/finance-panel.tsx
-            src/lib/db/schema.ts
-            src/lib/finance/dal.ts
-            tests/finance/finance-dal.test.ts
-            tests/finance/money.test.ts
-          retention-days: 1
-
       - name: Format check
         run: pnpm format:check
 
