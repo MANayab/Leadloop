@@ -55,7 +55,7 @@ CREATE TABLE "financial_audit_events" (
   "entity_id" uuid NOT NULL,
   "details" jsonb DEFAULT '{}'::jsonb NOT NULL,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "financial_audit_events_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "organization"("id") ON DELETE CASCADE,
+  CONSTRAINT "financial_audit_events_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "organization"("id") ON DELETE RESTRICT,
   CONSTRAINT "financial_audit_events_actor_user_id_fk" FOREIGN KEY ("actor_user_id") REFERENCES "user"("id") ON DELETE RESTRICT
 );
 --> statement-breakpoint
