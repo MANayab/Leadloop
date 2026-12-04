@@ -170,7 +170,10 @@ export async function createQuotation(input: unknown) {
       })
       .onConflictDoNothing();
     const [currentSequence] = await tx
-      .select({ id: financialDocumentSequences.id, lastNumber: financialDocumentSequences.lastNumber })
+      .select({
+        id: financialDocumentSequences.id,
+        lastNumber: financialDocumentSequences.lastNumber,
+      })
       .from(financialDocumentSequences)
       .where(
         and(
@@ -518,7 +521,10 @@ export async function createInvoiceFromQuotation(input: unknown) {
       })
       .onConflictDoNothing();
     const [currentSequence] = await tx
-      .select({ id: financialDocumentSequences.id, lastNumber: financialDocumentSequences.lastNumber })
+      .select({
+        id: financialDocumentSequences.id,
+        lastNumber: financialDocumentSequences.lastNumber,
+      })
       .from(financialDocumentSequences)
       .where(
         and(
