@@ -45,6 +45,7 @@ Keep `.env.local` git-ignored and never commit real credentials. Never paste sec
 - Snapshot quotation and invoice line-item descriptions, quantities and unit prices.
 - The application only inserts original payment rows; it never updates or deletes them. Database-level immutability for original payment rows is not enforced.
 - Payment reversals are separate insert-only records; PostgreSQL triggers reject UPDATE/DELETE on reversal rows and financial audit events.
+- **Retention/deletion gap:** append-only financial history currently blocks organization deletion (audit/reversal foreign keys plus mutation-rejecting triggers) and blocks user deletion while the user is referenced as an audit actor or reversal creator. There is no approved retention schedule, anonymization process, archival workflow or lawful-erasure exception yet. Do not describe this as a complete retention policy; product/legal review must define retention periods and compliant deletion/anonymization before production.
 - Financial audit events record document creation, payment recording and reversals without copying customer contact data or payment references.
 - Calculate outstanding balance from invoice total minus recorded payments inside a transaction; lock the invoice row and reject overpayment.
 - Tenant-scope every quotation, item, invoice and payment query and relationship.
