@@ -47,7 +47,6 @@ Extend the matrix for every tenant-owned table and operation. Test list, search,
 
 M5 must prove User A cannot read, create, complete or snooze Org B follow-ups; members cannot act on another member's assigned items unless owner/admin; only one open follow-up exists per lead; won/lost/archived leads cancel open follow-ups; due-today and overdue boundaries use Asia/Kolkata around midnight; and the migration applies to an empty database.
 
-
 ## M7 quotation and payment acceptance tests
 
 - Use integer paise and prove totals, discount and tax rounding without floating-point drift.
