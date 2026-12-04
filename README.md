@@ -24,16 +24,16 @@ These are intended product personas, not claims from validated market research.
 
 “Implemented” means code has been merged and automated checks exist. It does not mean Product Owner acceptance, real-device acceptance or production readiness.
 
-| Milestone | Scope | Current status |
-|---|---|---|
-| M0–M3b | Repository foundation, architecture, PostgreSQL, authentication, organizations and tenant-safe DAL | Implemented and merged |
-| M4 | Mobile-first app shell and lead management | Implemented and merged |
-| M5 | Follow-ups and Today workflow | Implemented and merged |
-| M6 | PWA manifest, installability and privacy-safe offline shell | Implemented and merged; Android/iPhone device acceptance pending |
-| M7 | Quotations, invoice snapshots and manual partial-payment tracking | Implemented and merged; Product Owner acceptance pending; additional hardening not implemented |
-| M8 | Dashboard, CSV export, security emails and optional digest | Product decisions recorded; application implementation pending |
-| M9 | WhatsApp assisted mode | Planned; not implemented |
-| M10 | Production hardening | Planned; not implemented |
+| Milestone | Scope                                                                                              | Current status                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| M0–M3b    | Repository foundation, architecture, PostgreSQL, authentication, organizations and tenant-safe DAL | Implemented and merged                                                                         |
+| M4        | Mobile-first app shell and lead management                                                         | Implemented and merged                                                                         |
+| M5        | Follow-ups and Today workflow                                                                      | Implemented and merged                                                                         |
+| M6        | PWA manifest, installability and privacy-safe offline shell                                        | Implemented and merged; Android/iPhone device acceptance pending                               |
+| M7        | Quotations, invoice snapshots and manual partial-payment tracking                                  | Implemented and merged; Product Owner acceptance pending; additional hardening not implemented |
+| M8        | Dashboard, CSV export, security emails and optional digest                                         | Product decisions recorded; application implementation pending                                 |
+| M9        | WhatsApp assisted mode                                                                             | Planned; not implemented                                                                       |
+| M10       | Production hardening                                                                               | Planned; not implemented                                                                       |
 
 See [roadmap](docs/roadmap.md) and [final product decisions](docs/decisions.md).
 
@@ -123,19 +123,19 @@ Open http://localhost:3000.
 
 ### Useful commands
 
-| Command | Purpose |
-|---|---|
-| pnpm dev | Start the Next.js development server |
-| pnpm dev:webpack | Start development using Webpack (Termux/platform workaround) |
-| pnpm build | Create the production build using Webpack |
-| pnpm start | Run the production build locally |
-| pnpm lint | Run ESLint |
-| pnpm typecheck | Run TypeScript checks |
-| pnpm test | Run Vitest |
-| pnpm format | Format files with Prettier (mutates files) |
-| pnpm format:check | Check formatting without modifying files |
-| pnpm db:migrate | Apply committed Drizzle migrations |
-| pnpm db:seed | Seed the plan catalogue |
+| Command           | Purpose                                                      |
+| ----------------- | ------------------------------------------------------------ |
+| pnpm dev          | Start the Next.js development server                         |
+| pnpm dev:webpack  | Start development using Webpack (Termux/platform workaround) |
+| pnpm build        | Create the production build using Webpack                    |
+| pnpm start        | Run the production build locally                             |
+| pnpm lint         | Run ESLint                                                   |
+| pnpm typecheck    | Run TypeScript checks                                        |
+| pnpm test         | Run Vitest                                                   |
+| pnpm format       | Format files with Prettier (mutates files)                   |
+| pnpm format:check | Check formatting without modifying files                     |
+| pnpm db:migrate   | Apply committed Drizzle migrations                           |
+| pnpm db:seed      | Seed the plan catalogue                                      |
 
 ## Tests and quality checks
 
