@@ -1,21 +1,21 @@
 # Roadmap
 
-Milestones describe the current plan, not delivery dates. Status reflects merged repository work as of this documentation update.
+Milestones describe the current plan, not delivery dates. M0–M5 are merged; M6 is in progress in its draft implementation PR.
 
-| Milestone | Scope                                             | Status         |
-| --------- | ------------------------------------------------- | -------------- |
-| M0        | Repository and toolchain foundation               | Done           |
-| M1        | Architecture decisions and engineering guardrails | Done           |
-| M2        | PostgreSQL and database foundation                | Done           |
-| M3        | Authentication and organizations                  | Done           |
-| M3b       | Tenant-safe auth and organization DAL             | Done           |
-| M4        | Mobile-first app shell and leads                  | Done           |
-| M5        | Follow-ups and Today workflow                     | Planning draft |
-| M6        | PWA foundation and installability                 | Planned        |
-| M7        | Quotations and payment status                     | Planned        |
-| M8        | Dashboard, CSV and security email digest          | Planned        |
-| M9        | WhatsApp assisted mode                            | Planned        |
-| M10       | Production hardening                              | Planned        |
+| Milestone | Scope                                             | Status      |
+| --------- | ------------------------------------------------- | ----------- |
+| M0        | Repository and toolchain foundation               | Done        |
+| M1        | Architecture decisions and engineering guardrails | Done        |
+| M2        | PostgreSQL and database foundation                | Done        |
+| M3        | Authentication and organizations                  | Done        |
+| M3b       | Tenant-safe auth and organization DAL             | Done        |
+| M4        | Mobile-first app shell and leads                  | Done        |
+| M5        | Follow-ups and Today workflow                     | Done        |
+| M6        | PWA foundation and installability                 | In progress |
+| M7        | Quotations and payment status                     | Planned     |
+| M8        | Dashboard, CSV and security email digest          | Planned     |
+| M9        | WhatsApp assisted mode                            | Planned     |
+| M10       | Production hardening                              | Planned     |
 
 ## Milestone sequence
 

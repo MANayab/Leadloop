@@ -184,3 +184,11 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Members cannot act on another member's assigned follow-ups; owner/admin may act across assignments.
 - Tests cover the partial unique open-follow-up rule, rescheduling, automatic cancellation on won/lost/archive, Asia/Kolkata day boundaries around midnight, and migration from an empty database.
 - No push notifications, email reminders (M8 digest only), offline behavior (M6), WhatsApp deep links or new dependencies in M5.
+
+## M6 — PWA privacy and offline boundary
+
+- The PWA may cache only versioned static application assets, the manifest, neutral icons and a generic offline fallback page.
+- Never cache authenticated HTML, lead/follow-up data, API responses, session material or user-entered content.
+- Offline mode is read-only and informational: no offline mutations, background sync, queued actions, push notifications or messaging.
+- Register the service worker only in production over a secure context. A future launch/deployment approval is still required before device acceptance on a public HTTPS origin.
+- No new dependencies are approved for M6.
