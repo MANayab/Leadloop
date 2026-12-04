@@ -205,7 +205,6 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - WhatsApp paste-to-lead remains the only approved WhatsApp boundary for this milestone; no WhatsApp API, deep links, automation or message sending is included.
 - CSV/dashboard work remains M8. PDF generation, tax-compliance claims, payment processing, AI, recurring billing, multi-currency selection and integrations are deferred.
 
-
 ## M8 — dashboard, CSV export and security email (scope confirmed 2026-12-04)
 
 - Confirmed milestone scope: tenant-scoped dashboard, CSV export and security-only transactional email plus one optional digest.
