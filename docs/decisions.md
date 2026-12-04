@@ -185,7 +185,6 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Tests cover the partial unique open-follow-up rule, rescheduling, automatic cancellation on won/lost/archive, Asia/Kolkata day boundaries around midnight, and migration from an empty database.
 - No push notifications, email reminders (M8 digest only), offline behavior (M6), WhatsApp deep links or new dependencies in M5.
 
-
 ## M6 — PWA privacy and offline boundary
 
 - The PWA may cache only versioned static application assets, the manifest, neutral icons and a generic offline fallback page.
