@@ -111,7 +111,7 @@ export function FollowUpPanel({
         Follow-up
       </h2>
 
-      {openFollowUp ? (
+      {openFollowUp && (
         <div className="mt-4 rounded-xl border border-slate-200 p-4">
           <p className="text-sm font-semibold">{openFollowUp.title}</p>
           <p className="muted mt-1">
@@ -131,7 +131,9 @@ export function FollowUpPanel({
             Mark done
           </button>
         </div>
-      ) : (
+      )}
+
+      {!nextPrompt && (
         <form
           className="mt-4 space-y-3"
           onSubmit={async (event) => {
