@@ -1,6 +1,6 @@
 # ADR-0003: Database and commercial hosting
 
-- **Status:** Proposed — Product Owner decision required
+- **Status:** Accepted (scoped) — Neon for development/staging; production hosting deferred
 - **Date:** 2026-12-04
 - **Decision owner:** Product Owner
 - **Scope:** Provider evaluation and cost model only; no infrastructure or deployment
@@ -63,7 +63,13 @@ A Render alternative could begin with a $7/month web service plus a $6/month pai
 - A restore drill and documented RPO/RTO are production launch gates.
 - No database, account, deployment or provider subscription is created in this milestone.
 
-## Open questions for Product Owner
+## Accepted decision and consequences
+
+**Accepted:** Use Neon Postgres for development and staging environments. Keep schema, migrations and data access PostgreSQL-first and portable.
+
+**Deferred:** No production database/provider or application host is selected. No public deployment is authorized. Production region, backups/PITR, restore objectives, support, spend limits and commercial hosting plan require a separate decision supported by current provider terms and a restore drill.
+
+**Consequences:** M3 may target Neon development/staging configuration without creating or provisioning an account through this ADR PR. Credentials must remain outside the repository. Production infrastructure and public deployment remain blocked until separately approved.
 
 1. Approve Neon as preferred Postgres candidate?
 2. Prefer Vercel Pro or Render for commercial hosting?
