@@ -1,6 +1,6 @@
 # ADR-0006: WhatsApp-assisted MVP and later Cloud API
 
-- **Status:** Proposed — Product Owner decision required
+- **Status:** Accepted (scoped) — assisted WhatsApp mode first; Cloud API deferred
 - **Date:** 2026-12-04
 - **Decision owner:** Product Owner
 - **Scope:** Product and policy boundary only; no WhatsApp integration
@@ -48,7 +48,13 @@ Leadloop is intended to be WhatsApp-first, but the initial MVP should avoid the 
 - Cloud API could enable verified delivery status and controlled automation, but introduces message fees, policy exposure, operational support and onboarding friction.
 - Do not promise Cloud API features or include message fees in a Pro plan until provider and cost decisions are approved.
 
-## Open questions for Product Owner
+## Accepted decision and consequences
+
+**Accepted:** The initial WhatsApp experience is assisted mode only: prepare/copy a message or open a click-to-chat link, then let the user review and send manually. The product must distinguish prepared/opened/copied from sent/delivered/read. No browser automation, scraping, unofficial WhatsApp Web library or background sending is allowed.
+
+**Deferred:** WhatsApp Business Platform Cloud API, WABA onboarding/ownership, provider/billing model, paste-to-lead retention, and any AI-assisted WhatsApp functionality are deferred to a later explicit decision.
+
+**Consequences:** M3–M8 must not introduce WhatsApp sending or provider dependencies. The later M9 scope is assisted mode only unless the Product Owner separately approves a Cloud API change. UI wording must never imply delivery confirmation that the product cannot observe.
 
 1. Approve assisted mode as the entire initial WhatsApp scope?
 2. Should paste-to-lead store message text, or only a user-entered summary and source link?
