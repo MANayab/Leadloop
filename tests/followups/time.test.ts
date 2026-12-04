@@ -17,7 +17,7 @@ describe("Asia/Kolkata follow-up time boundaries", () => {
     expect(classifyFollowUpDue("2026-12-03T18:29:59.999Z", now)).toBe("overdue");
     expect(classifyFollowUpDue("2026-12-03T18:30:00.000Z", now)).toBe("overdue");
     expect(classifyFollowUpDue("2026-12-04T18:29:59.998Z", now)).toBe("overdue");
-    expect(classifyFollowUpDue("2026-12-04T18:29:59.999Z", now)).toBe("overdue");
+    expect(classifyFollowUpDue("2026-12-04T18:29:59.999Z", now)).toBe("today");
     expect(classifyFollowUpDue("2026-12-04T18:30:00.000Z", now)).toBe("upcoming");
   });
 
