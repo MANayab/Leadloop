@@ -12,7 +12,7 @@ M0–M7 implementation is merged. This roadmap distinguishes merged implementati
 - **M4 — Mobile-first app shell and leads:** Implemented and merged.
 - **M5 — Follow-ups and Today workflow:** Implemented and merged.
 - **M6 — PWA foundation and installability:** Implementation merged; Android and iPhone device acceptance pending.
-- **M7 — Quotations and payment status:** Implementation merged (PR #20); Product Owner acceptance pending. Additional hardening for numbering, payment idempotency, reversal audit events and concurrent payments is not implemented.
+- **M7 — Quotations and payment status:** Implementation merged (PR #20); Product Owner acceptance pending. Financial hardening is under review in draft PR `feat/m7-financial-hardening`; it is not merged or accepted yet.
 - **M8 — Dashboard, CSV and security email digest:** Final Product Owner decisions recorded in PR #25 and merged. Application implementation pending.
 - **M9 — WhatsApp assisted mode:** Planned; not implemented.
 - **M10 — Production hardening:** Planned; not implemented.
