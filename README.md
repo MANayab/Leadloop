@@ -30,10 +30,21 @@ These are intended product personas, not claims from validated market research.
 | M4        | Mobile-first app shell and lead management                                                         | Implemented and merged                                                                         |
 | M5        | Follow-ups and Today workflow                                                                      | Implemented and merged                                                                         |
 | M6        | PWA manifest, installability and privacy-safe offline shell                                        | Implemented and merged; Android/iPhone device acceptance pending                               |
-| M7        | Quotations, invoice snapshots and manual partial-payment tracking                                  | Implemented and merged; Product Owner acceptance pending. Hardening still pending: quotation numbers use `QTN-2026-27-0001` and invoice numbers use `INV-2026-27-0001` (sequences reset each April–March financial year; a rolled-back transaction consumes no number); idempotency for every payment; full and partial reversals restricted to owner/admin with a mandatory reason. Not implemented. |
+| M7        | Quotations, invoice snapshots and manual partial-payment tracking                                  | Implemented and merged; Product Owner acceptance pending; hardening not implemented. |
 | M8        | Dashboard, CSV export, security emails and optional digest                                         | Product decisions recorded; application implementation pending                                 |
 | M9        | WhatsApp assisted mode                                                                             | Planned; not implemented                                                                       |
 | M10       | Production hardening                                                                               | Planned; not implemented                                                                       |
+
+### M7 hardening still pending
+
+- Quotation numbers: `QTN-2026-27-0001` format.
+- Invoice numbers: `INV-2026-27-0001` format.
+- Financial year: 1 April through 31 March; both sequences reset each financial year.
+- Number allocation: gapless and transactional; a rolled-back transaction consumes no number.
+- Payments: idempotency is required for every payment.
+- Reversals: full and partial reversals are allowed only to owner/admin, with a mandatory reason.
+
+These are approved requirements, not implemented functionality.
 
 See [roadmap](docs/roadmap.md) and [final product decisions](docs/decisions.md).
 
