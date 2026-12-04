@@ -1,5 +1,6 @@
 import "server-only";
 
+import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 
@@ -10,6 +11,7 @@ import { member } from "@/lib/db/schema";
 import { AccessDeniedError, AuthenticationRequiredError } from "./errors";
 
 const organizationIdSchema = z.string().uuid();
+const organizationRoleSchema = z.enum(["owner", "admin", "member"]);
 
 export async function getOptionalSession() {
   return auth.api.getSession({ headers: await headers() });
@@ -44,29 +46,27 @@ export async function getActiveOrganizationContext() {
   const [membership] = await getDb()
     .select({ role: member.role })
     .from(member)
-    .where((fields) =>
-      fields,
-    );
-
-  // Membership is rechecked below with an explicit tenant predicate.
-  const rows = await getDb()
-    .select({ role: member.role })
-    .from(member)
     .where(
-      (await import("drizzle-orm")).and(
-        (await import("drizzle-orm")).eq(member.organizationId, organizationId),
-        (await import("drizzle-orm")).eq(member.userId, session.user.id),
+      and(
+        eq(member.organizationId, organizationId),
+        eq(member.userId, session.user.id),
       ),
     )
     .limit(1);
 
-  if (!rows[0]) {
+  if (!membership) {
+    throw new AccessDeniedError();
+  }
+
+  const role = organizationRoleSchema.safeParse(membership.role);
+
+  if (!role.success) {
     throw new AccessDeniedError();
   }
 
   return {
     userId: session.user.id,
     organizationId,
-    role: rows[0].role,
+    role: role.data,
   };
 }
