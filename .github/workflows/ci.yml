@@ -86,6 +86,12 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+      - name: Print Prettier diff for diagnosis
+        if: failure()
+        run: |
+          pnpm exec prettier --write docs/decisions.md docs/M4-APP-SHELL-LEADS.md drizzle/meta/0002_snapshot.json src/app/components/lead-detail.tsx src/app/components/leads-workspace.tsx src/app/leads/page.tsx src/lib/db/schema.ts src/lib/leads/dal.ts src/lib/leads/schema.ts tests/leads/leads-dal.test.ts
+          git diff -- docs/decisions.md docs/M4-APP-SHELL-LEADS.md drizzle/meta/0002_snapshot.json src/app/components/lead-detail.tsx src/app/components/leads-workspace.tsx src/app/leads/page.tsx src/lib/db/schema.ts src/lib/leads/dal.ts src/lib/leads/schema.ts tests/leads/leads-dal.test.ts
+
       - name: Production build
         env:
           BETTER_AUTH_URL: http://localhost:3000
