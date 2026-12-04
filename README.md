@@ -20,8 +20,8 @@ Small teams can lose enquiries across chats, notebooks and spreadsheets. Leadloo
 | Organizations and membership roles       | Done (M3/M3b)    |
 | Lead capture, list, search and archive   | Done (M4)        |
 | Follow-ups and Today workflow            | Done (M5)        |
-| PWA and installability                   | In progress (M6) |
-| Quotations and payment status            | Planned (M7)     |
+| PWA and installability                   | Merged; device checks pending |
+| Quotations and payment status            | In progress (M7) |
 | Dashboard, CSV and security email digest | Planned (M8)     |
 | WhatsApp assisted workflow               | Planned (M9)     |
 | Production hardening                     | Planned (M10)    |
@@ -76,7 +76,7 @@ tests/         Unit and PostgreSQL integration tests
 - [Testing](docs/testing.md) · [Development](docs/development.md) · [Roadmap](docs/roadmap.md)
 - [Decisions](docs/decisions.md) · [ADRs](docs/adr/) · [Contributing](CONTRIBUTING.md)
 - [Releasing](docs/releasing.md) · [Draft alpha notes](docs/releases/v0.1.0-alpha.1.md)
-- [SEO/AEO/GEO launch plan](docs/launch/seo-aeo-geo-plan.md) · [M6 PWA plan](docs/M6-PWA.md) · [M6 device checklist](docs/M6-PWA-TEST-CHECKLIST.md)
+- [SEO/AEO/GEO launch plan](docs/launch/seo-aeo-geo-plan.md) · [M6 PWA plan](docs/M6-PWA.md) · [M6 device checklist](docs/M6-PWA-TEST-CHECKLIST.md) · [M7 quotation and payment scope](docs/M7-QUOTATIONS-PAYMENTS.md)
 
 ## Governance
 
