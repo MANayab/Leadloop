@@ -1,11 +1,5 @@
 # Changelog
 
-## [Unreleased]
-
-### Added
-- Follow-up scheduling, Today workflow, snooze and lead lifecycle cancellation (M5).
-
-
 All notable changes are documented here.
 
 This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, breaking changes may occur; alpha versions are not production stability guarantees.
@@ -14,6 +8,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- Follow-up scheduling, Today workflow, snooze and lead lifecycle cancellation (M5).
 - Professional repository documentation, contribution templates and pre-launch planning.
 
 ## [0.1.0-alpha.1] - Unreleased draft
