@@ -9,6 +9,7 @@ import {
   getSafeFinanceError,
   markQuotationSent,
   recordPayment,
+  reversePayment,
   rejectQuotation,
   updateQuotation,
   voidInvoice,
@@ -91,6 +92,16 @@ export async function recordPaymentAction(input: unknown) {
 export async function voidInvoiceAction(input: unknown) {
   try {
     const data = await voidInvoice(input);
+    revalidatePath("/leads");
+    return { ok: true as const, data };
+  } catch {
+    return { ok: false as const, error: getSafeFinanceError() };
+  }
+}
+
+export async function reversePaymentAction(input: unknown) {
+  try {
+    const data = await reversePayment(input);
     revalidatePath("/leads");
     return { ok: true as const, data };
   } catch {
