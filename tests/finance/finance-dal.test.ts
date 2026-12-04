@@ -203,6 +203,7 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
       amount: "50.00",
       method: "upi",
       reference: "manual-ref-1",
+      idempotencyKey: crypto.randomUUID(),
     });
     const partial = await getInvoice({ id: invoice.id });
     expect(partial.paymentStatus).toBe("partially_paid");
@@ -214,6 +215,7 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
         invoiceId: invoice.id,
         amount: "239.13",
         method: "cash",
+        idempotencyKey: crypto.randomUUID(),
       }),
     ).rejects.toBeInstanceOf(InvalidInputError);
 
@@ -221,6 +223,7 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
       invoiceId: invoice.id,
       amount: "239.12",
       method: "bank_transfer",
+      idempotencyKey: crypto.randomUUID(),
     });
     const paid = await getInvoice({ id: invoice.id });
     expect(paid.paymentStatus).toBe("paid");
@@ -243,7 +246,7 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
 
     await voidInvoice({ id: invoice.id });
     await expect(
-      recordPayment({ invoiceId: invoice.id, amount: "1.00", method: "cash" }),
+      recordPayment({ invoiceId: invoice.id, amount: "1.00", method: "cash", idempotencyKey: crypto.randomUUID() }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
     await expect(getInvoice({ id: invoice.id })).resolves.toMatchObject({
       paymentStatus: "void",
@@ -277,7 +280,7 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
       createInvoiceFromQuotation({ quotationId: created.id, dueDate: datePlus(10) }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
     await expect(
-      recordPayment({ invoiceId: invoice.id, amount: "1.00", method: "cash" }),
+      recordPayment({ invoiceId: invoice.id, amount: "1.00", method: "cash", idempotencyKey: crypto.randomUUID() }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
     await expect(voidInvoice({ id: invoice.id })).rejects.toBeInstanceOf(AccessDeniedError);
   });
