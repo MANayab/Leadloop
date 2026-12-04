@@ -5,7 +5,7 @@ vi.mock("../../src/lib/auth/session", () => ({
   getActiveOrganizationContext: vi.fn(),
 }));
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { AccessDeniedError, InvalidInputError } from "../../src/lib/auth/errors";
 import { getActiveOrganizationContext } from "../../src/lib/auth/session";
@@ -13,13 +13,10 @@ import { closeDatabaseConnection, getDb } from "../../src/lib/db";
 import {
   financialAuditEvents,
   financialDocumentSequences,
-  invoices,
   leads,
   member,
   organization,
-  paymentReversals,
   payments,
-  quotations,
   user,
 } from "../../src/lib/db/schema";
 import {
@@ -312,6 +309,30 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     expect(invoiceNumbers.every((number) => /^INV-\d{4}-\d{2}-\d{4}$/.test(number))).toBe(true);
     const invoiceSequence = invoiceNumbers.map((number) => Number(number.slice(-4))).sort((a, b) => a - b);
     expect(invoiceSequence).toEqual(Array.from({ length: 5 }, (_, index) => invoiceSequence[0]! + index));
+  });
+
+  it("rolls back a financial sequence increment with its transaction", async () => {
+    authenticate();
+    await createQuotation(quoteInput(ids.leadA));
+    const [before] = await db().select({
+      id: financialDocumentSequences.id,
+      lastNumber: financialDocumentSequences.lastNumber,
+    }).from(financialDocumentSequences).where(and(
+      eq(financialDocumentSequences.organizationId, ids.orgA),
+      eq(financialDocumentSequences.documentType, "quotation"),
+    )).limit(1);
+    if (!before) throw new Error("Expected a quotation sequence row");
+
+    await expect(db().transaction(async (tx) => {
+      await tx.update(financialDocumentSequences).set({
+        lastNumber: sql`${financialDocumentSequences.lastNumber} + 1`,
+      }).where(eq(financialDocumentSequences.id, before.id));
+      throw new Error("intentional rollback");
+    })).rejects.toThrow("intentional rollback");
+
+    const [after] = await db().select({ lastNumber: financialDocumentSequences.lastNumber })
+      .from(financialDocumentSequences).where(eq(financialDocumentSequences.id, before.id)).limit(1);
+    expect(after?.lastNumber).toBe(before.lastNumber);
   });
 
   it("makes payment recording idempotent, serializes concurrent payments and appends reversals", async () => {
