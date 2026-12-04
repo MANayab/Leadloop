@@ -10,7 +10,7 @@ export function getDateInTimeZone(date: Date, timeZone: string): string {
 }
 
 export function getFinancialYearStart(date: string): number {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new RangeError("Invalid financial date");
   }
   const year = Number(date.slice(0, 4));
