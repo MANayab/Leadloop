@@ -9,18 +9,11 @@ export default async function HomePage() {
     redirect("/sign-in");
   }
 
-  let hasOrganization = false;
-
   try {
     await getActiveOrganizationContext();
-    hasOrganization = true;
   } catch {
-    hasOrganization = false;
+    redirect("/onboarding");
   }
 
-  if (hasOrganization) {
-    redirect("/leads");
-  }
-
-  redirect("/onboarding");
+  redirect("/leads");
 }
