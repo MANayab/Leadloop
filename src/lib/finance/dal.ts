@@ -189,7 +189,7 @@ export async function updateQuotation(input: unknown) {
 
   return getDb().transaction(async (tx) => {
     const [quote] = await tx
-      .select({ id: quotations.id, status: quotations.status })
+      .select({ id: quotations.id, status: quotations.status, leadId: quotations.leadId })
       .from(quotations)
       .where(
         and(
@@ -239,7 +239,7 @@ export async function updateQuotation(input: unknown) {
       })),
     );
 
-    return { id: parsed.id };
+    return { id: parsed.id, leadId: quote.leadId };
   });
 }
 
@@ -313,7 +313,7 @@ export async function acceptQuotation(input: unknown) {
 
   return getDb().transaction(async (tx) => {
     const [quote] = await tx
-      .select({ id: quotations.id, status: quotations.status, validUntil: quotations.validUntil })
+      .select({ id: quotations.id, status: quotations.status, validUntil: quotations.validUntil, leadId: quotations.leadId })
       .from(quotations)
       .where(
         and(
@@ -342,7 +342,7 @@ export async function acceptQuotation(input: unknown) {
         ),
       );
 
-    return { id: parsed.id };
+    return { id: parsed.id, leadId: quote.leadId };
   });
 }
 
@@ -352,7 +352,7 @@ export async function rejectQuotation(input: unknown) {
 
   return getDb().transaction(async (tx) => {
     const [quote] = await tx
-      .select({ id: quotations.id, status: quotations.status })
+      .select({ id: quotations.id, status: quotations.status, leadId: quotations.leadId })
       .from(quotations)
       .where(
         and(
@@ -377,7 +377,7 @@ export async function rejectQuotation(input: unknown) {
         ),
       );
 
-    return { id: parsed.id };
+    return { id: parsed.id, leadId: quote.leadId };
   });
 }
 
