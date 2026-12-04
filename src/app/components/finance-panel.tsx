@@ -207,8 +207,21 @@ export function FinancePanel({
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button className="secondary touch" type="button" onClick={() => copyQuote(quote)}>Copy text</button>
                   {quote.status === "draft" && (
-                    <button className="primary touch" type="button" disabled={busy}
-                      onClick={() => run(() => markQuotationSentAction({ id: quote.id }))}>Mark sent</button>
+                    <>
+                      <button className="secondary touch" type="button" onClick={() => {
+                        setEditingQuoteId(quote.id);
+                        setItems(quote.items.map((item) => ({
+                          description: item.description,
+                          quantity: item.quantity,
+                          unitPrice: paiseToInput(item.unitPricePaise),
+                        })));
+                        setValidUntil(quote.validUntil ?? "");
+                        setDiscount(paiseToInput(quote.discountPaise));
+                        setTaxRate(formatTaxRate(quote.taxRateBps));
+                      }}>Edit draft</button>
+                      <button className="primary touch" type="button" disabled={busy}
+                        onClick={() => run(() => markQuotationSentAction({ id: quote.id }))}>Mark sent</button>
+                    </>
                   )}
                   {quote.status === "sent" && (
                     <>
