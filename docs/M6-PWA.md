@@ -13,6 +13,7 @@
 ## Privacy and offline boundary
 
 The service worker must not cache:
+
 - Authenticated HTML pages such as /today or /leads.
 - API or server-action responses.
 - Lead, follow-up, organization, account or session data.
