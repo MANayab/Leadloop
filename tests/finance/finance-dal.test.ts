@@ -285,6 +285,60 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     await expect(voidInvoice({ id: invoice.id })).rejects.toBeInstanceOf(AccessDeniedError);
   });
 
+  it("allocates consecutive per-organization quotation numbers under concurrent creation", async () => {
+    authenticate();
+    const created = await Promise.all(
+      Array.from({ length: 5 }, () => createQuotation(quoteInput(ids.leadA))),
+    );
+    const numbers = await Promise.all(created.map(async (item) => (await getQuotation({ id: item.id })).quoteNumber));
+    expect(numbers.every((number) => /^QTN-\\d{4}-\\d{2}-\\d{4}$/.test(number))).toBe(true);
+    const sequence = numbers.map((number) => Number(number.slice(-4))).sort((a, b) => a - b);
+    expect(sequence).toEqual(Array.from({ length: 5 }, (_, index) => sequence[0]! + index));
+  });
+
+  it("makes payment recording idempotent, serializes concurrent payments and appends reversals", async () => {
+    authenticate();
+    const created = await createQuotation(quoteInput(ids.leadA));
+    await markQuotationSent({ id: created.id });
+    await acceptQuotation({ id: created.id });
+    const invoice = await createInvoiceFromQuotation({ quotationId: created.id, dueDate: datePlus(10) });
+
+    await recordPayment({ invoiceId: invoice.id, amount: "239.12", method: "upi", idempotencyKey: crypto.randomUUID() });
+    const idempotencyKey = crypto.randomUUID();
+    const payment = await recordPayment({ invoiceId: invoice.id, amount: "20.00", method: "cash", idempotencyKey });
+    const replay = await recordPayment({ invoiceId: invoice.id, amount: "20.00", method: "cash", idempotencyKey });
+    expect(replay).toMatchObject({ id: payment.id, replayed: true });
+    await expect(recordPayment({ invoiceId: invoice.id, amount: "21.00", method: "cash", idempotencyKey }))
+      .rejects.toBeInstanceOf(InvalidInputError);
+
+    const outcomes = await Promise.allSettled([
+      recordPayment({ invoiceId: invoice.id, amount: "20.00", method: "upi", idempotencyKey: crypto.randomUUID() }),
+      recordPayment({ invoiceId: invoice.id, amount: "20.00", method: "upi", idempotencyKey: crypto.randomUUID() }),
+    ]);
+    expect(outcomes.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(outcomes.filter((result) => result.status === "rejected")).toHaveLength(1);
+
+    const [latestPayment] = await db().select().from(payments)
+      .where(and(eq(payments.organizationId, ids.orgA), eq(payments.invoiceId, invoice.id)))
+      .orderBy(payments.createdAt);
+    if (!latestPayment) throw new Error("Expected a persisted payment for reversal test");
+
+    await db().update(member).set({ role: "member" }).where(eq(member.id, ids.memberA));
+    await expect(reversePayment({ paymentId: latestPayment.id, amount: "1.00", reason: "Correction" }))
+      .rejects.toBeInstanceOf(AccessDeniedError);
+    await db().update(member).set({ role: "admin" }).where(eq(member.id, ids.memberA));
+
+    const reversed = await reversePayment({ paymentId: latestPayment.id, amount: "1.00", reason: "Customer payment correction" });
+    expect(reversed.paymentId).toBe(latestPayment.id);
+    const details = await getInvoice({ id: invoice.id });
+    expect(details.reversals.some((item) => item.reason === "Customer payment correction")).toBe(true);
+    expect(details.paidPaise).toBeGreaterThanOrEqual(25912n);
+
+    await expect(reversePayment({ paymentId: latestPayment.id, amount: "999.00", reason: "Too much" }))
+      .rejects.toBeInstanceOf(InvalidInputError);
+    await db().update(member).set({ role: "owner" }).where(eq(member.id, ids.memberA));
+  });
+
   afterAll(async () => {
     await db()
       .delete(payments)
