@@ -215,3 +215,44 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Dashboard metrics, filters, default landing behavior and role visibility are not specified yet.
 - CSV export is in scope; CSV import is not. Dataset, column allowlist, PII/financial fields, filters, role access and export limits remain unspecified. The M8 planning document records these questions without treating examples as approved product decisions.
 - No new dependencies without the Product Owner's exact `pnpm add -E package@version` command. No deployment, provider credentials, sender-domain setup, tags/releases or repository-settings changes.
+
+## M8 — final Product Owner decisions (confirmed 2026-12-04)
+
+**Authority:** This section records the final M8 product decisions and supersedes the unresolved M8 questions in the earlier planning notes and in `docs/M8-DASHBOARD-CSV-DIGEST.md`. It is a documentation decision only; it does not authorize M8 application implementation. M8 implementation remains subject to its own scoped PR and review.
+
+### Dashboard
+
+- **Periods:** Today, 7 days, 30 days, This month and Custom. Custom ranges are limited to a maximum of 366 days.
+- Interpret all periods and date boundaries in the organization's timezone. Use `Asia/Kolkata` as the default organization timezone until an organization-specific timezone is configured.
+- **Metrics:** new leads; leads by status and source; overdue, due-today and completed follow-ups; quotations sent and accepted (both count and total value in integer paise); lead-to-won conversion; invoiced total; payments received; outstanding balance; and overdue invoices.
+- INR only. All financial aggregation and display must use exact integer-paise arithmetic; do not use JavaScript floating-point values as financial authority.
+- Owners and admins may see organization-wide dashboard data. Members may see only data for leads and follow-ups assigned to them; members must not receive or see financial totals.
+- Enforce visibility in server-side DAL predicates on every query, not only in the UI. Add appropriate indexes for tenant-scoped filters, date windows, statuses, sources, assignments and financial records. Add tenant-isolation and role-visibility tests, including proof that members cannot access organization-wide or financial aggregates.
+
+### CSV export
+
+- Export is owner/admin only. Members cannot export.
+- Supported datasets: leads, follow-ups, invoices and payments. CSV import is not in scope.
+- Export only explicitly allowlisted columns. Never include internal notes, secrets, session/authentication material or other non-allowlisted internal fields.
+- Maximum 10,000 rows per export. Invoice and payment exports require an explicit date range.
+- Rate limit exports to 5 per organization per hour.
+- Prevent spreadsheet formula injection by prefixing a single quote to values beginning with any of these characters: `=`, `+`, `-`, `@`, tab or carriage return.
+- Generate UTF-8 CSV with a BOM, stream the response, and use a generic filename that does not disclose customer or tenant information.
+- Audit each export with actor, dataset, row count and timestamp. Do not log or retain exported content or row values.
+- Recheck owner/admin membership and tenant scope server-side for every export. Tests must cover role denial, cross-tenant isolation, allowlisted columns, row limits, required date ranges, rate limits, formula-injection prefixes, streaming/encoding behavior and content-free audit records.
+
+### Security email and optional weekly digest
+
+- No email provider is selected. Do not add a provider, sender domain, credentials or provider-specific dependency.
+- Define a provider-agnostic email transport interface and a development/console transport. No new dependencies are approved for this scope.
+- Security email types are limited to password reset, email verification, password-changed notification and organization invitation. Keep messages minimal and plain; include no customer or lead data.
+- The weekly digest is opt-in and defaults off. Only owners/admins may opt in or receive it. Digest content is counts only; do not include customer records, names, contact details, notes, financial line items or other customer data.
+- Implement a digest builder and a secret-protected endpoint for controlled invocation. Do not add a scheduler, scheduled workflow, provider delivery or deployment as part of M8.
+- Keep credentials and endpoint secrets out of source control, logs and responses. Apply authorization and rate/abuse controls to the endpoint; do not expose tenant data through endpoint errors or logs.
+
+### Governance and sequencing
+
+- M8 dashboard, CSV export and email work must be scoped and reviewed as an M8 implementation PR. This decision record does not authorize implementation in this documentation PR.
+- No new dependencies without the Product Owner's exact batched `pnpm add -E package@version` instruction. No provider/domain selection, deployment, public launch, tags or releases.
+- M8 exports and email are explicitly excluded from any standing merge authority. Merge only after the Product Owner gives the exact explicit approval phrase: **"approved, squash-merge"**.
+- M9 follows the same one-PR-at-a-time review and merge rule: no merge without the Product Owner's explicit **"approved, squash-merge"**.
