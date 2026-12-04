@@ -15,9 +15,11 @@ Install reproducibly:
 
 ## Environment and database
 
-Copy .env.example to .env.local and set DATABASE_URL, BETTER_AUTH_URL and BETTER_AUTH_SECRET (at least 32 characters). Never commit real values.
+Copy .env.example to .env.local and set DATABASE_URL, BETTER_AUTH_URL and BETTER_AUTH_SECRET (at least 32 characters). Keep DATABASE_URL single-quoted (for example, `DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/leadloop_dev'`) because the Bash/zsh setup sources `.env.local`; URL-encode reserved characters in credentials, especially a literal single quote. Never commit real values.
 
-**Drizzle Kit does not load .env.local here.** drizzle.config.ts reads process.env.DATABASE_URL directly. Export the variable in the invoking shell before pnpm db:migrate or pnpm db:seed. See [Bash and PowerShell examples](environment.md#important-drizzle-cli-does-not-load-envlocal).
+**Drizzle Kit does not load .env.local here.** drizzle.config.ts reads process.env.DATABASE_URL directly. Export the variable in the invoking shell before pnpm db:migrate or pnpm db:seed. The quoted assignment above is shell-sourceable; retain its quotes. See [Bash and PowerShell examples](environment.md#important-drizzle-cli-does-not-load-envlocal).
+
+For hosted development/staging PostgreSQL, ADR-0003 selects Neon only for those environments. Use the provider's direct connection string for migrations and retain `sslmode=require` (and `channel_binding=require` when supplied); never disable TLS. If you later add an explicit `pg` `ssl` object, remove conflicting SSL parameters from the URL because node-postgres replaces the object when `sslmode`/certificate parameters are present. Details: [Environment setup](environment.md#hosted-development-postgresql-neon).
 
 ## Safe branch synchronization
 
