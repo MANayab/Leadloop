@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Leadloop · M0 foundation",
-  description: "Leadloop repository foundation.",
+  title: "Leadloop · WhatsApp-first lead CRM",
+  description: "A simple workspace to capture and manage business leads.",
   robots: {
     index: false,
     follow: false,
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>{children}</body>
