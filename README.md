@@ -64,6 +64,7 @@ Exact dependency versions are recorded in package.json and pnpm-lock.yaml.
 Leadloop is a Next.js application using server-side rendering and server-only data-access modules. PostgreSQL is the system of record. Drizzle schemas and reviewed SQL migrations define the database.
 
 The current tenancy model is a shared PostgreSQL schema:
+
 1. Tenant-owned rows carry an organization_id.
 2. The server resolves the authenticated user through Better Auth.
 3. The server-side data access layer rechecks current organization membership and role.
@@ -101,7 +102,7 @@ Install and configure:
 
 Set these local values in .env.local. Keep DATABASE_URL quoted so the file can be sourced by Bash/zsh:
 
-    DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/leadloop_dev'
+    DATABASE_URL='***localhost:5432/leadloop_dev'
 
 - DATABASE_URL — connection string for a local, non-production PostgreSQL database.
 - BETTER_AUTH_URL — usually http://localhost:3000 for local development.
@@ -124,7 +125,7 @@ Bash / zsh:
 
 PowerShell:
 
-    $env:DATABASE_URL = "postgresql://USER:PASSWORD@localhost:5432/leadloop_dev"
+    $env:DATABASE_URL = "***localhost:5432/leadloop_dev"
     pnpm db:migrate
     pnpm db:seed
     pnpm dev
