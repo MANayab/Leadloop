@@ -21,4 +21,4 @@ export const followUpSnoozeSchema = followUpIdSchema.extend({
   dueAt: z.string().datetime(),
 });
 
-export const todayScopeSchema = z.enum(["mine", "everyone"]).default("mine");
+export const todayScopeSchema = z.object({ scope: z.enum(["mine", "everyone"]).default("mine") });
