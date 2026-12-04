@@ -11,6 +11,7 @@ import { member } from "@/lib/db/schema";
 import { AccessDeniedError, AuthenticationRequiredError } from "./errors";
 
 const organizationIdSchema = z.string().uuid();
+const organizationRoleSchema = z.enum(["owner", "admin", "member"]);
 
 export async function getOptionalSession() {
   return auth.api.getSession({ headers: await headers() });
@@ -33,9 +34,7 @@ export async function requireSession() {
  */
 export async function getActiveOrganizationContext() {
   const session = await requireSession();
-  const parsedOrganizationId = organizationIdSchema.safeParse(
-    session.session.activeOrganizationId,
-  );
+  const parsedOrganizationId = organizationIdSchema.safeParse(session.session.activeOrganizationId);
 
   if (!parsedOrganizationId.success) {
     throw new AccessDeniedError();
@@ -45,21 +44,22 @@ export async function getActiveOrganizationContext() {
   const [membership] = await getDb()
     .select({ role: member.role })
     .from(member)
-    .where(
-      and(
-        eq(member.organizationId, organizationId),
-        eq(member.userId, session.user.id),
-      ),
-    )
+    .where(and(eq(member.organizationId, organizationId), eq(member.userId, session.user.id)))
     .limit(1);
 
   if (!membership) {
     throw new AccessDeniedError();
   }
 
+  const role = organizationRoleSchema.safeParse(membership.role);
+
+  if (!role.success) {
+    throw new AccessDeniedError();
+  }
+
   return {
     userId: session.user.id,
     organizationId,
-    role: membership.role,
+    role: role.data,
   };
 }

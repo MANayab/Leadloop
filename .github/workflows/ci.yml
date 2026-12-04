@@ -58,6 +58,15 @@ jobs:
       - name: Apply database migrations
         run: pnpm db:migrate
 
+      - name: Verify Drizzle schema snapshot
+        run: |
+          pnpm exec drizzle-kit generate --name=ci_schema_check
+          if [ -n "$(git status --short --untracked-files=all -- drizzle)" ]; then
+            git status --short -- drizzle
+            echo "Drizzle schema or migration metadata differs from the committed snapshot."
+            exit 1
+          fi
+
       - name: Seed plan catalogue
         run: pnpm db:seed
 
@@ -77,4 +86,7 @@ jobs:
         run: pnpm format:check
 
       - name: Production build
+        env:
+          BETTER_AUTH_URL: http://localhost:3000
+          BETTER_AUTH_SECRET: ci-only-placeholder-secret-not-for-deployment-000000
         run: pnpm build
