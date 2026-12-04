@@ -59,10 +59,7 @@ export const leads = pgTable(
     archivedAt: timestamp("archived_at", { withTimezone: true }),
   },
   (table) => [
-    check(
-      "leads_status_check",
-      sql`${table.status} in ('new','contacted','quoted','won','lost')`,
-    ),
+    check("leads_status_check", sql`${table.status} in ('new','contacted','quoted','won','lost')`),
     check(
       "leads_source_check",
       sql`${table.source} is null or ${table.source} in ('whatsapp','call','walk_in','referral','social','website','other')`,
@@ -75,11 +72,7 @@ export const leads = pgTable(
       table.organizationId,
       table.phoneNormalized,
     ),
-    index("leads_organization_created_idx").on(
-      table.organizationId,
-      table.createdAt,
-      table.id,
-    ),
+    index("leads_organization_created_idx").on(table.organizationId, table.createdAt, table.id),
     index("leads_organization_status_created_idx").on(
       table.organizationId,
       table.status,

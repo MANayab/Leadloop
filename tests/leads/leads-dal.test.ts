@@ -165,9 +165,15 @@ describe.skipIf(!databaseAvailable)("leads DAL tenant isolation", () => {
   });
 
   afterAll(async () => {
-    await db().delete(leads).where(inArray(leads.id, [ids.leadA, ids.leadB]));
-    await db().delete(organization).where(inArray(organization.id, [ids.orgA, ids.orgB]));
-    await db().delete(user).where(inArray(user.id, [ids.userA, ids.userB]));
+    await db()
+      .delete(leads)
+      .where(inArray(leads.id, [ids.leadA, ids.leadB]));
+    await db()
+      .delete(organization)
+      .where(inArray(organization.id, [ids.orgA, ids.orgB]));
+    await db()
+      .delete(user)
+      .where(inArray(user.id, [ids.userA, ids.userB]));
     await closeDatabaseConnection();
   });
 });

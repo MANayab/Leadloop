@@ -63,7 +63,6 @@ jobs:
           pnpm exec drizzle-kit generate --name=ci_schema_check
           if [ -n "$(git status --short --untracked-files=all -- drizzle)" ]; then
             git status --short -- drizzle
-            if [ -f drizzle/0003_ci_schema_check.sql ]; then cat drizzle/0003_ci_schema_check.sql; fi
             echo "Drizzle schema or migration metadata differs from the committed snapshot."
             exit 1
           fi
@@ -85,12 +84,6 @@ jobs:
 
       - name: Format check
         run: pnpm format:check
-
-      - name: Print Prettier diff for diagnosis
-        if: failure()
-        run: |
-          pnpm exec prettier --write docs/decisions.md docs/M4-APP-SHELL-LEADS.md drizzle/meta/0002_snapshot.json src/app/components/lead-detail.tsx src/app/components/leads-workspace.tsx src/app/leads/page.tsx src/lib/db/schema.ts src/lib/leads/dal.ts src/lib/leads/schema.ts tests/leads/leads-dal.test.ts
-          git diff -- docs/decisions.md docs/M4-APP-SHELL-LEADS.md drizzle/meta/0002_snapshot.json src/app/components/lead-detail.tsx src/app/components/leads-workspace.tsx src/app/leads/page.tsx src/lib/db/schema.ts src/lib/leads/dal.ts src/lib/leads/schema.ts tests/leads/leads-dal.test.ts
 
       - name: Production build
         env:

@@ -176,28 +176,21 @@ export async function updateLead(input: unknown) {
     changes.assignedTo !== undefined
       ? await validateAssignee(changes.assignedTo || undefined, current.organizationId)
       : undefined;
-  const phoneNormalized =
-    changes.phone !== undefined ? normalizePhone(changes.phone) : undefined;
+  const phoneNormalized = changes.phone !== undefined ? normalizePhone(changes.phone) : undefined;
 
   const values = {
     ...(changes.name !== undefined ? { name: changes.name } : {}),
-    ...(changes.phone !== undefined
-      ? { phone: changes.phone || null, phoneNormalized }
-      : {}),
+    ...(changes.phone !== undefined ? { phone: changes.phone || null, phoneNormalized } : {}),
     ...(changes.email !== undefined ? { email: changes.email || null } : {}),
     ...(changes.source !== undefined ? { source: changes.source || null } : {}),
     ...(changes.serviceInterest !== undefined
       ? { serviceInterest: changes.serviceInterest || null }
       : {}),
-    ...(changes.estimatedValue !== undefined
-      ? { estimatedValue: changes.estimatedValue }
-      : {}),
+    ...(changes.estimatedValue !== undefined ? { estimatedValue: changes.estimatedValue } : {}),
     ...(changes.notes !== undefined ? { notes: changes.notes || null } : {}),
     ...(changes.status !== undefined ? { status: changes.status } : {}),
     ...(changes.assignedTo !== undefined ? { assignedTo } : {}),
-    ...(changes.lostReason !== undefined
-      ? { lostReason: changes.lostReason || null }
-      : {}),
+    ...(changes.lostReason !== undefined ? { lostReason: changes.lostReason || null } : {}),
     updatedAt: new Date(),
   };
 

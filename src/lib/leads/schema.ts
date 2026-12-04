@@ -12,8 +12,7 @@ export const leadSourceSchema = z.enum([
   "other",
 ]);
 
-const optionalText = (max: number) =>
-  z.string().trim().max(max).optional().or(z.literal(""));
+const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
 
 export const leadInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
