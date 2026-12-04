@@ -39,6 +39,7 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
     memberA2: crypto.randomUUID(),
     memberB: crypto.randomUUID(),
     leadA: crypto.randomUUID(),
+    leadOtherAssigned: crypto.randomUUID(),
     leadB: crypto.randomUUID(),
     leadWon: crypto.randomUUID(),
     leadLost: crypto.randomUUID(),
@@ -103,6 +104,7 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
       .insert(leads)
       .values([
         { id: ids.leadA, organizationId: ids.orgA, name: "Lead A", createdBy: ids.userA },
+        { id: ids.leadOtherAssigned, organizationId: ids.orgA, name: "Other assignee lead", assignedTo: ids.memberA2, createdBy: ids.userA },
         { id: ids.leadB, organizationId: ids.orgB, name: "Lead B", createdBy: ids.userB },
         { id: ids.leadWon, organizationId: ids.orgA, name: "Won lead", createdBy: ids.userA },
         { id: ids.leadLost, organizationId: ids.orgA, name: "Lost lead", createdBy: ids.userA },
@@ -191,6 +193,9 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
     await expect(getTodayOverview({ scope: "everyone" })).rejects.toBeInstanceOf(
       AccessDeniedError,
     );
+    await expect(createOrRescheduleFollowUp(input(ids.leadOtherAssigned))).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
 
     authenticate(ids.userA, ids.orgA, "owner");
     await expect(completeFollowUp({ id: ids.followUpOtherMember })).resolves.toMatchObject({
@@ -267,6 +272,7 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
       .where(
         inArray(leads.id, [
           ids.leadA,
+          ids.leadOtherAssigned,
           ids.leadB,
           ids.leadWon,
           ids.leadLost,
