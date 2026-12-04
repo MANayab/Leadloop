@@ -815,7 +815,7 @@ export async function listLeadFinancialRecords(input: unknown) {
       .orderBy(desc(invoices.createdAt), desc(invoices.id)),
   ]);
 
-  return { quotations: quoteRows, invoices: invoiceRows };
+  return { quotations: quoteRows, invoices: invoiceRows, role: current.role };
 }
 
 export function getSafeFinanceError() {
