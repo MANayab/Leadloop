@@ -30,7 +30,7 @@ Enquiry → Lead capture → Follow-up → Quotation → Payment tracking.
 
 ## Scope
 
-Current implementation includes authentication, organizations, membership roles, tenant-safe server-side data access, and lead capture/list/search/edit/archive. Follow-ups and Today are next. PWA, quotations, payment status, dashboard/CSV, security email digest and WhatsApp assisted mode are later roadmap items.
+Current implementation includes authentication, organizations, membership roles, tenant-safe server-side data access, lead capture/list/search/edit/archive, follow-ups and Today, plus a PWA installability foundation with privacy-safe offline fallback. Real-device PWA acceptance is pending. M7 adds quotations, invoices and manual partial-payment tracking. Dashboard/CSV, security email digest and WhatsApp assisted mode remain later roadmap items.
 
 ## Non-goals and boundaries
 
