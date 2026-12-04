@@ -977,15 +977,15 @@
       "checkConstraints": {
         "leads_status_check": {
           "name": "leads_status_check",
-          "value": "\"status\" in ('new','contacted','quoted','won','lost')"
+          "value": "\"leads\".\"status\" in ('new','contacted','quoted','won','lost')"
         },
         "leads_source_check": {
           "name": "leads_source_check",
-          "value": "\"source\" is null or \"source\" in ('whatsapp','call','walk_in','referral','social','website','other')"
+          "value": "\"leads\".\"source\" is null or \"leads\".\"source\" in ('whatsapp','call','walk_in','referral','social','website','other')"
         },
         "leads_estimated_value_check": {
           "name": "leads_estimated_value_check",
-          "value": "\"estimated_value\" is null or \"estimated_value\" >= 0"
+          "value": "\"leads\".\"estimated_value\" is null or \"leads\".\"estimated_value\" >= 0"
         }
       },
       "isRLSEnabled": false
