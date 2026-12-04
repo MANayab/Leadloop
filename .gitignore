@@ -12,3 +12,6 @@ coverage/
 # Generated TypeScript and Next.js build artifacts
 tsconfig.tsbuildinfo
 next-env.d.ts
+
+# Locally generated agent instructions; add intentionally reviewed files with git add -f.
+/AGENTS.md

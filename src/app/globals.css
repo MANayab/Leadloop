@@ -233,3 +233,17 @@ textarea:focus-visible {
     max-height: 85dvh;
   }
 }
+
+/* Small interaction feedback only for users who allow motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .primary,
+  .secondary,
+  .touch,
+  .lead-row {
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      opacity 140ms ease;
+  }
+}
