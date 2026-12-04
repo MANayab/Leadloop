@@ -12,7 +12,7 @@ const moneySchema = z
 
 const taxRateSchema = z
   .string()
-  .regex(/^(0|[1-9]\d?)(?:\.\d{1,2})?$/)
+  .regex(/^(?:100(?:\.0{1,2})?|(?:0|[1-9]\d?)(?:\.\d{1,2})?)$/)
   .max(6);
 
 const lineItemSchema = z.object({
