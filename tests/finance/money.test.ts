@@ -26,6 +26,7 @@ describe("exact INR money", () => {
     expect(parseTaxRateBps("18")).toBe(1800);
     expect(parseTaxRateBps("18.5")).toBe(1850);
     expect(parseTaxRateBps("0.05")).toBe(5);
+    expect(parseTaxRateBps("100.00")).toBe(10000);
     expect(formatTaxRate(1850)).toBe("18.50");
     expect(() => parseTaxRateBps("100.01")).toThrow(RangeError);
   });
