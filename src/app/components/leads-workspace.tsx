@@ -10,7 +10,7 @@ export function LeadsWorkspace({initial}:{initial:{items:Lead[];nextCursor:strin
  async function refresh(next?:string){setLoading(true);setError("");const result=await listLeadsAction({search,status:status||undefined,cursor:next,limit:20});if(result.ok){setItems(next?[...items,...result.data.items]:result.data.items);setCursor(result.data.nextCursor);}else setError("Leads could not be loaded. Refresh and try again.");setLoading(false);}
  useEffect(()=>{const timer=setTimeout(()=>{void refresh();},250);return()=>clearTimeout(timer);},[search,status]);
  async function save(form:FormData,force=false){const data={name:String(form.get("name")??""),phone:String(form.get("phone")??""),email:String(form.get("email")??""),source:String(form.get("source")??"")||undefined,serviceInterest:String(form.get("serviceInterest")??""),estimatedValue:form.get("estimatedValue")?Number(form.get("estimatedValue")):undefined,notes:String(form.get("notes")??""),lostReason:String(form.get("lostReason")??"")};
-  if(!force&&data.phone.trim()){const d=await findPossibleDuplicatesAction({phone:data.phone});if(d.ok&&d.data.length){setDuplicates(d.data);setPending(Object.fromEntries(form.entries().map(([k,v])=>[k,String(v)])));return;}}
+  if(!force&&data.phone.trim()){const d=await findPossibleDuplicatesAction({phone:data.phone});if(!d.ok){setError("Duplicate check failed. Please try again.");return;}if(d.data.length){setDuplicates(d.data);setPending(Object.fromEntries(Array.from(form.entries()).map(([k,v])=>[k,String(v)])));return;}}
   const result=await createLeadAction(data);if(result.ok){setOpen(false);setDuplicates([]);setPending({});await refresh();}else setError("Lead could not be saved. Check the fields and try again.");
  }
  return <section>
