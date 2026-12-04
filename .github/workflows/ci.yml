@@ -86,4 +86,7 @@ jobs:
         run: pnpm format:check
 
       - name: Production build
+        env:
+          BETTER_AUTH_URL: http://localhost:3000
+          BETTER_AUTH_SECRET: ci-only-placeholder-secret-not-for-deployment-000000
         run: pnpm build
