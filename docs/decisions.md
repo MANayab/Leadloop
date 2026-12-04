@@ -51,6 +51,13 @@ The CI run linked from PR #1 is the evidence for resolver compatibility and exec
 - The lockfile marks **`@esbuild-kit/core-utils@3.3.2`** and **`@esbuild-kit/esm-loader@2.6.5`** deprecated with the notice “Merged into tsx”. They are present in the `drizzle-kit` dependency chain. Do not add, remove, replace, or upgrade dependencies solely as part of recording this decision; any dependency-tree cleanup requires a separate scoped review.
 - The policy does not imply that package scripts were executed. Successful CLI use under the deny policy is the observed compatibility evidence; continue to validate CI frozen installs and runtime tooling.
 
+## M2 — Dependabot major-version guardrails and generated Next.js files
+
+- **TypeScript:** Dependabot ignores semver-major updates for `typescript`. The current TypeScript 7 update failed the repository's lint step because `typescript-eslint@8.74.0` reports that it does not support TypeScript 7. Revisit this ignore when `typescript-eslint` supports TypeScript 7 and the full CI matrix passes.
+- **Node typings:** Dependabot ignores semver-major updates for `@types/node` while CI uses Node.js 24. Keep typings aligned to the CI runtime major; revisit the ignore when the CI Node major is intentionally upgraded. Minor and patch updates remain eligible.
+- **Generated TypeScript build metadata:** `tsconfig.tsbuildinfo` is ignored because it is compiler-generated incremental-build state, not source. It was already added to `.gitignore` during M2 recovery from an accidentally staged build artifact; this housekeeping change retains the rule.
+- **`next-env.d.ts`:** treat this as Next.js-generated output, not hand-maintained source. The official Next.js TypeScript documentation says Next.js generates/regenerates it, recommends adding it to `.gitignore`, and requires it to remain included by `tsconfig.json`. Accordingly, ignore it and remove the currently tracked generated copy from version control; Next.js will recreate it during `next dev`, `next build`, or `next typegen`. Do not edit it manually. Custom declarations belong in a separate declaration file. Reference: https://nextjs.org/docs/app/api-reference/config/typescript.
+
 ## Open decisions — do not silently assume
 
 - Database provider, hosting region, backups, and migration strategy.
