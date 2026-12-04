@@ -60,6 +60,20 @@ The CI run linked from PR #1 is the evidence for resolver compatibility and exec
 - **Dependabot TypeScript policy:** ignore semver-major updates for `typescript` until `typescript-eslint` supports TypeScript 7. Revisit this rule when upstream support is available and the full CI suite is verified.
 - **Dependabot Node typings policy:** ignore semver-major updates for `@types/node` while CI uses Node.js 24. Revisit together with an intentional CI runtime upgrade and framework/toolchain compatibility review; type declarations should not silently move ahead of the runtime major.
 
+## ADR acceptance record — 2026-12-04
+
+The Product Owner's standing product decisions were applied through the ADR-status review PR:
+
+- **ADR-0001 — Accepted:** Better Auth with Organization plugin; owner/admin/member baseline. Fine-grained permissions and account-security policy remain deferred.
+- **ADR-0002 — Accepted:** Shared schema, organization_id on tenant-owned rows and server-only DAL. RLS and dedicated-tenant infrastructure remain deferred. The PostgreSQL foreign-key/unique-check RLS bypass covert channel is recorded in ADR-0002.
+- **ADR-0003 — Accepted, scoped:** Neon for development/staging only. Production hosting/database and public deployment remain deferred.
+- **ADR-0004 — Deferred:** Plan table values are placeholders, not approved limits or promises.
+- **ADR-0005 — Accepted, scoped:** Security-only transactional email plus one optional digest. Provider and delivery policy details remain deferred.
+- **ADR-0006 — Accepted, scoped:** Assisted WhatsApp mode first. Cloud API and automated sending remain deferred.
+- **ADR-0007 — Accepted, scoped:** Leadloop is an internal working name only. Legal/name clearance, public branding and DPDP determinations remain deferred.
+
+**Consequences:** These decisions guide milestone implementation but do not authorize work outside the approved sequence. M3 may implement authentication/organization foundations using Better Auth and the shared-schema/server-only DAL approach. No plan limits, production hosting, public branding, outbound email provider, or WhatsApp Cloud API may be assumed approved.
+
 ## Open decisions — do not silently assume
 
 - Database provider, hosting region, backups, and migration strategy.
