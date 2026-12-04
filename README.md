@@ -30,7 +30,7 @@ These are intended product personas, not claims from validated market research.
 | M4        | Mobile-first app shell and lead management                                                         | Implemented and merged                                                                         |
 | M5        | Follow-ups and Today workflow                                                                      | Implemented and merged                                                                         |
 | M6        | PWA manifest, installability and privacy-safe offline shell                                        | Implemented and merged; Android/iPhone device acceptance pending                               |
-| M7        | Quotations, invoice snapshots and manual partial-payment tracking                                  | Implemented and merged; Product Owner acceptance pending; hardening not implemented. |
+| M7        | Quotations, invoice snapshots and manual partial-payment tracking                                  | Implemented and merged; Product Owner acceptance pending; hardening not implemented.           |
 | M8        | Dashboard, CSV export, security emails and optional digest                                         | Product decisions recorded; application implementation pending                                 |
 | M9        | WhatsApp assisted mode                                                                             | Planned; not implemented                                                                       |
 | M10       | Production hardening                                                                               | Planned; not implemented                                                                       |
