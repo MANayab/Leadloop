@@ -22,7 +22,8 @@ CREATE TABLE "financial_document_sequences" (
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "financial_document_sequences_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "organization"("id") ON DELETE CASCADE,
   CONSTRAINT "financial_document_sequences_type_check" CHECK ("document_type" in ('quotation','invoice')),
-  CONSTRAINT "financial_document_sequences_number_check" CHECK ("last_number" between 0 and 9999)
+  -- 10000 is a transient overflow sentinel; the DAL rejects it and rolls back the transaction.
+  CONSTRAINT "financial_document_sequences_number_check" CHECK ("last_number" between 0 and 10000)
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX "financial_document_sequences_scope_unique"
