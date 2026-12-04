@@ -216,7 +216,6 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - CSV export is in scope; CSV import is not. Dataset, column allowlist, PII/financial fields, filters, role access and export limits remain unspecified. The M8 planning document records these questions without treating examples as approved product decisions.
 - No new dependencies without the Product Owner's exact `pnpm add -E package@version` command. No deployment, provider credentials, sender-domain setup, tags/releases or repository-settings changes.
 
-
 ## M8 — final Product Owner decisions (confirmed 2026-12-04)
 
 **Authority:** This section records the final M8 product decisions and supersedes the unresolved M8 questions in the earlier planning notes and in `docs/M8-DASHBOARD-CSV-DIGEST.md`. It is a documentation decision only; it does not authorize M8 application implementation. M8 implementation remains subject to its own scoped PR and review.
