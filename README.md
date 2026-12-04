@@ -135,19 +135,17 @@ Open http://localhost:3000.
 
 ### Useful commands
 
-| Command           | Purpose                                                      |
-| ----------------- | ------------------------------------------------------------ |
-| pnpm dev          | Start the Next.js development server                         |
-| pnpm dev:webpack  | Start development using Webpack (Termux/platform workaround) |
-| pnpm build        | Create the production build using Webpack                    |
-| pnpm start        | Run the production build locally                             |
-| pnpm lint         | Run ESLint                                                   |
-| pnpm typecheck    | Run TypeScript checks                                        |
-| pnpm test         | Run Vitest                                                   |
-| pnpm format       | Format files with Prettier (mutates files)                   |
-| pnpm format:check | Check formatting without modifying files                     |
-| pnpm db:migrate   | Apply committed Drizzle migrations                           |
-| pnpm db:seed      | Seed the plan catalogue                                      |
+- `pnpm dev` — start the Next.js development server.
+- `pnpm dev:webpack` — start development using Webpack (Termux/platform workaround).
+- `pnpm build` — create the production build using Webpack.
+- `pnpm start` — run the production build locally.
+- `pnpm lint` — run ESLint.
+- `pnpm typecheck` — run TypeScript checks.
+- `pnpm test` — run Vitest.
+- `pnpm format` — format files with Prettier (mutates files).
+- `pnpm format:check` — check formatting without modifying files.
+- `pnpm db:migrate` — apply committed Drizzle migrations.
+- `pnpm db:seed` — seed the plan catalogue.
 
 ## Tests and quality checks
 
