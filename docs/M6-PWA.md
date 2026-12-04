@@ -1,6 +1,6 @@
 # M6 — Progressive Web App foundation
 
-**Status:** In progress. M5 is merged; M6 is limited to installability and a privacy-safe offline shell.
+**Status:** Implementation merged. M6 is limited to installability and a privacy-safe offline shell. Real-device acceptance is pending on approved HTTPS staging; see [the Android and iPhone checklist](M6-PWA-TEST-CHECKLIST.md).
 
 ## Goals
 
