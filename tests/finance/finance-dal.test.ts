@@ -338,7 +338,10 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     expect(details.reversals.some((item) => item.reason === "Customer payment correction")).toBe(true);
     expect(details.paidPaise).toBeGreaterThanOrEqual(25912n);
 
-    await expect(reversePayment({ paymentId: latestPayment.id, amount: "999.00", reason: "Too much" }))
+    await reversePayment({ paymentId: latestPayment.id, amount: "19.00", reason: "Final correction" });
+    await expect(reversePayment({ paymentId: latestPayment.id, amount: "1.00", reason: "" }))
+      .rejects.toBeInstanceOf(InvalidInputError);
+    await expect(reversePayment({ paymentId: latestPayment.id, amount: "1.00", reason: "Too much" }))
       .rejects.toBeInstanceOf(InvalidInputError);
     await db().update(member).set({ role: "owner" }).where(eq(member.id, ids.memberA));
   });
