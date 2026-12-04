@@ -547,12 +547,23 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     const today = datePlus(0);
     const year = Number(today.slice(0, 4));
     const month = Number(today.slice(5, 7));
-    const [invoiceSequence] = await db().insert(financialDocumentSequences).values({
-      organizationId: ids.orgA,
-      documentType: "invoice",
-      financialYearStart: month >= 4 ? year : year - 1,
-      lastNumber: 9999,
-    }).returning({ id: financialDocumentSequences.id });
+    const [invoiceSequence] = await db()
+      .insert(financialDocumentSequences)
+      .values({
+        organizationId: ids.orgA,
+        documentType: "invoice",
+        financialYearStart: month >= 4 ? year : year - 1,
+        lastNumber: 9999,
+      })
+      .onConflictDoUpdate({
+        target: [
+          financialDocumentSequences.organizationId,
+          financialDocumentSequences.documentType,
+          financialDocumentSequences.financialYearStart,
+        ],
+        set: { lastNumber: 9999 },
+      })
+      .returning({ id: financialDocumentSequences.id });
     if (!invoiceSequence) throw new Error("Expected invoice sequence row");
     await expect(createInvoiceFromQuotation({
       quotationId: acceptedQuote.id, dueDate: datePlus(15),
