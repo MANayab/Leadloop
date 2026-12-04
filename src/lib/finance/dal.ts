@@ -740,7 +740,14 @@ export async function getInvoice(input: unknown) {
       .orderBy(desc(payments.paidAt), desc(payments.id)),
     getDb().select({ amountPaise: paymentReversals.amountPaise, paymentId: paymentReversals.paymentId, reason: paymentReversals.reason, createdAt: paymentReversals.createdAt })
       .from(paymentReversals)
-      .where(eq(paymentReversals.organizationId, current.organizationId))
+      .innerJoin(payments, and(
+        eq(paymentReversals.organizationId, payments.organizationId),
+        eq(paymentReversals.paymentId, payments.id),
+      ))
+      .where(and(
+        eq(paymentReversals.organizationId, current.organizationId),
+        eq(payments.invoiceId, invoice.id),
+      ))
       .orderBy(desc(paymentReversals.createdAt), desc(paymentReversals.id)),
   ]);
 
@@ -749,8 +756,7 @@ export async function getInvoice(input: unknown) {
     reversedByPayment.set(reversal.paymentId, (reversedByPayment.get(reversal.paymentId) ?? 0n) + reversal.amountPaise);
   }
   const paidPaise = recordedPayments.reduce((sum, payment) => sum + payment.amountPaise, 0n) -
-    reversalRows.filter((reversal) => recordedPayments.some((payment) => payment.id === reversal.paymentId))
-      .reduce((sum, reversal) => sum + reversal.amountPaise, 0n);
+    reversalRows.reduce((sum, reversal) => sum + reversal.amountPaise, 0n);
   const outstandingPaise = invoice.totalPaise - paidPaise;
   const paymentStatus =
     invoice.status === "void"
