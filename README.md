@@ -22,7 +22,7 @@ Small teams can lose enquiries across chats, notebooks and spreadsheets. Leadloo
 | Follow-ups and Today workflow            | Done (M5)                     |
 | PWA and installability                   | Merged; device checks pending |
 | Quotations and payment status            | Done (M7)                     |
-| Dashboard, CSV and security email digest | Planning (M8)                |
+| Dashboard, CSV and security email digest | Planning (M8)                 |
 | WhatsApp assisted workflow               | Planned (M9)                  |
 | Production hardening                     | Planned (M10)                 |
 
