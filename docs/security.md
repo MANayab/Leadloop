@@ -53,7 +53,6 @@ Map authorization failures, missing tenant records and database constraint failu
 
 Before production, complete rate limiting, recovery/MFA decisions, audit logging, retention/deletion, backup/restore, dependency review, privacy disclosures, incident response, webhook verification and independent security review. This project is pre-release and not deployed.
 
-
 ## Financial-record integrity (M7)
 
 - Store INR values as integer paise in PostgreSQL BIGINT columns; never use binary floating-point arithmetic for totals or balances.
