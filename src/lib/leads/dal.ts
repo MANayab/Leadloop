@@ -6,7 +6,7 @@ import { z } from "zod";
 import { AccessDeniedError, InvalidInputError } from "../auth/errors";
 import { getActiveOrganizationContext } from "../auth/session";
 import { getDb } from "../db";
-import { leads, member, user } from "../db/schema";
+import { followups, leads, member, user } from "../db/schema";
 
 import { normalizePhone } from "./phone";
 import { leadInputSchema, leadListSchema, leadUpdateSchema } from "./schema";
@@ -194,46 +194,74 @@ export async function updateLead(input: unknown) {
     updatedAt: new Date(),
   };
 
-  const [updated] = await getDb()
-    .update(leads)
-    .set(values)
-    .where(
-      and(
-        eq(leads.id, id),
-        eq(leads.organizationId, current.organizationId),
-        isNull(leads.archivedAt),
-      ),
-    )
-    .returning({ id: leads.id });
+  return getDb().transaction(async (tx) => {
+    const [updated] = await tx
+      .update(leads)
+      .set(values)
+      .where(
+        and(
+          eq(leads.id, id),
+          eq(leads.organizationId, current.organizationId),
+          isNull(leads.archivedAt),
+        ),
+      )
+      .returning({ id: leads.id });
 
-  if (!updated) {
-    throw new AccessDeniedError();
-  }
+    if (!updated) {
+      throw new AccessDeniedError();
+    }
 
-  return updated;
+    if (changes.status === "won" || changes.status === "lost") {
+      await tx
+        .update(followups)
+        .set({ status: "cancelled", updatedAt: new Date() })
+        .where(
+          and(
+            eq(followups.organizationId, current.organizationId),
+            eq(followups.leadId, id),
+            eq(followups.status, "open"),
+          ),
+        );
+    }
+
+    return updated;
+  });
 }
 
 export async function archiveLead(input: unknown) {
   const parsed = parseInput(z.object({ id: z.string().uuid() }), input);
   const current = await getContext();
 
-  const [archived] = await getDb()
-    .update(leads)
-    .set({ archivedAt: new Date(), updatedAt: new Date() })
-    .where(
-      and(
-        eq(leads.id, parsed.id),
-        eq(leads.organizationId, current.organizationId),
-        isNull(leads.archivedAt),
-      ),
-    )
-    .returning({ id: leads.id });
+  return getDb().transaction(async (tx) => {
+    const [archived] = await tx
+      .update(leads)
+      .set({ archivedAt: new Date(), updatedAt: new Date() })
+      .where(
+        and(
+          eq(leads.id, parsed.id),
+          eq(leads.organizationId, current.organizationId),
+          isNull(leads.archivedAt),
+        ),
+      )
+      .returning({ id: leads.id });
 
-  if (!archived) {
-    throw new AccessDeniedError();
-  }
+    if (!archived) {
+      throw new AccessDeniedError();
+    }
 
-  return archived;
+    await tx
+      .update(followups)
+      .set({ status: "cancelled", updatedAt: new Date() })
+      .where(
+        and(
+          eq(followups.organizationId, current.organizationId),
+          eq(followups.leadId, parsed.id),
+          eq(followups.status, "open"),
+        ),
+      );
+
+    return archived;
+  });
 }
 
 export async function findPossibleDuplicates(input: unknown) {
