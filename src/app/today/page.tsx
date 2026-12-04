@@ -1,14 +1,35 @@
-import { AppShell } from "../components/app-shell";
+import { redirect } from "next/navigation";
 
-export default function TodayPage() {
+import { AccessDeniedError, AuthenticationRequiredError } from "@/lib/auth/errors";
+import { getTodayOverview } from "@/lib/followups/dal";
+
+import { AppShell } from "../components/app-shell";
+import { TodayWorkspace } from "../components/today-workspace";
+
+export default async function TodayPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ scope?: string }>;
+}) {
+  const params = await searchParams;
+  const scope = params.scope === "everyone" ? "everyone" : "mine";
+  let overview;
+
+  try {
+    overview = await getTodayOverview({ scope });
+  } catch (error) {
+    if (error instanceof AuthenticationRequiredError) {
+      redirect("/sign-in");
+    }
+    if (error instanceof AccessDeniedError) {
+      redirect("/onboarding");
+    }
+    throw error;
+  }
+
   return (
     <AppShell active="today">
-      <p className="eyebrow">COMING IN M5</p>
-      <h1 className="heading">Today</h1>
-      <div className="empty-state mt-5">
-        <h2 className="font-semibold">Follow-ups are next</h2>
-        <p className="muted mt-1">Reminders and your daily action list will arrive in M5.</p>
-      </div>
+      <TodayWorkspace overview={overview} />
     </AppShell>
   );
 }
