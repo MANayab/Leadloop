@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { AccessDeniedError, InvalidInputError } from "../auth/errors";
@@ -126,7 +126,7 @@ export async function createQuotation(input: unknown) {
       and(
         eq(leads.id, parsed.leadId),
         eq(leads.organizationId, current.organizationId),
-        z.never ? undefined : undefined,
+        isNull(leads.archivedAt),
       ),
     )
     .limit(1);
