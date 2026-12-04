@@ -151,9 +151,9 @@ export const quotations = pgTable(
     issueDate: date("issue_date").notNull(),
     validUntil: date("valid_until"),
     subtotalPaise: bigint("subtotal_paise", { mode: "bigint" }).notNull(),
-    discountPaise: bigint("discount_paise", { mode: "bigint" }).notNull().default(0n),
+    discountPaise: bigint("discount_paise", { mode: "bigint" }).notNull().default(sql`0`),
     taxRateBps: integer("tax_rate_bps").notNull().default(0),
-    taxPaise: bigint("tax_paise", { mode: "bigint" }).notNull().default(0n),
+    taxPaise: bigint("tax_paise", { mode: "bigint" }).notNull().default(sql`0`),
     totalPaise: bigint("total_paise", { mode: "bigint" }).notNull(),
     createdBy: uuid("created_by")
       .notNull()
@@ -253,9 +253,9 @@ export const invoices = pgTable(
     issueDate: date("issue_date").notNull(),
     dueDate: date("due_date").notNull(),
     subtotalPaise: bigint("subtotal_paise", { mode: "bigint" }).notNull(),
-    discountPaise: bigint("discount_paise", { mode: "bigint" }).notNull().default(0n),
+    discountPaise: bigint("discount_paise", { mode: "bigint" }).notNull().default(sql`0`),
     taxRateBps: integer("tax_rate_bps").notNull().default(0),
-    taxPaise: bigint("tax_paise", { mode: "bigint" }).notNull().default(0n),
+    taxPaise: bigint("tax_paise", { mode: "bigint" }).notNull().default(sql`0`),
     totalPaise: bigint("total_paise", { mode: "bigint" }).notNull(),
     createdBy: uuid("created_by")
       .notNull()
