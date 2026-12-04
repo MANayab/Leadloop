@@ -6,26 +6,27 @@
 
 Each follow-up belongs to one organization and one lead.
 
-| Field | Rule |
-| --- | --- |
-| `id` | UUID primary key |
-| `organization_id` | Required tenant scope |
-| `lead_id` | Required lead reference in the same organization |
-| `due_at` | Required UTC `timestamptz` |
-| `title` | Required, 1–200 characters |
-| `channel` | `call`, `whatsapp`, `visit`, `other` |
-| `status` | `open`, `done`, `cancelled` |
-| `assigned_to` | Organization member; defaults to lead assignee or creator |
-| `created_by` | Authenticated user |
-| `completed_at`, `completed_by` | Nullable completion metadata |
-| `created_at`, `updated_at` | Timestamp metadata |
-| `completed_note` | Optional note captured at completion |
+| Field                          | Rule                                                      |
+| ------------------------------ | --------------------------------------------------------- |
+| `id`                           | UUID primary key                                          |
+| `organization_id`              | Required tenant scope                                     |
+| `lead_id`                      | Required lead reference in the same organization          |
+| `due_at`                       | Required UTC `timestamptz`                                |
+| `title`                        | Required, 1–200 characters                                |
+| `channel`                      | `call`, `whatsapp`, `visit`, `other`                      |
+| `status`                       | `open`, `done`, `cancelled`                               |
+| `assigned_to`                  | Organization member; defaults to lead assignee or creator |
+| `created_by`                   | Authenticated user                                        |
+| `completed_at`, `completed_by` | Nullable completion metadata                              |
+| `created_at`, `updated_at`     | Timestamp metadata                                        |
+| `completed_note`               | Optional note captured at completion                      |
 
 Only one open follow-up may exist per lead, enforced by a partial unique index on `(organization_id, lead_id) WHERE status = 'open'`. Scheduling again reschedules the existing open record. Done and cancelled records remain in history. Won, lost or archived leads automatically cancel their open follow-up.
 
 ## Scheduling UX
 
 Presets:
+
 - Later today (+3 hours, capped at 20:00)
 - Tomorrow 10:00
 - In 3 days
@@ -39,6 +40,7 @@ Completion accepts an optional note, then prompts to schedule the next follow-up
 ## Today screen
 
 Sections in order:
+
 1. Overdue
 2. Due today
 3. Upcoming (next 7 days)
@@ -65,6 +67,7 @@ Show the open follow-up and a short history of done/cancelled records, newest fi
 All operations use a server-only DAL, explicit organization predicates, fresh membership/role checks, Zod validation and generic public errors.
 
 Required tests:
+
 - User A cannot read, create, complete or snooze Org B follow-ups.
 - Members cannot act on another member's assigned items; owner/admin can.
 - One-open-per-lead partial unique constraint and reschedule behavior.
