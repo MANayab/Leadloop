@@ -295,7 +295,7 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
       Array.from({ length: 5 }, () => createQuotation(quoteInput(ids.leadA))),
     );
     const numbers = await Promise.all(created.map(async (item) => (await getQuotation({ id: item.id })).quoteNumber));
-    expect(numbers.every((number) => /^QTN-\\d{4}-\\d{2}-\\d{4}$/.test(number))).toBe(true);
+    expect(numbers.every((number) => /^QTN-\d{4}-\d{2}-\d{4}$/.test(number))).toBe(true);
     const sequence = numbers.map((number) => Number(number.slice(-4))).sort((a, b) => a - b);
     expect(sequence).toEqual(Array.from({ length: 5 }, (_, index) => sequence[0]! + index));
   });
