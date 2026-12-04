@@ -70,7 +70,7 @@ describe.skipIf(!databaseAvailable)("organization DAL tenant isolation", () => {
   function authenticate(userId: string) {
     mockRequireSession.mockResolvedValue({
       user: { id: userId },
-    } as Awaited<ReturnType<typeof requireSession>>);
+    } as unknown as Awaited<ReturnType<typeof requireSession>>);
   }
 
   it("denies User A reads of Organization B, including organization and member data", async () => {
@@ -95,7 +95,7 @@ describe.skipIf(!databaseAvailable)("organization DAL tenant isolation", () => {
       }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
 
-    const [unchanged] = await db
+    const [unchanged] = await db()
       .select({ role: member.role })
       .from(member)
       .where(and(eq(member.id, ids.memberBOwner), eq(member.organizationId, ids.orgB)));
