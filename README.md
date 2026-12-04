@@ -14,17 +14,17 @@ Small teams can lose enquiries across chats, notebooks and spreadsheets. Leadloo
 
 **Enquiry → Lead capture → Follow-up → Quotation → Payment tracking**
 
-| Capability                               | Status           |
-| ---------------------------------------- | ---------------- |
-| Authentication and sessions              | Done (M3)        |
-| Organizations and membership roles       | Done (M3/M3b)    |
-| Lead capture, list, search and archive   | Done (M4)        |
-| Follow-ups and Today workflow            | Done (M5)        |
+| Capability                               | Status                        |
+| ---------------------------------------- | ----------------------------- |
+| Authentication and sessions              | Done (M3)                     |
+| Organizations and membership roles       | Done (M3/M3b)                 |
+| Lead capture, list, search and archive   | Done (M4)                     |
+| Follow-ups and Today workflow            | Done (M5)                     |
 | PWA and installability                   | Merged; device checks pending |
-| Quotations and payment status            | In progress (M7) |
-| Dashboard, CSV and security email digest | Planned (M8)     |
-| WhatsApp assisted workflow               | Planned (M9)     |
-| Production hardening                     | Planned (M10)    |
+| Quotations and payment status            | In progress (M7)              |
+| Dashboard, CSV and security email digest | Planned (M8)                  |
+| WhatsApp assisted workflow               | Planned (M9)                  |
+| Production hardening                     | Planned (M10)                 |
 
 “Done” means merged implementation and automated checks, not completed production, accessibility or device acceptance review.
 
