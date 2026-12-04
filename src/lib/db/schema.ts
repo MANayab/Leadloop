@@ -431,7 +431,7 @@ export const financialAuditEvents = pgTable(
   "financial_audit_events",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    organizationId: uuid("organization_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    organizationId: uuid("organization_id").notNull().references(() => organization.id, { onDelete: "restrict" }),
     actorUserId: uuid("actor_user_id").notNull().references(() => user.id, { onDelete: "restrict" }),
     eventType: varchar("event_type", { length: 40 }).notNull(),
     entityType: varchar("entity_type", { length: 24 }).notNull(),
