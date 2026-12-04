@@ -29,7 +29,6 @@ The home page is a static placeholder. There is no product UI, sample customer d
 
 Use `bash scripts/sync.sh` on a feature branch to fetch and fast-forward that branch, restore a tracked generated `next-env.d.ts` if present, install from the frozen lockfile, format the repository, run all quality checks, commit tracked formatting changes as `style: format`, and push only the current branch. The script refuses to run on `main` or `master`, detached HEAD, or a dirty working tree.
 
-
 ```bash
 pnpm install --frozen-lockfile
 cp .env.example .env.local
