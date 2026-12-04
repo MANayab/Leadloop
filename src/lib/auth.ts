@@ -3,18 +3,18 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { organization } from "better-auth/plugins";
 
 import { getDb } from "@/lib/db";
+import { getServerEnv } from "@/lib/env";
 
 /**
  * Authentication and organization membership are provided by Better Auth.
- *
- * The Organization plugin's baseline roles are owner, admin, and member.
- * Leadloop's CRM-specific permissions remain independent and must be enforced
- * by the server-only DAL; an active organization is never authorization proof.
+ * Active-organization context is revalidated against membership by the DAL.
  */
+const env = getServerEnv();
+
 export const auth = betterAuth({
-  appName: process.env.APP_NAME ?? "Leadloop",
-  baseURL: process.env.BETTER_AUTH_URL,
-  secret: process.env.BETTER_AUTH_SECRET,
+  appName: env.APP_NAME,
+  baseURL: env.BETTER_AUTH_URL,
+  secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(getDb(), {
     provider: "pg",
   }),
