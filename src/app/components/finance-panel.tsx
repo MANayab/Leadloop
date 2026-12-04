@@ -409,36 +409,68 @@ export function FinancePanel({
                     <div className="mt-2 rounded-lg bg-slate-50 p-2" key={payment.id}>
                       <p className="muted text-xs">
                         {formatInr(payment.amountPaise)} · {payment.method}
-                        {BigInt(payment.reversedPaise) > 0n ? " · reversed " + formatInr(payment.reversedPaise) : ""}
+                        {BigInt(payment.reversedPaise) > 0n
+                          ? " · reversed " + formatInr(payment.reversedPaise)
+                          : ""}
                       </p>
-                      {(role === "owner" || role === "admin") && BigInt(payment.reversedPaise) < BigInt(payment.amountPaise) && (
-                        <form className="mt-2 grid grid-cols-2 gap-2" onSubmit={async (event) => {
-                          event.preventDefault();
-                          const ok = await run(() => reversePaymentAction({
-                            paymentId: payment.id,
-                            amount: reversalAmounts[payment.id] ?? paiseToInput(BigInt(payment.amountPaise) - BigInt(payment.reversedPaise)),
-                            reason: reversalReasons[payment.id] ?? "",
-                          }));
-                          if (ok) {
-                            setReversalAmounts((current) => ({ ...current, [payment.id]: "" }));
-                            setReversalReasons((current) => ({ ...current, [payment.id]: "" }));
-                          }
-                        }}>
-                          <label className="col-span-2 block text-xs">
-                            Reversal amount (₹)
-                            <input className="field mt-1" inputMode="decimal" required
-                              value={reversalAmounts[payment.id] ?? ""}
-                              onChange={(event) => setReversalAmounts((current) => ({ ...current, [payment.id]: event.target.value }))} />
-                          </label>
-                          <label className="col-span-2 block text-xs">
-                            Required reason
-                            <input className="field mt-1" maxLength={500} required
-                              value={reversalReasons[payment.id] ?? ""}
-                              onChange={(event) => setReversalReasons((current) => ({ ...current, [payment.id]: event.target.value }))} />
-                          </label>
-                          <button className="secondary col-span-2" type="submit" disabled={busy}>Record reversal</button>
-                        </form>
-                      )}
+                      {(role === "owner" || role === "admin") &&
+                        BigInt(payment.reversedPaise) < BigInt(payment.amountPaise) && (
+                          <form
+                            className="mt-2 grid grid-cols-2 gap-2"
+                            onSubmit={async (event) => {
+                              event.preventDefault();
+                              const ok = await run(() =>
+                                reversePaymentAction({
+                                  paymentId: payment.id,
+                                  amount:
+                                    reversalAmounts[payment.id] ??
+                                    paiseToInput(
+                                      BigInt(payment.amountPaise) - BigInt(payment.reversedPaise),
+                                    ),
+                                  reason: reversalReasons[payment.id] ?? "",
+                                }),
+                              );
+                              if (ok) {
+                                setReversalAmounts((current) => ({ ...current, [payment.id]: "" }));
+                                setReversalReasons((current) => ({ ...current, [payment.id]: "" }));
+                              }
+                            }}
+                          >
+                            <label className="col-span-2 block text-xs">
+                              Reversal amount (₹)
+                              <input
+                                className="field mt-1"
+                                inputMode="decimal"
+                                required
+                                value={reversalAmounts[payment.id] ?? ""}
+                                onChange={(event) =>
+                                  setReversalAmounts((current) => ({
+                                    ...current,
+                                    [payment.id]: event.target.value,
+                                  }))
+                                }
+                              />
+                            </label>
+                            <label className="col-span-2 block text-xs">
+                              Required reason
+                              <input
+                                className="field mt-1"
+                                maxLength={500}
+                                required
+                                value={reversalReasons[payment.id] ?? ""}
+                                onChange={(event) =>
+                                  setReversalReasons((current) => ({
+                                    ...current,
+                                    [payment.id]: event.target.value,
+                                  }))
+                                }
+                              />
+                            </label>
+                            <button className="secondary col-span-2" type="submit" disabled={busy}>
+                              Record reversal
+                            </button>
+                          </form>
+                        )}
                     </div>
                   ))}
                   {invoice.status === "open" && (
@@ -446,9 +478,13 @@ export function FinancePanel({
                       className="mt-3 grid grid-cols-2 gap-2"
                       onSubmit={async (event) => {
                         event.preventDefault();
-                        const idempotencyKey = paymentIdempotencyKeys[invoice.id] ?? crypto.randomUUID();
+                        const idempotencyKey =
+                          paymentIdempotencyKeys[invoice.id] ?? crypto.randomUUID();
                         if (!paymentIdempotencyKeys[invoice.id]) {
-                          setPaymentIdempotencyKeys((current) => ({ ...current, [invoice.id]: idempotencyKey }));
+                          setPaymentIdempotencyKeys((current) => ({
+                            ...current,
+                            [invoice.id]: idempotencyKey,
+                          }));
                         }
                         const succeeded = await run(() =>
                           recordPaymentAction({
