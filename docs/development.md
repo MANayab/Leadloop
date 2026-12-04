@@ -75,4 +75,4 @@ This is a command-line workaround only. It does not require changes to package.j
 
 ## Generated AGENTS.md
 
-Do not commit a generated `AGENTS.md` unless the repository owner explicitly asks to add project instructions. It is not currently ignored by this PR; inspect `git status` and keep it out of commits. Add it to .gitignore only if the project adopts a stable policy to ignore generated copies.
+Do not commit a generated `AGENTS.md` unless the repository owner explicitly asks to add project instructions. The root `AGENTS.md` is ignored because this environment generates it locally; intentionally reviewed repository instructions can be force-added after explicit approval.
