@@ -676,10 +676,10 @@ export async function getInvoice(input: unknown) {
   const paymentStatus =
     invoice.status === "void"
       ? "void"
-      : paidPaise === 0n
-        ? "unpaid"
-        : outstandingPaise === 0n
-          ? "paid"
+      : outstandingPaise === 0n
+        ? "paid"
+        : paidPaise === 0n
+          ? "unpaid"
           : "partially_paid";
 
   return { invoice, items, payments: recordedPayments, paidPaise, outstandingPaise, paymentStatus };
