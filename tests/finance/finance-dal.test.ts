@@ -1,0 +1,299 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("../../src/lib/auth/session", () => ({
+  getActiveOrganizationContext: vi.fn(),
+}));
+
+import { and, eq, inArray } from "drizzle-orm";
+
+import { AccessDeniedError, InvalidInputError } from "../../src/lib/auth/errors";
+import { getActiveOrganizationContext } from "../../src/lib/auth/session";
+import { closeDatabaseConnection, getDb } from "../../src/lib/db";
+import {
+  invoices,
+  leads,
+  member,
+  organization,
+  payments,
+  quotations,
+  user,
+} from "../../src/lib/db/schema";
+import {
+  acceptQuotation,
+  createInvoiceFromQuotation,
+  createQuotation,
+  getInvoice,
+  getQuotation,
+  listLeadFinancialRecords,
+  markQuotationSent,
+  recordPayment,
+  rejectQuotation,
+  updateQuotation,
+  voidInvoice,
+} from "../../src/lib/finance/dal";
+
+const databaseAvailable = Boolean(process.env.DATABASE_URL);
+const mockContext = vi.mocked(getActiveOrganizationContext);
+
+describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycle", () => {
+  const db = () => getDb();
+  const ids = {
+    userA: crypto.randomUUID(),
+    userB: crypto.randomUUID(),
+    orgA: crypto.randomUUID(),
+    orgB: crypto.randomUUID(),
+    memberA: crypto.randomUUID(),
+    memberB: crypto.randomUUID(),
+    leadA: crypto.randomUUID(),
+    leadB: crypto.randomUUID(),
+  };
+
+  beforeAll(async () => {
+    await db()
+      .insert(user)
+      .values([
+        { id: ids.userA, name: "Finance User A", email: `finance-a-${ids.userA}@example.test` },
+        { id: ids.userB, name: "Finance User B", email: `finance-b-${ids.userB}@example.test` },
+      ]);
+
+    await db()
+      .insert(organization)
+      .values([
+        {
+          id: ids.orgA,
+          name: "Finance Organization A",
+          slug: `finance-org-a-${ids.orgA}`,
+          createdAt: new Date(),
+        },
+        {
+          id: ids.orgB,
+          name: "Finance Organization B",
+          slug: `finance-org-b-${ids.orgB}`,
+          createdAt: new Date(),
+        },
+      ]);
+
+    await db()
+      .insert(member)
+      .values([
+        {
+          id: ids.memberA,
+          organizationId: ids.orgA,
+          userId: ids.userA,
+          role: "owner",
+          createdAt: new Date(),
+        },
+        {
+          id: ids.memberB,
+          organizationId: ids.orgB,
+          userId: ids.userB,
+          role: "owner",
+          createdAt: new Date(),
+        },
+      ]);
+
+    await db()
+      .insert(leads)
+      .values([
+        { id: ids.leadA, organizationId: ids.orgA, name: "Finance Lead A", createdBy: ids.userA },
+        { id: ids.leadB, organizationId: ids.orgB, name: "Finance Lead B", createdBy: ids.userB },
+      ]);
+  });
+
+  function authenticate(userId = ids.userA, organizationId = ids.orgA) {
+    mockContext.mockResolvedValue({
+      userId,
+      organizationId,
+      role: "owner",
+    } as Awaited<ReturnType<typeof getActiveOrganizationContext>>);
+  }
+
+  function datePlus(days: number) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const today = values.year + "-" + values.month + "-" + values.day;
+    const date = new Date(today + "T00:00:00.000Z");
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function quoteInput(leadId: string) {
+    return {
+      leadId,
+      validUntil: datePlus(30),
+      discount: "5.00",
+      taxRate: "18",
+      items: [
+        { description: "Consulting", quantity: 2, unitPrice: "100.01" },
+        { description: "Setup", quantity: 1, unitPrice: "50.00" },
+      ],
+    };
+  }
+
+  it("creates, sends, accepts and converts an immutable quotation snapshot", async () => {
+    authenticate();
+    const created = await createQuotation(quoteInput(ids.leadA));
+    const quote = await getQuotation({ id: created.id });
+
+    expect(quote.status).toBe("draft");
+    expect(quote.totalPaise).toBe(23012n);
+    expect(quote.items).toHaveLength(2);
+    expect(quote.items[0]?.lineTotalPaise).toBe(20002n);
+
+    await updateQuotation({
+      id: created.id,
+      validUntil: datePlus(40),
+      discount: "5.00",
+      taxRate: "18",
+      items: [{ description: "Consulting revised", quantity: 2, unitPrice: "100.01" }],
+    });
+
+    await markQuotationSent({ id: created.id });
+    await expect(updateQuotation({ id: created.id, ...quoteInput(ids.leadA) })).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
+    await expect(
+      db()
+        .select({ status: leads.status })
+        .from(leads)
+        .where(and(eq(leads.id, ids.leadA), eq(leads.organizationId, ids.orgA))),
+    ).resolves.toMatchObject([{ status: "quoted" }]);
+
+    await acceptQuotation({ id: created.id });
+    const invoice = await createInvoiceFromQuotation({
+      quotationId: created.id,
+      dueDate: datePlus(10),
+    });
+    const details = await getInvoice({ id: invoice.id });
+
+    expect(details.invoice.totalPaise).toBe(23012n);
+    expect(details.items).toHaveLength(1);
+    expect(details.items[0]?.description).toBe("Consulting revised");
+    await expect(
+      createInvoiceFromQuotation({ quotationId: created.id, dueDate: datePlus(10) }),
+    ).rejects.toBeInstanceOf(InvalidInputError);
+
+    await db()
+      .update(leads)
+      .set({ name: "Lead renamed after invoice" })
+      .where(and(eq(leads.id, ids.leadA), eq(leads.organizationId, ids.orgA)));
+    const afterLeadEdit = await getInvoice({ id: invoice.id });
+    expect(afterLeadEdit.items[0]?.description).toBe("Consulting revised");
+    expect(afterLeadEdit.invoice.totalPaise).toBe(23012n);
+  });
+
+  it("records partial payments exactly and rejects overpayment and void after payment", async () => {
+    authenticate();
+    const created = await createQuotation(quoteInput(ids.leadA));
+    await markQuotationSent({ id: created.id });
+    await acceptQuotation({ id: created.id });
+    const invoice = await createInvoiceFromQuotation({
+      quotationId: created.id,
+      dueDate: datePlus(10),
+    });
+
+    await recordPayment({
+      invoiceId: invoice.id,
+      amount: "50.00",
+      method: "upi",
+      reference: "manual-ref-1",
+    });
+    const partial = await getInvoice({ id: invoice.id });
+    expect(partial.paymentStatus).toBe("partially_paid");
+    expect(partial.paidPaise).toBe(5000n);
+    expect(partial.outstandingPaise).toBe(18012n);
+
+    await expect(
+      recordPayment({
+        invoiceId: invoice.id,
+        amount: "180.13",
+        method: "cash",
+      }),
+    ).rejects.toBeInstanceOf(InvalidInputError);
+
+    await recordPayment({
+      invoiceId: invoice.id,
+      amount: "180.12",
+      method: "bank_transfer",
+    });
+    const paid = await getInvoice({ id: invoice.id });
+    expect(paid.paymentStatus).toBe("paid");
+    expect(paid.paidPaise).toBe(23012n);
+    expect(paid.outstandingPaise).toBe(0n);
+    expect(paid.payments).toHaveLength(2);
+
+    await expect(voidInvoice({ id: invoice.id })).rejects.toBeInstanceOf(InvalidInputError);
+  });
+
+  it("allows voiding an unpaid invoice but prevents later payments", async () => {
+    authenticate();
+    const created = await createQuotation(quoteInput(ids.leadA));
+    await markQuotationSent({ id: created.id });
+    await acceptQuotation({ id: created.id });
+    const invoice = await createInvoiceFromQuotation({
+      quotationId: created.id,
+      dueDate: datePlus(10),
+    });
+
+    await voidInvoice({ id: invoice.id });
+    await expect(
+      recordPayment({ invoiceId: invoice.id, amount: "1.00", method: "cash" }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(getInvoice({ id: invoice.id })).resolves.toMatchObject({
+      paymentStatus: "void",
+    });
+  });
+
+  it("prevents User A from reading or mutating Org B financial records", async () => {
+    authenticate(ids.userB, ids.orgB);
+    const created = await createQuotation(quoteInput(ids.leadB));
+    await markQuotationSent({ id: created.id });
+    await acceptQuotation({ id: created.id });
+    const invoice = await createInvoiceFromQuotation({
+      quotationId: created.id,
+      dueDate: datePlus(10),
+    });
+
+    authenticate();
+    await expect(getQuotation({ id: created.id })).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(getInvoice({ id: invoice.id })).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(listLeadFinancialRecords({ leadId: ids.leadB })).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
+    await expect(createQuotation(quoteInput(ids.leadB))).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      updateQuotation({ id: created.id, ...quoteInput(ids.leadB) }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(markQuotationSent({ id: created.id })).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(acceptQuotation({ id: created.id })).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(rejectQuotation({ id: created.id })).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      createInvoiceFromQuotation({ quotationId: created.id, dueDate: datePlus(10) }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      recordPayment({ invoiceId: invoice.id, amount: "1.00", method: "cash" }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(voidInvoice({ id: invoice.id })).rejects.toBeInstanceOf(AccessDeniedError);
+  });
+
+  afterAll(async () => {
+    await db().delete(payments).where(inArray(payments.organizationId, [ids.orgA, ids.orgB]));
+    await db().delete(invoices).where(inArray(invoices.organizationId, [ids.orgA, ids.orgB]));
+    await db()
+      .delete(quotations)
+      .where(inArray(quotations.organizationId, [ids.orgA, ids.orgB]));
+    await db().delete(leads).where(inArray(leads.organizationId, [ids.orgA, ids.orgB]));
+    await db().delete(member).where(inArray(member.id, [ids.memberA, ids.memberB]));
+    await db()
+      .delete(organization)
+      .where(inArray(organization.id, [ids.orgA, ids.orgB]));
+    await db().delete(user).where(inArray(user.id, [ids.userA, ids.userB]));
+    await closeDatabaseConnection();
+  });
+});
