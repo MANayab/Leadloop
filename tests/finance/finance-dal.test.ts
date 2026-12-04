@@ -521,50 +521,52 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
   it("rejects the 10,000th document with a generic error and rolls back the counter", async () => {
     authenticate();
     await createQuotation(quoteInput(ids.leadA));
-    const [sequence] = await db()
-      .select({ id: financialDocumentSequences.id })
+    const [quotationSequence] = await db()
+      .select({
+        id: financialDocumentSequences.id,
+        lastNumber: financialDocumentSequences.lastNumber,
+      })
       .from(financialDocumentSequences)
       .where(and(
         eq(financialDocumentSequences.organizationId, ids.orgA),
         eq(financialDocumentSequences.documentType, "quotation"),
       ))
       .limit(1);
-    if (!sequence) throw new Error("Expected quotation sequence row");
+    if (!quotationSequence) throw new Error("Expected quotation sequence row");
     await db().update(financialDocumentSequences)
       .set({ lastNumber: 9999 })
-      .where(eq(financialDocumentSequences.id, sequence.id));
+      .where(eq(financialDocumentSequences.id, quotationSequence.id));
 
     await expect(createQuotation(quoteInput(ids.leadA)))
       .rejects.toMatchObject({ message: "Invalid request." });
-    const [after] = await db().select({ lastNumber: financialDocumentSequences.lastNumber })
-      .from(financialDocumentSequences).where(eq(financialDocumentSequences.id, sequence.id))
+    const [quotationAfter] = await db()
+      .select({ lastNumber: financialDocumentSequences.lastNumber })
+      .from(financialDocumentSequences)
+      .where(eq(financialDocumentSequences.id, quotationSequence.id))
       .limit(1);
-    expect(after?.lastNumber).toBe(9999);
+    expect(quotationAfter?.lastNumber).toBe(9999);
+    await db().update(financialDocumentSequences)
+      .set({ lastNumber: quotationSequence.lastNumber })
+      .where(eq(financialDocumentSequences.id, quotationSequence.id));
 
     const acceptedQuote = await createQuotation(quoteInput(ids.leadA));
     await markQuotationSent({ id: acceptedQuote.id });
     await acceptQuotation({ id: acceptedQuote.id });
-    const today = datePlus(0);
-    const year = Number(today.slice(0, 4));
-    const month = Number(today.slice(5, 7));
     const [invoiceSequence] = await db()
-      .insert(financialDocumentSequences)
-      .values({
-        organizationId: ids.orgA,
-        documentType: "invoice",
-        financialYearStart: month >= 4 ? year : year - 1,
-        lastNumber: 9999,
+      .select({
+        id: financialDocumentSequences.id,
+        lastNumber: financialDocumentSequences.lastNumber,
       })
-      .onConflictDoUpdate({
-        target: [
-          financialDocumentSequences.organizationId,
-          financialDocumentSequences.documentType,
-          financialDocumentSequences.financialYearStart,
-        ],
-        set: { lastNumber: 9999 },
-      })
-      .returning({ id: financialDocumentSequences.id });
+      .from(financialDocumentSequences)
+      .where(and(
+        eq(financialDocumentSequences.organizationId, ids.orgA),
+        eq(financialDocumentSequences.documentType, "invoice"),
+      ))
+      .limit(1);
     if (!invoiceSequence) throw new Error("Expected invoice sequence row");
+    await db().update(financialDocumentSequences)
+      .set({ lastNumber: 9999 })
+      .where(eq(financialDocumentSequences.id, invoiceSequence.id));
     await expect(createInvoiceFromQuotation({
       quotationId: acceptedQuote.id, dueDate: datePlus(15),
     })).rejects.toMatchObject({ message: "Invalid request." });
@@ -574,6 +576,9 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
       .where(eq(financialDocumentSequences.id, invoiceSequence.id))
       .limit(1);
     expect(invoiceAfter?.lastNumber).toBe(9999);
+    await db().update(financialDocumentSequences)
+      .set({ lastNumber: invoiceSequence.lastNumber })
+      .where(eq(financialDocumentSequences.id, invoiceSequence.id));
   });
 
   it("allocates invoice numbers consecutively under concurrent invoice creation", async () => {
