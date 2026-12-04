@@ -29,6 +29,13 @@
       "when": 1796381000000,
       "tag": "0003_followups",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796382000000,
+      "tag": "0004_quotations_payments",
+      "breakpoints": true
     }
   ]
 }
