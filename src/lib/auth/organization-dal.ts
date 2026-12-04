@@ -144,7 +144,10 @@ export async function changeOrganizationMemberRole(input: unknown) {
     throw new AccessDeniedError();
   }
 
-  if (context.role === "admin" && (target.role !== "member" || parsed.data.role !== "member")) {
+  if (
+    context.role === "admin" &&
+    (target.role !== "member" || parsed.data.role !== "member")
+  ) {
     throw new AccessDeniedError();
   }
 
@@ -217,7 +220,6 @@ export async function removeOrganizationMember(input: unknown) {
 
   return { success: true as const };
 }
-
 
 /** Convert internal failures to a non-enumerating public error at route/action boundaries. */
 export function getSafeOrganizationError(error: unknown) {
