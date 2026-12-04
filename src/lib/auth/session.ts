@@ -44,12 +44,7 @@ export async function getActiveOrganizationContext() {
   const [membership] = await getDb()
     .select({ role: member.role })
     .from(member)
-    .where(
-      and(
-        eq(member.organizationId, organizationId),
-        eq(member.userId, session.user.id),
-      ),
-    )
+    .where(and(eq(member.organizationId, organizationId), eq(member.userId, session.user.id)))
     .limit(1);
 
   if (!membership) {

@@ -133,10 +133,7 @@ export async function changeOrganizationMemberRole(input: unknown) {
     .select({ id: member.id, role: member.role })
     .from(member)
     .where(
-      and(
-        eq(member.id, parsed.data.memberId),
-        eq(member.organizationId, context.organizationId),
-      ),
+      and(eq(member.id, parsed.data.memberId), eq(member.organizationId, context.organizationId)),
     )
     .limit(1);
 
@@ -144,10 +141,7 @@ export async function changeOrganizationMemberRole(input: unknown) {
     throw new AccessDeniedError();
   }
 
-  if (
-    context.role === "admin" &&
-    (target.role !== "member" || parsed.data.role !== "member")
-  ) {
+  if (context.role === "admin" && (target.role !== "member" || parsed.data.role !== "member")) {
     throw new AccessDeniedError();
   }
 
@@ -188,10 +182,7 @@ export async function removeOrganizationMember(input: unknown) {
     .select({ role: member.role })
     .from(member)
     .where(
-      and(
-        eq(member.id, parsed.data.memberId),
-        eq(member.organizationId, context.organizationId),
-      ),
+      and(eq(member.id, parsed.data.memberId), eq(member.organizationId, context.organizationId)),
     )
     .limit(1);
 
