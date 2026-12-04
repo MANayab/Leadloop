@@ -2,7 +2,12 @@
 
 import { AppShell } from "../components/app-shell";
 
-export default function TodayError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function TodayError({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
     <AppShell active="today">
       <div className="empty-state mt-6" role="alert">
