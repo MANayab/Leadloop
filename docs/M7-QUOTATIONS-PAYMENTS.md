@@ -63,37 +63,37 @@
 
 The names below are the exact Vitest test titles. PostgreSQL integration tests run when `DATABASE_URL` is configured (including CI's PostgreSQL service); unit tests run without a database.
 
-| Approved acceptance row | Exact automated test name |
-| --- | --- |
-| Exact paise parsing and formatting | `parses and formats rupees without floating-point conversion` |
-| Reject negative, malformed, over-precision and oversized amounts | `rejects malformed, negative, over-precision and oversized values` |
-| Parse percentage tax as integer basis points | `parses percentage tax rates as integer basis points` |
-| Exact discount and half-up tax calculations | `calculates discount and half-up tax exactly in paise` |
-| Reject discount above subtotal and invalid quantities | `rejects discount above subtotal and invalid quantities` |
-| Organization timezone controls April–March boundary | `uses the organization's timezone at the April boundary` |
-| Format April–March labels and QTN/INV numbers | `formats April–March financial year labels and document numbers` |
-| Quotation snapshot, lifecycle and sent immutability | `creates, sends, accepts and converts an immutable quotation snapshot` |
-| Accepted quotation converts to one invoice; invoice snapshot remains stable | `creates, sends, accepts and converts an immutable quotation snapshot` |
-| Multiple partial payments, exact balances and overpayment rejection | `records partial payments exactly and rejects overpayment and void after payment` |
-| Reject payment against void invoice | `allows voiding an unpaid invoice but prevents later payments` |
-| Concurrent quotation numbering per organization | `allocates consecutive per-organization quotation numbers under concurrent creation` |
-| Concurrent invoice numbering per organization | `allocates invoice numbers consecutively under concurrent invoice creation` |
-| Transaction rollback does not consume a sequence number | `rolls back a financial sequence increment with its transaction` |
-| The 10,000th document fails with a generic public error and counter rollback | `rejects the 10,000th document with a generic error and rolls back the counter` |
-| Voiding an invoice does not reuse its document number | `does not reuse an invoice number after the invoice is voided` |
-| Existing historical quotation/invoice numbers remain unchanged | `preserves historical quotation and invoice numbers when allocating new documents` |
-| Identical payment idempotency retry returns original payment | `makes payment recording idempotent, serializes concurrent payments and appends reversals` |
-| Conflicting reuse of an idempotency key is rejected | `rejects conflicting reuse of a payment idempotency key` |
-| Concurrent payment recording serializes and prevents overpayment | `makes payment recording idempotent, serializes concurrent payments and appends reversals` |
-| Full and partial reversal records are separate; reason is required | `makes payment recording idempotent, serializes concurrent payments and appends reversals` |
-| Over-reversal is rejected without changing payment/reversal totals | `rejects over-reversal without changing the original payment or reversal total` |
-| Member cannot reverse; owner/admin can | `rejects reversal attempts by a member and by a different tenant` |
-| Cross-tenant reversal is denied | `rejects reversal attempts by a member and by a different tenant` |
-| Audit details contain no reversal reason or customer data | `makes payment recording idempotent, serializes concurrent payments and appends reversals` |
-| UPDATE and DELETE are rejected for both audit and reversal tables | `rejects UPDATE and DELETE on both append-only financial tables` |
-| Cross-tenant financial read/write/reversal denial | `prevents User A from reading or mutating Org B financial records` |
-| Payment idempotency key generation works on plain HTTP LAN origins | `uses getRandomValues and returns a valid UUID without requiring secure-context randomUUID` |
-| Separate payment attempts receive distinct idempotency keys | `generates distinct keys for separate payment attempts` |
+| Approved acceptance row                                                      | Exact automated test name                                                                   |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Exact paise parsing and formatting                                           | `parses and formats rupees without floating-point conversion`                               |
+| Reject negative, malformed, over-precision and oversized amounts             | `rejects malformed, negative, over-precision and oversized values`                          |
+| Parse percentage tax as integer basis points                                 | `parses percentage tax rates as integer basis points`                                       |
+| Exact discount and half-up tax calculations                                  | `calculates discount and half-up tax exactly in paise`                                      |
+| Reject discount above subtotal and invalid quantities                        | `rejects discount above subtotal and invalid quantities`                                    |
+| Organization timezone controls April–March boundary                          | `uses the organization's timezone at the April boundary`                                    |
+| Format April–March labels and QTN/INV numbers                                | `formats April–March financial year labels and document numbers`                            |
+| Quotation snapshot, lifecycle and sent immutability                          | `creates, sends, accepts and converts an immutable quotation snapshot`                      |
+| Accepted quotation converts to one invoice; invoice snapshot remains stable  | `creates, sends, accepts and converts an immutable quotation snapshot`                      |
+| Multiple partial payments, exact balances and overpayment rejection          | `records partial payments exactly and rejects overpayment and void after payment`           |
+| Reject payment against void invoice                                          | `allows voiding an unpaid invoice but prevents later payments`                              |
+| Concurrent quotation numbering per organization                              | `allocates consecutive per-organization quotation numbers under concurrent creation`        |
+| Concurrent invoice numbering per organization                                | `allocates invoice numbers consecutively under concurrent invoice creation`                 |
+| Transaction rollback does not consume a sequence number                      | `rolls back a financial sequence increment with its transaction`                            |
+| The 10,000th document fails with a generic public error and counter rollback | `rejects the 10,000th document with a generic error and rolls back the counter`             |
+| Voiding an invoice does not reuse its document number                        | `does not reuse an invoice number after the invoice is voided`                              |
+| Existing historical quotation/invoice numbers remain unchanged               | `preserves historical quotation and invoice numbers when allocating new documents`          |
+| Identical payment idempotency retry returns original payment                 | `makes payment recording idempotent, serializes concurrent payments and appends reversals`  |
+| Conflicting reuse of an idempotency key is rejected                          | `rejects conflicting reuse of a payment idempotency key`                                    |
+| Concurrent payment recording serializes and prevents overpayment             | `makes payment recording idempotent, serializes concurrent payments and appends reversals`  |
+| Full and partial reversal records are separate; reason is required           | `makes payment recording idempotent, serializes concurrent payments and appends reversals`  |
+| Over-reversal is rejected without changing payment/reversal totals           | `rejects over-reversal without changing the original payment or reversal total`             |
+| Member cannot reverse; owner/admin can                                       | `rejects reversal attempts by a member and by a different tenant`                           |
+| Cross-tenant reversal is denied                                              | `rejects reversal attempts by a member and by a different tenant`                           |
+| Audit details contain no reversal reason or customer data                    | `makes payment recording idempotent, serializes concurrent payments and appends reversals`  |
+| UPDATE and DELETE are rejected for both audit and reversal tables            | `rejects UPDATE and DELETE on both append-only financial tables`                            |
+| Cross-tenant financial read/write/reversal denial                            | `prevents User A from reading or mutating Org B financial records`                          |
+| Payment idempotency key generation works on plain HTTP LAN origins           | `uses getRandomValues and returns a valid UUID without requiring secure-context randomUUID` |
+| Separate payment attempts receive distinct idempotency keys                  | `generates distinct keys for separate payment attempts`                                     |
 
 ### Verified by migration/code review, not a standalone migration-upgrade test
 
