@@ -22,7 +22,11 @@ import {
   quotations,
 } from "../db/schema";
 import { calculateQuoteTotals, parseInrToPaise, parseTaxRateBps } from "./money";
-import { formatFinancialDocumentNumber, getDateInTimeZone, getFinancialYearStart } from "./financial-year";
+import {
+  formatFinancialDocumentNumber,
+  getDateInTimeZone,
+  getFinancialYearStart,
+} from "./financial-year";
 import {
   createInvoiceFromQuotationSchema,
   createQuotationSchema,
@@ -157,14 +161,28 @@ export async function createQuotation(input: unknown) {
     const financialYearStart = getFinancialYearStart(today);
     const [sequence] = await tx
       .insert(financialDocumentSequences)
-      .values({ organizationId: current.organizationId, documentType: "quotation", financialYearStart, lastNumber: 1, updatedAt: now })
+      .values({
+        organizationId: current.organizationId,
+        documentType: "quotation",
+        financialYearStart,
+        lastNumber: 1,
+        updatedAt: now,
+      })
       .onConflictDoUpdate({
-        target: [financialDocumentSequences.organizationId, financialDocumentSequences.documentType, financialDocumentSequences.financialYearStart],
+        target: [
+          financialDocumentSequences.organizationId,
+          financialDocumentSequences.documentType,
+          financialDocumentSequences.financialYearStart,
+        ],
         set: { lastNumber: sql`${financialDocumentSequences.lastNumber} + 1`, updatedAt: now },
       })
       .returning({ lastNumber: financialDocumentSequences.lastNumber });
     if (!sequence || sequence.lastNumber > 9999) throw new InvalidInputError();
-    const quoteNumber = formatFinancialDocumentNumber("quotation", financialYearStart, sequence.lastNumber);
+    const quoteNumber = formatFinancialDocumentNumber(
+      "quotation",
+      financialYearStart,
+      sequence.lastNumber,
+    );
 
     await tx.insert(quotations).values({
       id,
@@ -193,8 +211,11 @@ export async function createQuotation(input: unknown) {
       })),
     );
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "quotation.created", entityType: "quotation", entityId: id,
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "quotation.created",
+      entityType: "quotation",
+      entityId: id,
       details: { documentNumber: quoteNumber },
     });
   });
@@ -263,8 +284,11 @@ export async function updateQuotation(input: unknown) {
       })),
     );
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "quotation.updated", entityType: "quotation", entityId: parsed.id,
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "quotation.updated",
+      entityType: "quotation",
+      entityId: parsed.id,
       details: {},
     });
 
@@ -315,8 +339,11 @@ export async function markQuotationSent(input: unknown) {
         .where(and(eq(leads.id, quote.leadId), eq(leads.organizationId, current.organizationId)));
     }
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "quotation.sent", entityType: "quotation", entityId: quote.id,
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "quotation.sent",
+      entityType: "quotation",
+      entityId: quote.id,
       details: {},
     });
 
@@ -359,8 +386,11 @@ export async function acceptQuotation(input: unknown) {
         and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       );
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "quotation.accepted", entityType: "quotation", entityId: quote.id,
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "quotation.accepted",
+      entityType: "quotation",
+      entityId: quote.id,
       details: {},
     });
 
@@ -393,8 +423,11 @@ export async function rejectQuotation(input: unknown) {
         and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       );
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "quotation.rejected", entityType: "quotation", entityId: quote.id,
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "quotation.rejected",
+      entityType: "quotation",
+      entityId: quote.id,
       details: {},
     });
 
@@ -466,14 +499,28 @@ export async function createInvoiceFromQuotation(input: unknown) {
     const financialYearStart = month >= 4 ? year : year - 1;
     const [sequence] = await tx
       .insert(financialDocumentSequences)
-      .values({ organizationId: current.organizationId, documentType: "invoice", financialYearStart, lastNumber: 1, updatedAt: now })
+      .values({
+        organizationId: current.organizationId,
+        documentType: "invoice",
+        financialYearStart,
+        lastNumber: 1,
+        updatedAt: now,
+      })
       .onConflictDoUpdate({
-        target: [financialDocumentSequences.organizationId, financialDocumentSequences.documentType, financialDocumentSequences.financialYearStart],
+        target: [
+          financialDocumentSequences.organizationId,
+          financialDocumentSequences.documentType,
+          financialDocumentSequences.financialYearStart,
+        ],
         set: { lastNumber: sql`${financialDocumentSequences.lastNumber} + 1`, updatedAt: now },
       })
       .returning({ lastNumber: financialDocumentSequences.lastNumber });
     if (!sequence || sequence.lastNumber > 9999) throw new InvalidInputError();
-    const invoiceNumber = formatFinancialDocumentNumber("invoice", financialYearStart, sequence.lastNumber);
+    const invoiceNumber = formatFinancialDocumentNumber(
+      "invoice",
+      financialYearStart,
+      sequence.lastNumber,
+    );
 
     await tx.insert(invoices).values({
       id,
@@ -507,8 +554,11 @@ export async function createInvoiceFromQuotation(input: unknown) {
       })),
     );
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "invoice.created", entityType: "invoice", entityId: id,
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "invoice.created",
+      entityType: "invoice",
+      entityId: id,
       details: { documentNumber: invoiceNumber },
     });
 
@@ -524,63 +574,118 @@ export async function recordPayment(input: unknown) {
   if (amountPaise <= 0n) throw new InvalidInputError();
 
   return getDb().transaction(async (tx) => {
-    const [prior] = await tx.select().from(payments).where(and(
-      eq(payments.organizationId, current.organizationId),
-      eq(payments.idempotencyKey, parsed.idempotencyKey),
-    )).limit(1);
+    const [prior] = await tx
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.organizationId, current.organizationId),
+          eq(payments.idempotencyKey, parsed.idempotencyKey),
+        ),
+      )
+      .limit(1);
     if (prior) {
-      if (prior.invoiceId !== parsed.invoiceId || prior.amountPaise !== amountPaise ||
-          prior.method !== parsed.method || prior.reference !== (parsed.reference || null)) {
+      if (
+        prior.invoiceId !== parsed.invoiceId ||
+        prior.amountPaise !== amountPaise ||
+        prior.method !== parsed.method ||
+        prior.reference !== (parsed.reference || null)
+      ) {
         throw new InvalidInputError();
       }
       return { id: prior.id, invoiceId: prior.invoiceId, replayed: true };
     }
 
-    const [invoice] = await tx.select({
-      id: invoices.id, totalPaise: invoices.totalPaise, status: invoices.status,
-    }).from(invoices).where(and(
-      eq(invoices.id, parsed.invoiceId), eq(invoices.organizationId, current.organizationId),
-    )).for("update").limit(1);
+    const [invoice] = await tx
+      .select({
+        id: invoices.id,
+        totalPaise: invoices.totalPaise,
+        status: invoices.status,
+      })
+      .from(invoices)
+      .where(
+        and(eq(invoices.id, parsed.invoiceId), eq(invoices.organizationId, current.organizationId)),
+      )
+      .for("update")
+      .limit(1);
     if (!invoice || invoice.status !== "open") throw new AccessDeniedError();
 
-    const [paymentTotals] = await tx.select({
-      paid: sql<string>`coalesce(sum(${payments.amountPaise}), 0)::text`,
-    }).from(payments).where(and(
-      eq(payments.organizationId, current.organizationId), eq(payments.invoiceId, invoice.id),
-    ));
-    const [reversalTotals] = await tx.select({
-      reversed: sql<string>`coalesce(sum(${paymentReversals.amountPaise}), 0)::text`,
-    }).from(paymentReversals).innerJoin(payments, and(
-      eq(paymentReversals.organizationId, payments.organizationId),
-      eq(paymentReversals.paymentId, payments.id),
-    )).where(and(
-      eq(paymentReversals.organizationId, current.organizationId), eq(payments.invoiceId, invoice.id),
-    ));
+    const [paymentTotals] = await tx
+      .select({
+        paid: sql<string>`coalesce(sum(${payments.amountPaise}), 0)::text`,
+      })
+      .from(payments)
+      .where(
+        and(
+          eq(payments.organizationId, current.organizationId),
+          eq(payments.invoiceId, invoice.id),
+        ),
+      );
+    const [reversalTotals] = await tx
+      .select({
+        reversed: sql<string>`coalesce(sum(${paymentReversals.amountPaise}), 0)::text`,
+      })
+      .from(paymentReversals)
+      .innerJoin(
+        payments,
+        and(
+          eq(paymentReversals.organizationId, payments.organizationId),
+          eq(paymentReversals.paymentId, payments.id),
+        ),
+      )
+      .where(
+        and(
+          eq(paymentReversals.organizationId, current.organizationId),
+          eq(payments.invoiceId, invoice.id),
+        ),
+      );
     const netPaid = BigInt(paymentTotals?.paid ?? "0") - BigInt(reversalTotals?.reversed ?? "0");
     if (amountPaise > invoice.totalPaise - netPaid) throw new InvalidInputError();
 
-    const [created] = await tx.insert(payments).values({
-      organizationId: current.organizationId, invoiceId: invoice.id, amountPaise,
-      method: parsed.method, reference: parsed.reference || null,
-      idempotencyKey: parsed.idempotencyKey, createdBy: current.userId,
-    }).onConflictDoNothing({
-      target: [payments.organizationId, payments.idempotencyKey],
-    }).returning({ id: payments.id });
+    const [created] = await tx
+      .insert(payments)
+      .values({
+        organizationId: current.organizationId,
+        invoiceId: invoice.id,
+        amountPaise,
+        method: parsed.method,
+        reference: parsed.reference || null,
+        idempotencyKey: parsed.idempotencyKey,
+        createdBy: current.userId,
+      })
+      .onConflictDoNothing({
+        target: [payments.organizationId, payments.idempotencyKey],
+      })
+      .returning({ id: payments.id });
 
     if (!created) {
-      const [conflict] = await tx.select().from(payments).where(and(
-        eq(payments.organizationId, current.organizationId),
-        eq(payments.idempotencyKey, parsed.idempotencyKey),
-      )).limit(1);
-      if (!conflict || conflict.invoiceId !== parsed.invoiceId ||
-          conflict.amountPaise !== amountPaise || conflict.method !== parsed.method ||
-          conflict.reference !== (parsed.reference || null)) throw new InvalidInputError();
+      const [conflict] = await tx
+        .select()
+        .from(payments)
+        .where(
+          and(
+            eq(payments.organizationId, current.organizationId),
+            eq(payments.idempotencyKey, parsed.idempotencyKey),
+          ),
+        )
+        .limit(1);
+      if (
+        !conflict ||
+        conflict.invoiceId !== parsed.invoiceId ||
+        conflict.amountPaise !== amountPaise ||
+        conflict.method !== parsed.method ||
+        conflict.reference !== (parsed.reference || null)
+      )
+        throw new InvalidInputError();
       return { id: conflict.id, invoiceId: conflict.invoiceId, replayed: true };
     }
 
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "payment.recorded", entityType: "payment", entityId: created.id,
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "payment.recorded",
+      entityType: "payment",
+      entityId: created.id,
       details: { invoiceId: invoice.id, amountPaise: amountPaise.toString() },
     });
     return { id: created.id, invoiceId: invoice.id, replayed: false };
@@ -595,40 +700,71 @@ export async function reversePayment(input: unknown) {
   if (amountPaise <= 0n) throw new InvalidInputError();
 
   return getDb().transaction(async (tx) => {
-    const [payment] = await tx.select().from(payments).where(and(
-      eq(payments.id, parsed.paymentId), eq(payments.organizationId, current.organizationId),
-    )).limit(1);
+    const [payment] = await tx
+      .select()
+      .from(payments)
+      .where(
+        and(eq(payments.id, parsed.paymentId), eq(payments.organizationId, current.organizationId)),
+      )
+      .limit(1);
     if (!payment) throw new AccessDeniedError();
 
-    const [invoice] = await tx.select({ id: invoices.id, status: invoices.status })
-      .from(invoices).where(and(
-        eq(invoices.id, payment.invoiceId), eq(invoices.organizationId, current.organizationId),
-      )).for("update").limit(1);
+    const [invoice] = await tx
+      .select({ id: invoices.id, status: invoices.status })
+      .from(invoices)
+      .where(
+        and(
+          eq(invoices.id, payment.invoiceId),
+          eq(invoices.organizationId, current.organizationId),
+        ),
+      )
+      .for("update")
+      .limit(1);
     if (!invoice || invoice.status !== "open") throw new AccessDeniedError();
 
-    const [paymentLocked] = await tx.select({ id: payments.id, amountPaise: payments.amountPaise })
-      .from(payments).where(and(
-        eq(payments.id, payment.id), eq(payments.organizationId, current.organizationId),
-      )).for("update").limit(1);
+    const [paymentLocked] = await tx
+      .select({ id: payments.id, amountPaise: payments.amountPaise })
+      .from(payments)
+      .where(and(eq(payments.id, payment.id), eq(payments.organizationId, current.organizationId)))
+      .for("update")
+      .limit(1);
     if (!paymentLocked) throw new AccessDeniedError();
 
-    const [reversalTotals] = await tx.select({
-      reversed: sql<string>`coalesce(sum(${paymentReversals.amountPaise}), 0)::text`,
-    }).from(paymentReversals).where(and(
-      eq(paymentReversals.organizationId, current.organizationId),
-      eq(paymentReversals.paymentId, payment.id),
-    ));
+    const [reversalTotals] = await tx
+      .select({
+        reversed: sql<string>`coalesce(sum(${paymentReversals.amountPaise}), 0)::text`,
+      })
+      .from(paymentReversals)
+      .where(
+        and(
+          eq(paymentReversals.organizationId, current.organizationId),
+          eq(paymentReversals.paymentId, payment.id),
+        ),
+      );
     const remaining = paymentLocked.amountPaise - BigInt(reversalTotals?.reversed ?? "0");
     if (amountPaise > remaining) throw new InvalidInputError();
 
-    const [reversal] = await tx.insert(paymentReversals).values({
-      organizationId: current.organizationId, paymentId: payment.id, amountPaise,
-      reason: parsed.reason.trim(), createdBy: current.userId,
-    }).returning({ id: paymentReversals.id });
+    const [reversal] = await tx
+      .insert(paymentReversals)
+      .values({
+        organizationId: current.organizationId,
+        paymentId: payment.id,
+        amountPaise,
+        reason: parsed.reason.trim(),
+        createdBy: current.userId,
+      })
+      .returning({ id: paymentReversals.id });
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "payment.reversed", entityType: "payment", entityId: payment.id,
-      details: { reversalId: reversal.id, amountPaise: amountPaise.toString(), reason: parsed.reason.trim() },
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "payment.reversed",
+      entityType: "payment",
+      entityId: payment.id,
+      details: {
+        reversalId: reversal.id,
+        amountPaise: amountPaise.toString(),
+        reason: parsed.reason.trim(),
+      },
     });
     return { id: reversal.id, paymentId: payment.id, invoiceId: invoice.id };
   });
@@ -675,8 +811,11 @@ export async function voidInvoice(input: unknown) {
       })
       .where(and(eq(invoices.id, invoice.id), eq(invoices.organizationId, current.organizationId)));
     await tx.insert(financialAuditEvents).values({
-      organizationId: current.organizationId, actorUserId: current.userId,
-      eventType: "invoice.voided", entityType: "invoice", entityId: invoice.id,
+      organizationId: current.organizationId,
+      actorUserId: current.userId,
+      eventType: "invoice.voided",
+      entityType: "invoice",
+      entityId: invoice.id,
       details: {},
     });
 
@@ -753,24 +892,39 @@ export async function getInvoice(input: unknown) {
         ),
       )
       .orderBy(desc(payments.paidAt), desc(payments.id)),
-    getDb().select({ amountPaise: paymentReversals.amountPaise, paymentId: paymentReversals.paymentId, reason: paymentReversals.reason, createdAt: paymentReversals.createdAt })
+    getDb()
+      .select({
+        amountPaise: paymentReversals.amountPaise,
+        paymentId: paymentReversals.paymentId,
+        reason: paymentReversals.reason,
+        createdAt: paymentReversals.createdAt,
+      })
       .from(paymentReversals)
-      .innerJoin(payments, and(
-        eq(paymentReversals.organizationId, payments.organizationId),
-        eq(paymentReversals.paymentId, payments.id),
-      ))
-      .where(and(
-        eq(paymentReversals.organizationId, current.organizationId),
-        eq(payments.invoiceId, invoice.id),
-      ))
+      .innerJoin(
+        payments,
+        and(
+          eq(paymentReversals.organizationId, payments.organizationId),
+          eq(paymentReversals.paymentId, payments.id),
+        ),
+      )
+      .where(
+        and(
+          eq(paymentReversals.organizationId, current.organizationId),
+          eq(payments.invoiceId, invoice.id),
+        ),
+      )
       .orderBy(desc(paymentReversals.createdAt), desc(paymentReversals.id)),
   ]);
 
   const reversedByPayment = new Map<string, bigint>();
   for (const reversal of reversalRows) {
-    reversedByPayment.set(reversal.paymentId, (reversedByPayment.get(reversal.paymentId) ?? 0n) + reversal.amountPaise);
+    reversedByPayment.set(
+      reversal.paymentId,
+      (reversedByPayment.get(reversal.paymentId) ?? 0n) + reversal.amountPaise,
+    );
   }
-  const paidPaise = recordedPayments.reduce((sum, payment) => sum + payment.amountPaise, 0n) -
+  const paidPaise =
+    recordedPayments.reduce((sum, payment) => sum + payment.amountPaise, 0n) -
     reversalRows.reduce((sum, reversal) => sum + reversal.amountPaise, 0n);
   const outstandingPaise = invoice.totalPaise - paidPaise;
   const paymentStatus =
@@ -782,7 +936,20 @@ export async function getInvoice(input: unknown) {
           ? "unpaid"
           : "partially_paid";
 
-  return { invoice, items, payments: recordedPayments.map((payment) => ({ ...payment, reversedPaise: reversedByPayment.get(payment.id) ?? 0n })), reversals: reversalRows.filter((reversal) => recordedPayments.some((payment) => payment.id === reversal.paymentId)), paidPaise, outstandingPaise, paymentStatus };
+  return {
+    invoice,
+    items,
+    payments: recordedPayments.map((payment) => ({
+      ...payment,
+      reversedPaise: reversedByPayment.get(payment.id) ?? 0n,
+    })),
+    reversals: reversalRows.filter((reversal) =>
+      recordedPayments.some((payment) => payment.id === reversal.paymentId),
+    ),
+    paidPaise,
+    outstandingPaise,
+    paymentStatus,
+  };
 }
 
 export async function listLeadFinancialRecords(input: unknown) {
