@@ -410,7 +410,7 @@ export const financialDocumentSequences = pgTable(
       "financial_document_sequences_type_check",
       sql`${table.documentType} in ('quotation','invoice')`,
     ),
-    check("financial_document_sequences_number_check", sql`${table.lastNumber} between 0 and 9999`),
+    check("financial_document_sequences_number_check", sql`${table.lastNumber} between 0 and 10000`),
     uniqueIndex("financial_document_sequences_scope_unique").on(
       table.organizationId,
       table.documentType,
