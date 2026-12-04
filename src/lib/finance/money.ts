@@ -38,14 +38,15 @@ export function formatInr(value: bigint | string): string {
 }
 
 export function parseTaxRateBps(value: string): number {
-  const match = /^(100(?:\.0{1,2})?|(?:0|[1-9]\d?)(?:\.\d{1,2})?)$/.exec(value.trim());
+  const normalized = value.trim();
 
-  if (!match) {
+  if (!/^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$/.test(normalized)) {
     throw new RangeError("Invalid tax rate");
   }
 
-  const whole = BigInt(match[1] ?? "0");
-  const fraction = BigInt((match[2] ?? "").padEnd(2, "0") || "0");
+  const [wholeText, fractionText] = normalized.split(".");
+  const whole = BigInt(wholeText ?? "0");
+  const fraction = BigInt((fractionText ?? "").padEnd(2, "0") || "0");
   const basisPoints = whole * 100n + fraction;
 
   if (basisPoints > 10_000n) {
