@@ -10,10 +10,9 @@ import {
   markQuotationSentAction,
   recordPaymentAction,
   rejectQuotationAction,
-  updateQuotationAction,
   voidInvoiceAction,
 } from "@/lib/finance/actions";
-import { formatInr, paiseToInput } from "@/lib/finance/money";
+import { formatInr } from "@/lib/finance/money";
 
 type QuoteItem = {
   id: string;
@@ -41,6 +40,7 @@ type Quote = {
 type Invoice = {
   invoice: {
     id: string;
+    quotationId: string | null;
     invoiceNumber: string;
     status: string;
     issueDate: string;
