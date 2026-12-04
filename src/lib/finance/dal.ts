@@ -22,6 +22,7 @@ import {
   quotations,
 } from "../db/schema";
 import { calculateQuoteTotals, parseInrToPaise, parseTaxRateBps } from "./money";
+import { formatFinancialDocumentNumber, getDateInTimeZone, getFinancialYearStart } from "./financial-year";
 import {
   createInvoiceFromQuotationSchema,
   createQuotationSchema,
@@ -80,14 +81,7 @@ async function getContext() {
 }
 
 function todayInOrganizationTimeZone(timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return values.year + "-" + values.month + "-" + values.day;
+  return getDateInTimeZone(new Date(), timeZone);
 }
 
 function validateDate(value: string) {
@@ -160,9 +154,7 @@ export async function createQuotation(input: unknown) {
   const now = new Date();
 
   await getDb().transaction(async (tx) => {
-    const year = Number(today.slice(0, 4));
-    const month = Number(today.slice(5, 7));
-    const financialYearStart = month >= 4 ? year : year - 1;
+    const financialYearStart = getFinancialYearStart(today);
     const [sequence] = await tx
       .insert(financialDocumentSequences)
       .values({ organizationId: current.organizationId, documentType: "quotation", financialYearStart, lastNumber: 1, updatedAt: now })
@@ -172,8 +164,7 @@ export async function createQuotation(input: unknown) {
       })
       .returning({ lastNumber: financialDocumentSequences.lastNumber });
     if (!sequence || sequence.lastNumber > 9999) throw new InvalidInputError();
-    const financialYear = `${financialYearStart}-${String((financialYearStart + 1) % 100).padStart(2, "0")}`;
-    const quoteNumber = `QTN-${financialYear}-${String(sequence.lastNumber).padStart(4, "0")}`;
+    const quoteNumber = formatFinancialDocumentNumber("quotation", financialYearStart, sequence.lastNumber);
 
     await tx.insert(quotations).values({
       id,
@@ -462,8 +453,7 @@ export async function createInvoiceFromQuotation(input: unknown) {
       })
       .returning({ lastNumber: financialDocumentSequences.lastNumber });
     if (!sequence || sequence.lastNumber > 9999) throw new InvalidInputError();
-    const financialYear = `${financialYearStart}-${String((financialYearStart + 1) % 100).padStart(2, "0")}`;
-    const invoiceNumber = `INV-${financialYear}-${String(sequence.lastNumber).padStart(4, "0")}`;
+    const invoiceNumber = formatFinancialDocumentNumber("invoice", financialYearStart, sequence.lastNumber);
 
     await tx.insert(invoices).values({
       id,
