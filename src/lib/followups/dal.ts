@@ -176,6 +176,28 @@ export async function createOrRescheduleFollowUp(input: unknown) {
   });
 }
 
+export async function getFollowUp(input: unknown) {
+  const parsed = parseInput(followUpIdSchema, input);
+  const context = await getContext();
+  const [item] = await getDb()
+    .select()
+    .from(followups)
+    .where(
+      and(
+        eq(followups.id, parsed.id),
+        eq(followups.organizationId, context.organizationId),
+        context.role === "member" ? eq(followups.assignedTo, context.memberId) : undefined,
+      ),
+    )
+    .limit(1);
+
+  if (!item) {
+    throw new AccessDeniedError();
+  }
+
+  return item;
+}
+
 export async function listLeadFollowUps(input: unknown) {
   const parsed = parseInput(z.object({ leadId: z.string().uuid() }), input);
   const context = await getContext();
