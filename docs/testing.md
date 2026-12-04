@@ -38,18 +38,18 @@ Use synthetic data only. Tests must not print customer contact details or notes.
 
 ## Tenant-isolation test matrix
 
-| Actor | Target | Operation | Expected result |
-|---|---|---|---|
-| User A, Org A member | Org A lead | List/read permitted records | Allow |
-| User A, Org A member | Org B lead | List/read by ID or guessed URL | Deny or generic not-found |
-| User A, Org A member | Org B lead | Create/update/archive using Org B IDs | Deny |
-| Non-member | Any organization | Read or mutate tenant data | Deny |
-| Org member | Own organization | Owner-only role assignment | Deny |
-| Org admin | Ordinary member | Manage member within role rules | Allow |
-| Org admin | Owner/admin role | Promote or change owner | Deny |
-| Org owner | Own organization | Assign admin role | Allow |
-| Multi-org user | Other organization without fresh membership | Change client active-org context | Deny |
-| Any tenant actor | Cross-tenant parent/child IDs | Create relation | Reject with generic error |
+| Actor                | Target                                      | Operation                             | Expected result           |
+| -------------------- | ------------------------------------------- | ------------------------------------- | ------------------------- |
+| User A, Org A member | Org A lead                                  | List/read permitted records           | Allow                     |
+| User A, Org A member | Org B lead                                  | List/read by ID or guessed URL        | Deny or generic not-found |
+| User A, Org A member | Org B lead                                  | Create/update/archive using Org B IDs | Deny                      |
+| Non-member           | Any organization                            | Read or mutate tenant data            | Deny                      |
+| Org member           | Own organization                            | Owner-only role assignment            | Deny                      |
+| Org admin            | Ordinary member                             | Manage member within role rules       | Allow                     |
+| Org admin            | Owner/admin role                            | Promote or change owner               | Deny                      |
+| Org owner            | Own organization                            | Assign admin role                     | Allow                     |
+| Multi-org user       | Other organization without fresh membership | Change client active-org context      | Deny                      |
+| Any tenant actor     | Cross-tenant parent/child IDs               | Create relation                       | Reject with generic error |
 
 Extend the matrix for every tenant-owned table and operation.
 
