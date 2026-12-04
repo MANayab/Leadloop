@@ -47,6 +47,7 @@ export function FollowUpPanel({
     openFollowUp ? formatUtcAsLocalInput(openFollowUp.dueAt) : (initialPreset?.localValue ?? ""),
   );
   const [completionNote, setCompletionNote] = useState("");
+  const [isCompleted, setIsCompleted] = useState(false);
   const [nextPrompt, setNextPrompt] = useState<{ title: string; channel: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -86,6 +87,7 @@ export function FollowUpPanel({
       return;
     }
 
+    setIsCompleted(true);
     setNextPrompt({ title: openFollowUp.title, channel: openFollowUp.channel });
     setCompletionNote("");
     router.refresh();
@@ -111,7 +113,7 @@ export function FollowUpPanel({
         Follow-up
       </h2>
 
-      {openFollowUp && (
+      {openFollowUp && !isCompleted && (
         <div className="mt-4 rounded-xl border border-slate-200 p-4">
           <p className="text-sm font-semibold">{openFollowUp.title}</p>
           <p className="muted mt-1">
@@ -133,7 +135,7 @@ export function FollowUpPanel({
         </div>
       )}
 
-      {!nextPrompt && (
+      {!nextPrompt && leadStatus !== "won" && leadStatus !== "lost" && (
         <form
           className="mt-4 space-y-3"
           onSubmit={async (event) => {
@@ -195,6 +197,10 @@ export function FollowUpPanel({
             {openFollowUp ? "Reschedule follow-up" : "Schedule follow-up"}
           </button>
         </form>
+      )}
+
+      {(leadStatus === "won" || leadStatus === "lost") && !openFollowUp && (
+        <p className="muted mt-3">Follow-ups are closed for {leadStatus} leads.</p>
       )}
 
       {nextPrompt && (
