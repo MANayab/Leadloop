@@ -34,9 +34,7 @@ export async function requireSession() {
  */
 export async function getActiveOrganizationContext() {
   const session = await requireSession();
-  const parsedOrganizationId = organizationIdSchema.safeParse(
-    session.session.activeOrganizationId,
-  );
+  const parsedOrganizationId = organizationIdSchema.safeParse(session.session.activeOrganizationId);
 
   if (!parsedOrganizationId.success) {
     throw new AccessDeniedError();
