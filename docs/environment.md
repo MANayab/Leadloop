@@ -15,11 +15,11 @@ Install reproducibly:
 
 Copy .env.example to .env.local and set:
 
-| Variable | Purpose | Requirement |
-|---|---|---|
-| DATABASE_URL | PostgreSQL connection string | Local/non-production database; credentials remain private |
-| BETTER_AUTH_URL | Better Auth base URL | Usually http://localhost:3000 locally |
-| BETTER_AUTH_SECRET | Better Auth secret | Random value at least 32 characters |
+| Variable           | Purpose                      | Requirement                                               |
+| ------------------ | ---------------------------- | --------------------------------------------------------- |
+| DATABASE_URL       | PostgreSQL connection string | Local/non-production database; credentials remain private |
+| BETTER_AUTH_URL    | Better Auth base URL         | Usually http://localhost:3000 locally                     |
+| BETTER_AUTH_SECRET | Better Auth secret           | Random value at least 32 characters                       |
 
 The checked-in example contains placeholders only. Replace the sample secret before running the app. Never commit .env.local, real connection strings or secrets.
 
