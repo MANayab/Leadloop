@@ -58,14 +58,34 @@ jobs:
       - name: Apply database migrations
         run: pnpm db:migrate
 
-      - name: Verify Drizzle schema snapshot
+      - name: Generate and inspect Drizzle schema snapshot
+        id: schema_snapshot
         run: |
           pnpm exec drizzle-kit generate --name=ci_schema_check
           if [ -n "$(git status --short --untracked-files=all -- drizzle)" ]; then
-            git status --short -- drizzle
-            echo "Drizzle schema or migration metadata differs from the committed snapshot."
-            exit 1
+            git status --short -- drizzle | tee /tmp/drizzle-schema-diff.txt
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Upload generated Drizzle snapshot for diagnosis
+        if: steps.schema_snapshot.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: drizzle-schema-diff
+          path: |
+            drizzle/0005_ci_schema_check.sql
+            drizzle/meta/0005_snapshot.json
+            drizzle/meta/_journal.json
+          retention-days: 1
+
+      - name: Fail if Drizzle schema snapshot is stale
+        if: steps.schema_snapshot.outputs.changed == 'true'
+        run: |
+          cat /tmp/drizzle-schema-diff.txt
+          echo "Drizzle schema or migration metadata differs from the committed snapshot."
+          exit 1
 
       - name: Seed plan catalogue
         run: pnpm db:seed
