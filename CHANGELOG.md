@@ -9,6 +9,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 
 - Follow-up scheduling, Today workflow, snooze and lead lifecycle cancellation (M5).
+- PWA manifest, install icons, privacy-safe static caching and offline fallback (M6).
 - Professional repository documentation, contribution templates and pre-launch planning.
 
 ## [0.1.0-alpha.1] - Unreleased draft

@@ -192,3 +192,15 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Offline mode is read-only and informational: no offline mutations, background sync, queued actions, push notifications or messaging.
 - Register the service worker only in production over a secure context. A future launch/deployment approval is still required before device acceptance on a public HTTPS origin.
 - No new dependencies are approved for M6.
+
+## M7 — quotations, invoices and payment status
+
+- **Approved baseline:** quotations, invoices and multiple partial payments; INR default; exact decimal money; initial product target of 100 active leads; one workspace per user; WhatsApp remains paste-to-lead only.
+- Store INR money as integer paise in BIGINT columns. Server-side code calculates all totals and balances; no JavaScript floating-point arithmetic is authoritative.
+- A quotation is linked to a lead and contains item snapshots, validity, discount and tax inputs. A sent quotation is immutable; accepted quotations may be converted to one invoice.
+- Invoice items are copied snapshots. Invoice payment status is derived from recorded payments: unpaid, partially paid or paid. Outstanding balance is invoice total minus recorded payments.
+- Payments are manual, append-only records. Multiple partial payments are supported; overpayment is rejected. No payment gateway, custody of funds, refund flow or accounting integration is included.
+- The 100-active-lead figure is an initial product target, not an enforced plan limit. ADR-0004 plan placeholders remain non-enforcing.
+- Existing organization membership and server-side authorization remain mandatory. M7 adds no team-collaboration feature or multi-workspace administration.
+- WhatsApp paste-to-lead remains the only approved WhatsApp boundary for this milestone; no WhatsApp API, deep links, automation or message sending is included.
+- CSV/dashboard work remains M8. PDF generation, tax-compliance claims, payment processing, AI, recurring billing, multi-currency selection and integrations are deferred.

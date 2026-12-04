@@ -46,3 +46,13 @@ Extend the matrix for every tenant-owned table and operation. Test list, search,
 ## M5 follow-up acceptance tests
 
 M5 must prove User A cannot read, create, complete or snooze Org B follow-ups; members cannot act on another member's assigned items unless owner/admin; only one open follow-up exists per lead; won/lost/archived leads cancel open follow-ups; due-today and overdue boundaries use Asia/Kolkata around midnight; and the migration applies to an empty database.
+
+## M7 quotation and payment acceptance tests
+
+- Use integer paise and prove totals, discount and tax rounding without floating-point drift.
+- Reject negative, zero, malformed or oversized amounts; reject discounts above subtotal and quantities outside the accepted range.
+- Prove quotation line-item snapshots remain stable after lead edits and sent/accepted quotations cannot be edited.
+- Convert an accepted quotation to one invoice only; invoice line items and totals must be an immutable copy.
+- Prove multiple partial payments produce exact unpaid, partially-paid and paid balances; reject overpayment, payment on void invoices and duplicate conversion.
+- Prove User A cannot read or mutate Org B quotations, quotation items, invoices, invoice items or payments.
+- Prove every relation is organization-scoped and migrations apply from an empty PostgreSQL database.

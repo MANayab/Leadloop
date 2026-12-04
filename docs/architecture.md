@@ -84,6 +84,79 @@ erDiagram
 
 Plan limits are placeholders only; plan enforcement and subscription billing are not implemented.
 
+## Financial record model (M7)
+
+The financial ER diagram shows tenant-owned quotation and invoice snapshots with append-only payment records.
+
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ QUOTATION : owns
+  LEAD ||--o{ QUOTATION : has
+  QUOTATION ||--|{ QUOTATION_ITEM : contains
+  ORGANIZATION ||--o{ INVOICE : owns
+  LEAD ||--o{ INVOICE : has
+  QUOTATION o|--o| INVOICE : converts_to
+  INVOICE ||--|{ INVOICE_ITEM : contains
+  INVOICE ||--o{ PAYMENT : receives
+  QUOTATION {
+    uuid id PK
+    uuid organization_id FK
+    uuid lead_id FK
+    string quote_number
+    string status
+    bigint total_paise
+  }
+  QUOTATION_ITEM {
+    uuid id PK
+    uuid organization_id FK
+    uuid quotation_id FK
+    integer quantity
+    bigint unit_price_paise
+    bigint line_total_paise
+  }
+  INVOICE {
+    uuid id PK
+    uuid organization_id FK
+    uuid lead_id FK
+    uuid quotation_id FK
+    string invoice_number
+    string status
+    bigint total_paise
+  }
+  INVOICE_ITEM {
+    uuid id PK
+    uuid organization_id FK
+    uuid invoice_id FK
+    integer quantity
+    bigint unit_price_paise
+    bigint line_total_paise
+  }
+  PAYMENT {
+    uuid id PK
+    uuid organization_id FK
+    uuid invoice_id FK
+    bigint amount_paise
+    timestamp paid_at
+    string method
+  }
+```
+
+The workflow diagram shows the manual quotation-to-invoice and partial-payment lifecycle; no payment gateway or outbound messaging is involved.
+
+```mermaid
+flowchart TD
+  Draft[Draft quotation] --> Sent[Sent manually]
+  Sent --> Accepted[Accepted manually]
+  Sent --> Rejected[Rejected manually]
+  Accepted --> Invoice[Create invoice snapshot]
+  Invoice --> Unpaid[Unpaid]
+  Unpaid --> Partial[Partially paid]
+  Partial --> Paid[Paid]
+  Unpaid --> Void[Void before payment]
+```
+
+Financial amounts are stored as integer paise. The server calculates totals and derives payment state from append-only payment rows. M7 supports INR only; currency selection is deferred.
+
 ## Lead status lifecycle
 
 Lead statuses are new, contacted, quoted, won and lost. Archive is a separate timestamped condition.
@@ -109,7 +182,7 @@ stateDiagram-v2
   Archived --> [*]
 ```
 
-M5 will cancel an open follow-up when a lead becomes won, lost or archived.
+M5 cancels an open follow-up when a lead becomes won, lost or archived.
 
 ## CI pipeline
 
@@ -138,6 +211,7 @@ flowchart TD
 - Better Auth Organization plugin and UUID identifiers.
 - Tenant-owned data carries `organization_id`.
 - Server-only DAL verifies membership/role and uses explicit tenant predicates.
-- Zod validates untrusted input. Client-provided organization, role, plan, identity and payment state are never authority.
+- Zod validates untrusted input. Client-provided organization, role, plan, identity, financial totals and payment state are never authority.
+- M7 stores INR money as integer paise and calculates totals/balances in the server-only DAL.
 - PostgreSQL RLS is deferred. See [ADR-0002](adr/ADR-0002-tenant-isolation.md), including the integrity-check limitation.
 - Hosting and production deployment remain undecided.
