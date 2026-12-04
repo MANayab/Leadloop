@@ -11,10 +11,13 @@ import { AccessDeniedError, InvalidInputError } from "../../src/lib/auth/errors"
 import { getActiveOrganizationContext } from "../../src/lib/auth/session";
 import { closeDatabaseConnection, getDb } from "../../src/lib/db";
 import {
+  financialAuditEvents,
+  financialDocumentSequences,
   invoices,
   leads,
   member,
   organization,
+  paymentReversals,
   payments,
   quotations,
   user,
@@ -28,6 +31,7 @@ import {
   listLeadFinancialRecords,
   markQuotationSent,
   recordPayment,
+  reversePayment,
   rejectQuotation,
   updateQuotation,
   voidInvoice,
@@ -319,8 +323,8 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     expect(outcomes.filter((result) => result.status === "rejected")).toHaveLength(1);
 
     const [latestPayment] = await db().select().from(payments)
-      .where(and(eq(payments.organizationId, ids.orgA), eq(payments.invoiceId, invoice.id)))
-      .orderBy(payments.createdAt);
+      .where(and(eq(payments.organizationId, ids.orgA), eq(payments.id, payment.id)))
+      .limit(1);
     if (!latestPayment) throw new Error("Expected a persisted payment for reversal test");
 
     await db().update(member).set({ role: "member" }).where(eq(member.id, ids.memberA));
@@ -340,6 +344,9 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
   });
 
   afterAll(async () => {
+    await db().delete(paymentReversals).where(inArray(paymentReversals.organizationId, [ids.orgA, ids.orgB]));
+    await db().delete(financialAuditEvents).where(inArray(financialAuditEvents.organizationId, [ids.orgA, ids.orgB]));
+    await db().delete(financialDocumentSequences).where(inArray(financialDocumentSequences.organizationId, [ids.orgA, ids.orgB]));
     await db()
       .delete(payments)
       .where(inArray(payments.organizationId, [ids.orgA, ids.orgB]));
