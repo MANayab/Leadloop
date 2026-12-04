@@ -88,5 +88,6 @@ jobs:
       - name: Production build
         env:
           BETTER_AUTH_URL: http://localhost:3000
-          BETTER_AUTH_SECRET: ci-only-placeholder-secret-not-for-deployment-000000
+          BETTER_AUTH_SECRET: leadloop-build-only-placeholder-secret-not-for-runtime-000000000000
+          LEADLOOP_BUILD_ONLY: "1"
         run: pnpm build
