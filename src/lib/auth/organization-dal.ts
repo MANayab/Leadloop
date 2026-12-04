@@ -3,8 +3,8 @@ import "server-only";
 import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 
-import { getDb } from "@/lib/db";
-import { member, organization, user } from "@/lib/db/schema";
+import { getDb } from "../db";
+import { member, organization, user } from "../db/schema";
 
 import { AccessDeniedError, InvalidInputError } from "./errors";
 import { requireSession } from "./session";
