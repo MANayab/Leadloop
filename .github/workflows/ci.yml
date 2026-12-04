@@ -83,10 +83,7 @@ jobs:
         run: pnpm test
 
       - name: Format check
-        run: |
-          pnpm exec prettier --write drizzle/meta/0003_snapshot.json src/lib/followups/dal.ts
-          git diff -- drizzle/meta/0003_snapshot.json src/lib/followups/dal.ts
-          exit 1
+        run: pnpm format:check
 
       - name: Production build
         env:
