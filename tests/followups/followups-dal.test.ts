@@ -198,8 +198,12 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
     );
 
     authenticate(ids.userA, ids.orgA, "owner");
-    await expect(completeFollowUp({ id: ids.followUpOtherMember })).resolves.toMatchObject({
-      id: ids.followUpOtherMember,
+    await expect(
+      completeFollowUp({ id: ids.followUpOtherMember, completedNote: "Completed the call" }),
+    ).resolves.toMatchObject({ id: ids.followUpOtherMember });
+    await expect(getFollowUp({ id: ids.followUpOtherMember })).resolves.toMatchObject({
+      completedNote: "Completed the call",
+      status: "done",
     });
   });
 
@@ -225,6 +229,8 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
     expect(rows).toHaveLength(1);
     expect(rows[0]?.title).toBe("Second call");
     expect(rows[0]?.assignedTo).toBe(ids.memberA);
+    const history = await listLeadFollowUps({ leadId: ids.leadA });
+    expect(history.history.some((item) => item.status === "done")).toBe(true);
 
     await expect(
       db()
@@ -262,6 +268,8 @@ describe.skipIf(!databaseAvailable)("follow-ups DAL tenant isolation and lifecyc
 
     expect(rows).toHaveLength(3);
     expect(rows.every((row) => row.status === "cancelled")).toBe(true);
+    const wonHistory = await listLeadFollowUps({ leadId: ids.leadWon });
+    expect(wonHistory.history[0]?.status).toBe("cancelled");
   });
 
   afterAll(async () => {
