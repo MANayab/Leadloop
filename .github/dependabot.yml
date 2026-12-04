@@ -10,6 +10,15 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+        # Revisit when typescript-eslint supports TypeScript 7.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+        # Keep Node typings on the Node 24 major used by CI; revisit with a CI runtime upgrade.
 
   - package-ecosystem: github-actions
     directory: /
