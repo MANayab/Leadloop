@@ -40,7 +40,7 @@ export function formatInr(value: bigint | string): string {
 export function parseTaxRateBps(value: string): number {
   const normalized = value.trim();
 
-  if (!/^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$/.test(normalized)) {
+  if (!/^(?:100(?:\.0{1,2})?|(?:0|[1-9]\d?)(?:\.\d{1,2})?)$/.test(normalized)) {
     throw new RangeError("Invalid tax rate");
   }
 
