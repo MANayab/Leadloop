@@ -508,7 +508,9 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
       .limit(1);
     if (!reversalRow) throw new Error("Expected a payment reversal row");
     await expect(
-      db().update(paymentReversals).set({ reason: "tampered" })
+      db()
+        .update(paymentReversals)
+        .set({ reason: "tampered" })
         .where(eq(paymentReversals.id, reversalRow.id)),
     ).rejects.toBeTruthy();
     await expect(
@@ -527,25 +529,30 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
         lastNumber: financialDocumentSequences.lastNumber,
       })
       .from(financialDocumentSequences)
-      .where(and(
-        eq(financialDocumentSequences.organizationId, ids.orgA),
-        eq(financialDocumentSequences.documentType, "quotation"),
-      ))
+      .where(
+        and(
+          eq(financialDocumentSequences.organizationId, ids.orgA),
+          eq(financialDocumentSequences.documentType, "quotation"),
+        ),
+      )
       .limit(1);
     if (!quotationSequence) throw new Error("Expected quotation sequence row");
-    await db().update(financialDocumentSequences)
+    await db()
+      .update(financialDocumentSequences)
       .set({ lastNumber: 9999 })
       .where(eq(financialDocumentSequences.id, quotationSequence.id));
 
-    await expect(createQuotation(quoteInput(ids.leadA)))
-      .rejects.toMatchObject({ message: "Invalid request." });
+    await expect(createQuotation(quoteInput(ids.leadA))).rejects.toMatchObject({
+      message: "Invalid request.",
+    });
     const [quotationAfter] = await db()
       .select({ lastNumber: financialDocumentSequences.lastNumber })
       .from(financialDocumentSequences)
       .where(eq(financialDocumentSequences.id, quotationSequence.id))
       .limit(1);
     expect(quotationAfter?.lastNumber).toBe(9999);
-    await db().update(financialDocumentSequences)
+    await db()
+      .update(financialDocumentSequences)
       .set({ lastNumber: quotationSequence.lastNumber })
       .where(eq(financialDocumentSequences.id, quotationSequence.id));
 
@@ -558,25 +565,32 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
         lastNumber: financialDocumentSequences.lastNumber,
       })
       .from(financialDocumentSequences)
-      .where(and(
-        eq(financialDocumentSequences.organizationId, ids.orgA),
-        eq(financialDocumentSequences.documentType, "invoice"),
-      ))
+      .where(
+        and(
+          eq(financialDocumentSequences.organizationId, ids.orgA),
+          eq(financialDocumentSequences.documentType, "invoice"),
+        ),
+      )
       .limit(1);
     if (!invoiceSequence) throw new Error("Expected invoice sequence row");
-    await db().update(financialDocumentSequences)
+    await db()
+      .update(financialDocumentSequences)
       .set({ lastNumber: 9999 })
       .where(eq(financialDocumentSequences.id, invoiceSequence.id));
-    await expect(createInvoiceFromQuotation({
-      quotationId: acceptedQuote.id, dueDate: datePlus(15),
-    })).rejects.toMatchObject({ message: "Invalid request." });
+    await expect(
+      createInvoiceFromQuotation({
+        quotationId: acceptedQuote.id,
+        dueDate: datePlus(15),
+      }),
+    ).rejects.toMatchObject({ message: "Invalid request." });
     const [invoiceAfter] = await db()
       .select({ lastNumber: financialDocumentSequences.lastNumber })
       .from(financialDocumentSequences)
       .where(eq(financialDocumentSequences.id, invoiceSequence.id))
       .limit(1);
     expect(invoiceAfter?.lastNumber).toBe(9999);
-    await db().update(financialDocumentSequences)
+    await db()
+      .update(financialDocumentSequences)
       .set({ lastNumber: invoiceSequence.lastNumber })
       .where(eq(financialDocumentSequences.id, invoiceSequence.id));
   });
@@ -586,16 +600,20 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     const quotes = await Promise.all(
       Array.from({ length: 5 }, () => createQuotation(quoteInput(ids.leadA))),
     );
-    await Promise.all(quotes.map(async (quote) => {
-      await markQuotationSent({ id: quote.id });
-      await acceptQuotation({ id: quote.id });
-    }));
-    const created = await Promise.all(quotes.map((quote) =>
-      createInvoiceFromQuotation({ quotationId: quote.id, dueDate: datePlus(15) }),
-    ));
-    const numbers = await Promise.all(created.map(async (invoice) =>
-      (await getInvoice({ id: invoice.id })).invoice.invoiceNumber,
-    ));
+    await Promise.all(
+      quotes.map(async (quote) => {
+        await markQuotationSent({ id: quote.id });
+        await acceptQuotation({ id: quote.id });
+      }),
+    );
+    const created = await Promise.all(
+      quotes.map((quote) =>
+        createInvoiceFromQuotation({ quotationId: quote.id, dueDate: datePlus(15) }),
+      ),
+    );
+    const numbers = await Promise.all(
+      created.map(async (invoice) => (await getInvoice({ id: invoice.id })).invoice.invoiceNumber),
+    );
     expect(numbers.every((number) => /^INV-\d{4}-\d{2}-\d{4}$/.test(number))).toBe(true);
     const sequence = numbers.map((number) => Number(number.slice(-4))).sort((a, b) => a - b);
     expect(sequence).toEqual(Array.from({ length: 5 }, (_, index) => sequence[0]! + index));
@@ -607,7 +625,8 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     await markQuotationSent({ id: firstQuote.id });
     await acceptQuotation({ id: firstQuote.id });
     const firstInvoice = await createInvoiceFromQuotation({
-      quotationId: firstQuote.id, dueDate: datePlus(15),
+      quotationId: firstQuote.id,
+      dueDate: datePlus(15),
     });
     const firstNumber = (await getInvoice({ id: firstInvoice.id })).invoice.invoiceNumber;
     await voidInvoice({ id: firstInvoice.id });
@@ -616,7 +635,8 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     await markQuotationSent({ id: secondQuote.id });
     await acceptQuotation({ id: secondQuote.id });
     const secondInvoice = await createInvoiceFromQuotation({
-      quotationId: secondQuote.id, dueDate: datePlus(15),
+      quotationId: secondQuote.id,
+      dueDate: datePlus(15),
     });
     const secondNumber = (await getInvoice({ id: secondInvoice.id })).invoice.invoiceNumber;
     expect(Number(secondNumber.slice(-4))).toBe(Number(firstNumber.slice(-4)) + 1);
@@ -628,18 +648,24 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     await markQuotationSent({ id: oldQuote.id });
     await acceptQuotation({ id: oldQuote.id });
     const oldInvoice = await createInvoiceFromQuotation({
-      quotationId: oldQuote.id, dueDate: datePlus(15),
+      quotationId: oldQuote.id,
+      dueDate: datePlus(15),
     });
-    await db().update(quotations).set({ quoteNumber: "Q-000001" })
+    await db()
+      .update(quotations)
+      .set({ quoteNumber: "Q-000001" })
       .where(eq(quotations.id, oldQuote.id));
-    await db().update(invoices).set({ invoiceNumber: "INV-000001" })
+    await db()
+      .update(invoices)
+      .set({ invoiceNumber: "INV-000001" })
       .where(eq(invoices.id, oldInvoice.id));
 
     const newQuote = await createQuotation(quoteInput(ids.leadA));
     await markQuotationSent({ id: newQuote.id });
     await acceptQuotation({ id: newQuote.id });
     const newInvoice = await createInvoiceFromQuotation({
-      quotationId: newQuote.id, dueDate: datePlus(15),
+      quotationId: newQuote.id,
+      dueDate: datePlus(15),
     });
 
     await expect(getQuotation({ id: oldQuote.id })).resolves.toMatchObject({
@@ -658,18 +684,32 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     await markQuotationSent({ id: quote.id });
     await acceptQuotation({ id: quote.id });
     const invoice = await createInvoiceFromQuotation({
-      quotationId: quote.id, dueDate: datePlus(15),
+      quotationId: quote.id,
+      dueDate: datePlus(15),
     });
     const idempotencyKey = crypto.randomUUID();
     const first = await recordPayment({
-      invoiceId: invoice.id, amount: "10.00", method: "cash", idempotencyKey,
+      invoiceId: invoice.id,
+      amount: "10.00",
+      method: "cash",
+      idempotencyKey,
     });
-    await expect(recordPayment({
-      invoiceId: invoice.id, amount: "11.00", method: "cash", idempotencyKey,
-    })).rejects.toBeInstanceOf(InvalidInputError);
-    await expect(recordPayment({
-      invoiceId: invoice.id, amount: "10.00", method: "upi", idempotencyKey,
-    })).rejects.toBeInstanceOf(InvalidInputError);
+    await expect(
+      recordPayment({
+        invoiceId: invoice.id,
+        amount: "11.00",
+        method: "cash",
+        idempotencyKey,
+      }),
+    ).rejects.toBeInstanceOf(InvalidInputError);
+    await expect(
+      recordPayment({
+        invoiceId: invoice.id,
+        amount: "10.00",
+        method: "upi",
+        idempotencyKey,
+      }),
+    ).rejects.toBeInstanceOf(InvalidInputError);
     expect(first.id).toBeTruthy();
   });
 
@@ -679,15 +719,23 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     await markQuotationSent({ id: quote.id });
     await acceptQuotation({ id: quote.id });
     const invoice = await createInvoiceFromQuotation({
-      quotationId: quote.id, dueDate: datePlus(15),
+      quotationId: quote.id,
+      dueDate: datePlus(15),
     });
     const payment = await recordPayment({
-      invoiceId: invoice.id, amount: "10.00", method: "cash", idempotencyKey: crypto.randomUUID(),
+      invoiceId: invoice.id,
+      amount: "10.00",
+      method: "cash",
+      idempotencyKey: crypto.randomUUID(),
     });
     await reversePayment({ paymentId: payment.id, amount: "6.00", reason: "Partial correction" });
-    await expect(reversePayment({
-      paymentId: payment.id, amount: "4.01", reason: "Exceeds remaining amount",
-    })).rejects.toBeInstanceOf(InvalidInputError);
+    await expect(
+      reversePayment({
+        paymentId: payment.id,
+        amount: "4.01",
+        reason: "Exceeds remaining amount",
+      }),
+    ).rejects.toBeInstanceOf(InvalidInputError);
     const details = await getInvoice({ id: invoice.id });
     expect(details.payments[0]?.amountPaise).toBe(1000n);
     expect(details.reversals.reduce((sum, item) => sum + item.amountPaise, 0n)).toBe(600n);
@@ -699,22 +747,34 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     await markQuotationSent({ id: quote.id });
     await acceptQuotation({ id: quote.id });
     const invoice = await createInvoiceFromQuotation({
-      quotationId: quote.id, dueDate: datePlus(15),
+      quotationId: quote.id,
+      dueDate: datePlus(15),
     });
     const payment = await recordPayment({
-      invoiceId: invoice.id, amount: "10.00", method: "cash", idempotencyKey: crypto.randomUUID(),
+      invoiceId: invoice.id,
+      amount: "10.00",
+      method: "cash",
+      idempotencyKey: crypto.randomUUID(),
     });
 
     await db().update(member).set({ role: "member" }).where(eq(member.id, ids.memberA));
-    await expect(reversePayment({
-      paymentId: payment.id, amount: "1.00", reason: "Member denied",
-    })).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      reversePayment({
+        paymentId: payment.id,
+        amount: "1.00",
+        reason: "Member denied",
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
     await db().update(member).set({ role: "owner" }).where(eq(member.id, ids.memberA));
 
     authenticate(ids.userB, ids.orgB);
-    await expect(reversePayment({
-      paymentId: payment.id, amount: "1.00", reason: "Cross-tenant denied",
-    })).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      reversePayment({
+        paymentId: payment.id,
+        amount: "1.00",
+        reason: "Cross-tenant denied",
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
   });
 
   it("rejects UPDATE and DELETE on both append-only financial tables", async () => {
@@ -723,27 +783,47 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     await markQuotationSent({ id: quote.id });
     await acceptQuotation({ id: quote.id });
     const invoice = await createInvoiceFromQuotation({
-      quotationId: quote.id, dueDate: datePlus(15),
+      quotationId: quote.id,
+      dueDate: datePlus(15),
     });
     const payment = await recordPayment({
-      invoiceId: invoice.id, amount: "10.00", method: "cash", idempotencyKey: crypto.randomUUID(),
+      invoiceId: invoice.id,
+      amount: "10.00",
+      method: "cash",
+      idempotencyKey: crypto.randomUUID(),
     });
     await reversePayment({ paymentId: payment.id, amount: "1.00", reason: "Trigger test" });
 
-    const [audit] = await db().select({ id: financialAuditEvents.id })
-      .from(financialAuditEvents).where(eq(financialAuditEvents.entityId, payment.id)).limit(1);
-    const [reversal] = await db().select({ id: paymentReversals.id })
-      .from(paymentReversals).where(eq(paymentReversals.paymentId, payment.id)).limit(1);
+    const [audit] = await db()
+      .select({ id: financialAuditEvents.id })
+      .from(financialAuditEvents)
+      .where(eq(financialAuditEvents.entityId, payment.id))
+      .limit(1);
+    const [reversal] = await db()
+      .select({ id: paymentReversals.id })
+      .from(paymentReversals)
+      .where(eq(paymentReversals.paymentId, payment.id))
+      .limit(1);
     if (!audit || !reversal) throw new Error("Expected append-only rows");
 
-    await expect(db().update(financialAuditEvents).set({ eventType: "tampered" })
-      .where(eq(financialAuditEvents.id, audit.id))).rejects.toBeTruthy();
-    await expect(db().delete(financialAuditEvents)
-      .where(eq(financialAuditEvents.id, audit.id))).rejects.toBeTruthy();
-    await expect(db().update(paymentReversals).set({ reason: "tampered" })
-      .where(eq(paymentReversals.id, reversal.id))).rejects.toBeTruthy();
-    await expect(db().delete(paymentReversals)
-      .where(eq(paymentReversals.id, reversal.id))).rejects.toBeTruthy();
+    await expect(
+      db()
+        .update(financialAuditEvents)
+        .set({ eventType: "tampered" })
+        .where(eq(financialAuditEvents.id, audit.id)),
+    ).rejects.toBeTruthy();
+    await expect(
+      db().delete(financialAuditEvents).where(eq(financialAuditEvents.id, audit.id)),
+    ).rejects.toBeTruthy();
+    await expect(
+      db()
+        .update(paymentReversals)
+        .set({ reason: "tampered" })
+        .where(eq(paymentReversals.id, reversal.id)),
+    ).rejects.toBeTruthy();
+    await expect(
+      db().delete(paymentReversals).where(eq(paymentReversals.id, reversal.id)),
+    ).rejects.toBeTruthy();
   });
 
   afterAll(async () => {
