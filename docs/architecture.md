@@ -99,7 +99,6 @@ stateDiagram-v2
   New --> Lost
   Contacted --> Won
   Contacted --> Lost
-  state Archived
   New --> Archived
   Contacted --> Archived
   Quoted --> Archived
