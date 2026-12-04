@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  foreignKey,
   index,
   jsonb,
   pgTable,
@@ -68,6 +69,7 @@ export const leads = pgTable(
       "leads_estimated_value_check",
       sql`${table.estimatedValue} is null or ${table.estimatedValue} >= 0`,
     ),
+    uniqueIndex("leads_organization_id_id_unique").on(table.organizationId, table.id),
     index("leads_organization_phone_normalized_idx").on(
       table.organizationId,
       table.phoneNormalized,
@@ -88,9 +90,7 @@ export const followups = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
-    leadId: uuid("lead_id")
-      .notNull()
-      .references(() => leads.id, { onDelete: "cascade" }),
+    leadId: uuid("lead_id").notNull(),
     dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
     title: varchar("title", { length: 200 }).notNull(),
     channel: varchar("channel", { length: 16 }).notNull().default("other"),
@@ -106,6 +106,11 @@ export const followups = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    foreignKey({
+      name: "followups_organization_lead_fk",
+      columns: [table.organizationId, table.leadId],
+      foreignColumns: [leads.organizationId, leads.id],
+    }).onDelete("cascade"),
     check("followups_title_length_check", sql`char_length(${table.title}) between 1 and 200`),
     check(
       "followups_channel_check",
