@@ -50,6 +50,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         leadName={lead.name}
         quotations={quotations}
         invoices={invoices}
+        role={financeRows.role}
       />
     </AppShell>
   );
