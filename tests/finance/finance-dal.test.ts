@@ -544,18 +544,16 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     const acceptedQuote = await createQuotation(quoteInput(ids.leadA));
     await markQuotationSent({ id: acceptedQuote.id });
     await acceptQuotation({ id: acceptedQuote.id });
-    const [invoiceSequence] = await db()
-      .select({ id: financialDocumentSequences.id })
-      .from(financialDocumentSequences)
-      .where(and(
-        eq(financialDocumentSequences.organizationId, ids.orgA),
-        eq(financialDocumentSequences.documentType, "invoice"),
-      ))
-      .limit(1);
+    const today = datePlus(0);
+    const year = Number(today.slice(0, 4));
+    const month = Number(today.slice(5, 7));
+    const [invoiceSequence] = await db().insert(financialDocumentSequences).values({
+      organizationId: ids.orgA,
+      documentType: "invoice",
+      financialYearStart: month >= 4 ? year : year - 1,
+      lastNumber: 9999,
+    }).returning({ id: financialDocumentSequences.id });
     if (!invoiceSequence) throw new Error("Expected invoice sequence row");
-    await db().update(financialDocumentSequences)
-      .set({ lastNumber: 9999 })
-      .where(eq(financialDocumentSequences.id, invoiceSequence.id));
     await expect(createInvoiceFromQuotation({
       quotationId: acceptedQuote.id, dueDate: datePlus(15),
     })).rejects.toMatchObject({ message: "Invalid request." });
