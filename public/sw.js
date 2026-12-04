@@ -1,3 +1,4 @@
+/* global self, caches, URL, fetch, Response */
 const CACHE_PREFIX = "leadloop-static-";
 const CACHE_NAME = "leadloop-static-v1";
 const PRECACHE_ASSETS = [
