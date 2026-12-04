@@ -159,25 +159,35 @@ export async function createQuotation(input: unknown) {
 
   await getDb().transaction(async (tx) => {
     const financialYearStart = getFinancialYearStart(today);
-    const [sequence] = await tx
+    await tx
       .insert(financialDocumentSequences)
       .values({
         organizationId: current.organizationId,
         documentType: "quotation",
         financialYearStart,
-        lastNumber: 1,
+        lastNumber: 0,
         updatedAt: now,
       })
-      .onConflictDoUpdate({
-        target: [
-          financialDocumentSequences.organizationId,
-          financialDocumentSequences.documentType,
-          financialDocumentSequences.financialYearStart,
-        ],
-        set: { lastNumber: sql`${financialDocumentSequences.lastNumber} + 1`, updatedAt: now },
-      })
+      .onConflictDoNothing();
+    const [currentSequence] = await tx
+      .select({ id: financialDocumentSequences.id, lastNumber: financialDocumentSequences.lastNumber })
+      .from(financialDocumentSequences)
+      .where(
+        and(
+          eq(financialDocumentSequences.organizationId, current.organizationId),
+          eq(financialDocumentSequences.documentType, "quotation"),
+          eq(financialDocumentSequences.financialYearStart, financialYearStart),
+        ),
+      )
+      .for("update")
+      .limit(1);
+    if (!currentSequence || currentSequence.lastNumber >= 9999) throw new InvalidInputError();
+    const [sequence] = await tx
+      .update(financialDocumentSequences)
+      .set({ lastNumber: currentSequence.lastNumber + 1, updatedAt: now })
+      .where(eq(financialDocumentSequences.id, currentSequence.id))
       .returning({ lastNumber: financialDocumentSequences.lastNumber });
-    if (!sequence || sequence.lastNumber > 9999) throw new InvalidInputError();
+    if (!sequence) throw new InvalidInputError();
     const quoteNumber = formatFinancialDocumentNumber(
       "quotation",
       financialYearStart,
@@ -497,25 +507,35 @@ export async function createInvoiceFromQuotation(input: unknown) {
     const year = Number(today.slice(0, 4));
     const month = Number(today.slice(5, 7));
     const financialYearStart = month >= 4 ? year : year - 1;
-    const [sequence] = await tx
+    await tx
       .insert(financialDocumentSequences)
       .values({
         organizationId: current.organizationId,
         documentType: "invoice",
         financialYearStart,
-        lastNumber: 1,
+        lastNumber: 0,
         updatedAt: now,
       })
-      .onConflictDoUpdate({
-        target: [
-          financialDocumentSequences.organizationId,
-          financialDocumentSequences.documentType,
-          financialDocumentSequences.financialYearStart,
-        ],
-        set: { lastNumber: sql`${financialDocumentSequences.lastNumber} + 1`, updatedAt: now },
-      })
+      .onConflictDoNothing();
+    const [currentSequence] = await tx
+      .select({ id: financialDocumentSequences.id, lastNumber: financialDocumentSequences.lastNumber })
+      .from(financialDocumentSequences)
+      .where(
+        and(
+          eq(financialDocumentSequences.organizationId, current.organizationId),
+          eq(financialDocumentSequences.documentType, "invoice"),
+          eq(financialDocumentSequences.financialYearStart, financialYearStart),
+        ),
+      )
+      .for("update")
+      .limit(1);
+    if (!currentSequence || currentSequence.lastNumber >= 9999) throw new InvalidInputError();
+    const [sequence] = await tx
+      .update(financialDocumentSequences)
+      .set({ lastNumber: currentSequence.lastNumber + 1, updatedAt: now })
+      .where(eq(financialDocumentSequences.id, currentSequence.id))
       .returning({ lastNumber: financialDocumentSequences.lastNumber });
-    if (!sequence || sequence.lastNumber > 9999) throw new InvalidInputError();
+    if (!sequence) throw new InvalidInputError();
     const invoiceNumber = formatFinancialDocumentNumber(
       "invoice",
       financialYearStart,
