@@ -1,15 +1,6 @@
 import "server-only";
 
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  isNull,
-  lt,
-  ne,
-  notExists,
-} from "drizzle-orm";
+import { and, asc, desc, eq, isNull, lt, ne, notExists } from "drizzle-orm";
 import { z } from "zod";
 
 import { AccessDeniedError, InvalidInputError } from "../auth/errors";
@@ -42,10 +33,7 @@ async function getContext() {
     .select({ id: member.id })
     .from(member)
     .where(
-      and(
-        eq(member.organizationId, context.organizationId),
-        eq(member.userId, context.userId),
-      ),
+      and(eq(member.organizationId, context.organizationId), eq(member.userId, context.userId)),
     )
     .limit(1);
 
@@ -98,10 +86,7 @@ export async function createOrRescheduleFollowUp(input: unknown) {
       })
       .from(leads)
       .where(
-        and(
-          eq(leads.id, parsed.leadId),
-          eq(leads.organizationId, context.organizationId),
-        ),
+        and(eq(leads.id, parsed.leadId), eq(leads.organizationId, context.organizationId)),
       )
       .limit(1);
 
@@ -136,10 +121,7 @@ export async function createOrRescheduleFollowUp(input: unknown) {
       .select({ id: member.id })
       .from(member)
       .where(
-        and(
-          eq(member.id, assignedTo),
-          eq(member.organizationId, context.organizationId),
-        ),
+        and(eq(member.id, assignedTo), eq(member.organizationId, context.organizationId)),
       )
       .limit(1);
 
@@ -288,10 +270,7 @@ export async function getTodayOverview(input: unknown) {
     .from(followups)
     .innerJoin(
       leads,
-      and(
-        eq(leads.id, followups.leadId),
-        eq(leads.organizationId, followups.organizationId),
-      ),
+      and(eq(leads.id, followups.leadId), eq(leads.organizationId, followups.organizationId)),
     )
     .where(
       and(
