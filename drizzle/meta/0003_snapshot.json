@@ -1126,7 +1126,7 @@
           "concurrently": false,
           "method": "btree",
           "with": {},
-          "where": "\"status\" = 'open'"
+          "where": "\"followups\".\"status\" = 'open'"
         },
         "followups_organization_due_idx": {
           "name": "followups_organization_due_idx",
