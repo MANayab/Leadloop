@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones describe the current plan, not delivery dates. M0–M5 are merged; M6 is in progress in its draft implementation PR.
+Milestones describe the current plan, not delivery dates. M0–M6 implementation is merged; M6 real-device acceptance is pending, and M7 is in progress in its draft PR.
 
 | Milestone | Scope                                             | Status      |
 | --------- | ------------------------------------------------- | ----------- |
@@ -11,8 +11,8 @@ Milestones describe the current plan, not delivery dates. M0–M5 are merged; M6
 | M3b       | Tenant-safe auth and organization DAL             | Done        |
 | M4        | Mobile-first app shell and leads                  | Done        |
 | M5        | Follow-ups and Today workflow                     | Done        |
-| M6        | PWA foundation and installability                 | In progress |
-| M7        | Quotations and payment status                     | Planned     |
+| M6        | PWA foundation and installability                 | Merged; device acceptance pending |
+| M7        | Quotations and payment status                     | In progress |
 | M8        | Dashboard, CSV and security email digest          | Planned     |
 | M9        | WhatsApp assisted mode                            | Planned     |
 | M10       | Production hardening                              | Planned     |
