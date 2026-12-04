@@ -69,6 +69,7 @@ export function FollowUpPanel({
     }
 
     setNextPrompt(null);
+    setIsCompleted(false);
     router.refresh();
   }
 
