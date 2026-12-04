@@ -85,9 +85,7 @@ export async function createOrRescheduleFollowUp(input: unknown) {
         archivedAt: leads.archivedAt,
       })
       .from(leads)
-      .where(
-        and(eq(leads.id, parsed.leadId), eq(leads.organizationId, context.organizationId)),
-      )
+      .where(and(eq(leads.id, parsed.leadId), eq(leads.organizationId, context.organizationId)))
       .limit(1);
 
     if (
@@ -120,9 +118,7 @@ export async function createOrRescheduleFollowUp(input: unknown) {
     const [assignee] = await tx
       .select({ id: member.id })
       .from(member)
-      .where(
-        and(eq(member.id, assignedTo), eq(member.organizationId, context.organizationId)),
-      )
+      .where(and(eq(member.id, assignedTo), eq(member.organizationId, context.organizationId)))
       .limit(1);
 
     if (!assignee) {
