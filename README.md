@@ -30,7 +30,7 @@ These are intended product personas, not claims from validated market research.
 | M4        | Mobile-first app shell and lead management                                                         | Implemented and merged                                                                         |
 | M5        | Follow-ups and Today workflow                                                                      | Implemented and merged                                                                         |
 | M6        | PWA manifest, installability and privacy-safe offline shell                                        | Implemented and merged; Android/iPhone device acceptance pending                               |
-| M7        | Quotations, invoice snapshots and manual partial-payment tracking                                  | Implemented and merged; Product Owner acceptance pending; additional hardening not implemented |
+| M7        | Quotations, invoice snapshots and manual partial-payment tracking                                  | Implemented and merged; Product Owner acceptance pending. Hardening still pending: financial-year Q/INV numbering reset; gapless transactional sequences (rolled-back transactions may reuse numbers); idempotency for every payment; full/partial reversals restricted to owner/admin with a mandatory reason. Not implemented. |
 | M8        | Dashboard, CSV export, security emails and optional digest                                         | Product decisions recorded; application implementation pending                                 |
 | M9        | WhatsApp assisted mode                                                                             | Planned; not implemented                                                                       |
 | M10       | Production hardening                                                                               | Planned; not implemented                                                                       |
@@ -39,13 +39,13 @@ See [roadmap](docs/roadmap.md) and [final product decisions](docs/decisions.md).
 
 ## Technology stack
 
-- Application: Next.js 16 App Router, React 19 and TypeScript 6.
-- Styling: Tailwind CSS 4.
-- Authentication: Better Auth with Organization plugin.
-- Data: PostgreSQL 16+ and Drizzle ORM/migrations.
-- Validation: Zod.
-- Tests: Vitest, including PostgreSQL-backed integration tests.
-- Tooling: Node.js 24+, pnpm 12.26.0, ESLint 10 and Prettier 3.
+- Application: Next.js 16.5.0 App Router, React/React DOM 19.3.1 and TypeScript 6.0.3.
+- Styling: Tailwind CSS and `@tailwindcss/postcss` 4.3.5.
+- Authentication: Better Auth 1.7.29 with Organization plugin.
+- Data: PostgreSQL 16+ (CI service: PostgreSQL 16), Drizzle ORM 0.45.4 and Drizzle Kit 0.31.11.
+- Validation: Zod 4.6.7.
+- Tests: Vitest 5.1.2 with Vite 8.4.1, including PostgreSQL-backed integration tests.
+- Tooling: Node.js 24+ (CI: 24), pnpm 12.26.0, ESLint 10.16.0 and Prettier 3.10.1.
 - CI: GitHub Actions with an ephemeral PostgreSQL service.
 
 Exact dependency versions are recorded in package.json and pnpm-lock.yaml.
@@ -90,7 +90,10 @@ Install and configure:
     pnpm install --frozen-lockfile
     cp .env.example .env.local
 
-Set these local values in .env.local:
+Set these local values in .env.local. Keep DATABASE_URL quoted so the file can be sourced by Bash/zsh:
+
+    DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/leadloop_dev'
+
 - DATABASE_URL — connection string for a local, non-production PostgreSQL database.
 - BETTER_AUTH_URL — usually http://localhost:3000 for local development.
 - BETTER_AUTH_SECRET — a randomly generated secret of at least 32 characters.
@@ -147,7 +150,7 @@ Run the same core checks used by CI:
     pnpm format:check
     pnpm build
 
-Database integration tests require a reachable PostgreSQL test database. CI provisions an ephemeral PostgreSQL service, applies migrations and seeds the plan catalogue before running the test suite. See [Testing](docs/testing.md).
+Database integration tests require a reachable PostgreSQL test database. CI provisions an ephemeral PostgreSQL 16 service, applies migrations, verifies the generated Drizzle snapshot, seeds the plan catalogue, generates Next.js types, then runs lint, typecheck, tests, formatting check and the production build. The commands in this README map to scripts in `package.json`; CI invokes the same package scripts for quality checks. See [Testing](docs/testing.md).
 
 ## Repository structure
 
