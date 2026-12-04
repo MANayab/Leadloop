@@ -760,10 +760,11 @@ export async function reversePayment(input: unknown) {
       eventType: "payment.reversed",
       entityType: "payment",
       entityId: payment.id,
+      // Keep free-form reversal reasons in the reversal record only.
+      // Audit metadata must not duplicate user-entered text or customer data.
       details: {
         reversalId: reversal.id,
         amountPaise: amountPaise.toString(),
-        reason: parsed.reason.trim(),
       },
     });
     return { id: reversal.id, paymentId: payment.id, invoiceId: invoice.id };
