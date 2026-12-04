@@ -205,6 +205,16 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - WhatsApp paste-to-lead remains the only approved WhatsApp boundary for this milestone; no WhatsApp API, deep links, automation or message sending is included.
 - CSV/dashboard work remains M8. PDF generation, tax-compliance claims, payment processing, AI, recurring billing, multi-currency selection and integrations are deferred.
 
+## M7 — final Product Owner hardening decisions (confirmed 2026-12-04)
+
+**Authority:** These decisions supersede any earlier M7 numbering or rollback wording. They record requirements only; implementation remains pending in a separately scoped M7 hardening PR.
+
+- Quotation numbers use `QTN-2026-27-0001`; invoice numbers use `INV-2026-27-0001`.
+- The financial year runs 1 April through 31 March. Quotation and invoice sequences reset at the start of each financial year.
+- Number allocation is gapless and transactional. A rolled-back transaction consumes no number; rollback must not persist sequence advancement.
+- Payment idempotency is required for every payment.
+- Full and partial payment reversals are supported; only an owner/admin may reverse, and a reason is mandatory.
+
 ## M8 — dashboard, CSV export and security email (scope confirmed 2026-12-04)
 
 - Confirmed milestone scope: tenant-scoped dashboard, CSV export and security-only transactional email plus one optional digest.
