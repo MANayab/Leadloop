@@ -1209,8 +1209,8 @@
           "name": "followups_organization_lead_fk",
           "tableFrom": "followups",
           "tableTo": "leads",
-          "columnsFrom": ["organization_id","lead_id"],
-          "columnsTo": ["organization_id","id"],
+          "columnsFrom": ["organization_id", "lead_id"],
+          "columnsTo": ["organization_id", "id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
