@@ -142,7 +142,7 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     const quote = await getQuotation({ id: created.id });
 
     expect(quote.status).toBe("draft");
-    expect(quote.totalPaise).toBe(23012n);
+    expect(quote.totalPaise).toBe(28912n);
     expect(quote.items).toHaveLength(2);
     expect(quote.items[0]?.lineTotalPaise).toBe(20002n);
 
@@ -207,24 +207,24 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     const partial = await getInvoice({ id: invoice.id });
     expect(partial.paymentStatus).toBe("partially_paid");
     expect(partial.paidPaise).toBe(5000n);
-    expect(partial.outstandingPaise).toBe(18012n);
+    expect(partial.outstandingPaise).toBe(23912n);
 
     await expect(
       recordPayment({
         invoiceId: invoice.id,
-        amount: "180.13",
+        amount: "239.13",
         method: "cash",
       }),
     ).rejects.toBeInstanceOf(InvalidInputError);
 
     await recordPayment({
       invoiceId: invoice.id,
-      amount: "180.12",
+      amount: "239.12",
       method: "bank_transfer",
     });
     const paid = await getInvoice({ id: invoice.id });
     expect(paid.paymentStatus).toBe("paid");
-    expect(paid.paidPaise).toBe(23012n);
+    expect(paid.paidPaise).toBe(28912n);
     expect(paid.outstandingPaise).toBe(0n);
     expect(paid.payments).toHaveLength(2);
 
