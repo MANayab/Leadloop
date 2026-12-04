@@ -1,6 +1,6 @@
 # M7 — Quotations, invoices and payment status
 
-**Status:** Merged; Product Owner acceptance review pending. This milestone adds a manual lead-to-payment record workflow; it does not process or move money.
+**Status:** M7 baseline merged; Product Owner acceptance review pending. Financial hardening is being implemented in draft PR review and is not merged yet. This milestone adds a manual lead-to-payment record workflow; it does not process or move money.
 
 ## Approved product baseline
 
@@ -15,8 +15,13 @@
 - Quotation number format: `QTN-2026-27-0001` (prefix `QTN`, financial-year label, four-digit sequence).
 - Invoice number format: `INV-2026-27-0001` (prefix `INV`, financial-year label, four-digit sequence).
 - The financial year runs from 1 April through 31 March; the sequence resets at the start of each financial year.
-- Number allocation is transactional and gapless: a rolled-back transaction consumes no number. Do not allocate a number outside the transaction or persist sequence advancement when document creation rolls back.
-- These are approved hardening requirements; they are not implemented in the merged M7 baseline yet.
+- Number allocation is scoped by organization, document type and financial-year start. The financial year is calculated from the organization timezone; the organization stores an IANA timezone (default `Asia/Kolkata`).
+- Sequence advancement and document insertion occur in the same PostgreSQL transaction. A rollback reuses the number; concurrent requests cannot duplicate committed numbers.
+- Existing quotation and invoice numbers are not rewritten by the hardening migration.
+- Payment idempotency is mandatory. A retry with the same organization-scoped key and identical payload returns the original payment; reusing a key with a different payload is rejected.
+- Full and partial payment reversals are separate immutable rows. Only owner/admin may reverse, and a non-empty reason is required.
+- Financial audit events are append-only and protected against UPDATE/DELETE by PostgreSQL triggers.
+- Implementation is proposed in the current draft PR and remains unmerged until Product Owner review.
 
 ## Included workflow
 
@@ -27,7 +32,7 @@
 5. Copy quotation items and totals into immutable invoice-item snapshots.
 6. Record multiple manual partial payments against an invoice.
 7. Derive invoice payment state as unpaid, partially paid or paid. Outstanding = invoice total − sum of recorded payments.
-8. Reject overpayment and payment against void invoices. A payment record is append-only.
+8. Reject overpayment and payment against void invoices. Original payment rows are never modified by reversal; reversals are separate records.
 
 ## Data and integrity
 
@@ -43,7 +48,7 @@
 
 - Quotation: draft → sent → accepted or rejected. A sent quotation cannot be edited.
 - Invoice lifecycle: open or void. Payment state is derived from recorded payments (unpaid, partially paid, paid).
-- Payments are append-only manual records. No refund, reversal or deletion workflow is included in M7.
+- Original payment rows are insert-only at the application layer. Full/partial reversals are separate append-only rows; no payment gateway or money movement is involved.
 
 ## Security and UX
 
@@ -61,7 +66,11 @@
 - Discount cannot exceed subtotal; line quantities and item counts are bounded.
 - Quote snapshot stability and sent/accepted immutability.
 - One accepted quote converts to one invoice; copied invoice items/totals are stable.
-- Multiple partial payments calculate exact balances; overpayment and payment on void invoice are rejected.
+- Multiple partial payments and partial/full reversals calculate exact net balances; overpayment and payment on void invoice are rejected.
+- Organization timezone controls the April–March financial-year boundary.
+- Concurrent quotation/invoice creation cannot duplicate numbers or consume committed sequence values on rollback.
+- Replaying an identical payment idempotency key returns the original row; conflicting reuse is rejected.
+- Reversal permissions, required reason, append-only audit events and database immutability triggers are verified.
 - Cross-tenant read/write denial across all financial tables.
 - Empty-database migration, Drizzle snapshot, lint, typecheck, tests, Prettier and production build all pass on the exact PR head.
 
