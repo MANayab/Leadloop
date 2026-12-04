@@ -1,103 +1,58 @@
 # Product and architecture decisions
 
 ## Confirmed direction
-
-- Product name selected as a working name: Leadloop.
-- Free-first SaaS direction with optional premium capabilities later.
-- WhatsApp-first lead-to-payment workflow for small businesses and independent service providers.
+- Leadloop is a working name for a free-first, premium-later, WhatsApp-first lead-to-payment CRM.
 - Intended workflow: Enquiry → Lead → Follow-up → Quotation → Payment.
-- M0 is repository scaffolding only; no product features are approved in this milestone.
-
-## Naming conflict — unresolved
-
-A similarly named product/project, **LeadLoop CRM Automation**, is publicly listed by Sunbot Labs: https://sunbotlabs.com/projects. This is a naming-conflict signal, not a legal conclusion. Leadloop remains a working name only. Trademark, company-name, domain, social-handle, and app-store clearance have not been completed. Do not purchase or register branding assets until the Product Owner approves clearance work.
-
-## Hosting — unresolved
-
-Vercel's current Terms of Service restrict the Hobby plan to personal or non-commercial use: https://vercel.com/legal/terms#hobby-plan. Leadloop is intended as a commercial SaaS, so Vercel Hobby must not be assumed suitable for production. Compare Vercel Pro and alternative hosts, including total recurring cost, regional availability, data location, backups, and operational requirements before selecting hosting. No hosting or deployment is part of M0.
-
-## Email — scope and limits unresolved
-
-No email provider or sending plan has been selected. There is no universal sending quota: limits depend on the provider, plan, account verification, sender-domain reputation, and rate policy. Before selecting a provider, record its current daily/monthly quotas, per-second rate, verification requirements, overage policy, suppression handling, and transactional-email terms. Email sending is explicitly outside M0.
-
-## WhatsApp — scope boundary
-
-The product direction is WhatsApp-first, but M0 includes no WhatsApp SDK, API, provider, webhook, automation, or message sending. Future messaging must use an approved official WhatsApp Business Platform/provider integration, with documented opt-in/consent, template and policy compliance, webhook verification, opt-out handling, and provider pricing. Unofficial WhatsApp Web automation is not an approved approach. Provider selection and exact feature scope remain open.
-
-## Branch-name deviation
-
-The intended original M0 branch name was `feat/m0-foundation`. PR #1 currently uses `feat/m0-production-foundation`. This is a naming deviation only; the branch is retained to honor the instruction to correct the existing PR without creating another branch. No other branch is in scope.
-
-## Toolchain versions and compatibility
-
-All direct dependencies are exact-pinned in `package.json` and resolved in `pnpm-lock.yaml` using pnpm 12.26.0. GitHub Actions validated the package resolution and frozen installation.
-
-- **Next.js 16.5.0 + React/React DOM 19.3.1:** the selected App Router and React runtime versions resolved together in the lockfile and passed the production build.
-- **TypeScript 6.0.3:** deliberately pinned below 6.1. Next 16.5's TypeScript integration and `typescript-eslint@8.74.0` both declare a compatible TypeScript range ending before 6.1; TypeScript 7 is therefore not used.
-- **ESLint 10.16.0 + `@eslint/js@10.0.1` + `typescript-eslint@8.74.0`:** the flat-config stack has compatible ESLint 10 peer ranges. The project does not add `eslint-config-next`: its bundled React/import/accessibility plugin dependency tree has narrower ESLint peer ranges, so M0 uses the compatible core JavaScript and TypeScript flat configs without introducing peer overrides.
-- **Tailwind CSS 4.3.5 + `@tailwindcss/postcss@4.3.5` + PostCSS 8.5.34:** the Tailwind v4 PostCSS integration is used as a matched version pair.
-- **Vitest 5.1.2 + Vite 8.4.1:** Vitest 5.1.2 accepts Vite 8; both run on the Node 24 CI runtime.
-- **Prettier 3.10.1:** pinned to the prior stable release instead of 3.10.2, which was less than the registry release-age window at initial resolution and caused pnpm to generate an unnecessary workspace exception.
-- **Node.js 24 / pnpm 12.26.0:** CI runs Node 24 and verifies the exact pnpm version before frozen installation.
-
-The CI run linked from PR #1 is the evidence for resolver compatibility and executable checks. Exact pins and the committed lockfile keep subsequent installs reproducible.
-
-## M2 — dependency build-script policy and legacy esbuild packages
-
-- **Product Owner decision (confirmed):** dependency lifecycle/build scripts are denied by default. The branch-level pnpm policy is `allowBuilds: { esbuild: false }` (YAML form: `allowBuilds:\n  esbuild: false`). Do not enable esbuild or other dependency build scripts unless a required project tool is demonstrated to fail without that script and the Product Owner explicitly revisits the decision.
-- Do not set `strictDepBuilds=false` and do not use `dangerouslyAllowAllBuilds`. Keep the explicit deny policy in place.
-- The dependency installation reported ignored build scripts for esbuild **0.18.20**, **0.25.12**, and **0.28.2**. The Product Owner subsequently verified a frozen install with the explicit deny policy; the installed CLI tools and existing quality/build commands also ran successfully in the local Termux environment. CI evidence is tracked on PR #4 and must be rechecked on each new head.
-- Lockfile dependency trace: **esbuild 0.18.20** is pulled by `@esbuild-kit/core-utils@3.3.2`, which is a dependency of `@esbuild-kit/esm-loader@2.6.5`, itself used by `drizzle-kit@0.31.11`. **esbuild 0.25.12** is also pulled directly by `drizzle-kit@0.31.11`; **esbuild 0.28.2** is used by `tsx@4.23.15` and is also an optional Vite dependency in the Vite/Vitest toolchain. These are transitive toolchain dependencies, not direct project dependencies, and are not a reason to permit build scripts.
-- The lockfile marks **`@esbuild-kit/core-utils@3.3.2`** and **`@esbuild-kit/esm-loader@2.6.5`** deprecated with the notice “Merged into tsx”. They are present in the `drizzle-kit` dependency chain. Do not add, remove, replace, or upgrade dependencies solely as part of recording this decision; any dependency-tree cleanup requires a separate scoped review.
-- The policy does not imply that package scripts were executed. Successful CLI use under the deny policy is the observed compatibility evidence; continue to validate CI frozen installs and runtime tooling.
-
-## M2.1 — generated TypeScript artifacts and Dependabot major-update policy
-
-- **Generated build metadata:** `tsconfig.tsbuildinfo` is ignored by Git. This ignore entry was already present in the M2 baseline and is retained.
-- **Generated Next.js declarations:** ignore `next-env.d.ts` and do not commit or hand-edit it. Next.js generates this file in the project root and regenerates it during `next dev`, `next build`, or `next typegen`; its content may change with generated route/type metadata. The tracked generated copy is removed from version control. Keep `next-env.d.ts` in the TypeScript `include` list so generated declarations participate in type checking. Put any project-owned custom declarations in separate `.d.ts` files rather than editing the generated file.
-- **CI type generation:** because the generated declaration is ignored and no longer checked in, CI runs `next typegen` before `tsc --noEmit`. This ensures generated Next.js declarations exist for the standalone typecheck rather than relying on a previous build artifact.
-- **Rationale/source:** the official [Next.js TypeScript configuration documentation](https://nextjs.org/docs/app/api-reference/config/typescript) explicitly recommends adding `next-env.d.ts` to `.gitignore`, says the file is regenerated by Next.js commands, and requires it in `tsconfig.json`'s `include` list. The [Next.js CLI documentation](https://nextjs.org/docs/app/api-reference/cli/next) recommends `next typegen` before a standalone typecheck (accessed 2026-12-04).
-- **Dependabot TypeScript policy:** ignore semver-major updates for `typescript` until `typescript-eslint` supports TypeScript 7. Revisit this rule when upstream support is available and the full CI suite is verified.
-- **Dependabot Node typings policy:** ignore semver-major updates for `@types/node` while CI uses Node.js 24. Revisit together with an intentional CI runtime upgrade and framework/toolchain compatibility review; type declarations should not silently move ahead of the runtime major.
+- Naming clearance, production hosting, email provider, WhatsApp Cloud API, payments and plan enforcement remain unapproved.
 
 ## ADR acceptance record — 2026-12-04
+- ADR-0001 accepted: Better Auth Organization plugin; owner/admin/member baseline.
+- ADR-0002 accepted: shared schema, organization_id on tenant-owned rows, server-only DAL; RLS deferred.
+- ADR-0003 accepted scoped: Neon dev/staging only; production hosting undecided.
+- ADR-0004 deferred: plan values are placeholders, not limits.
+- ADR-0005 accepted scoped: security email only, provider deferred.
+- ADR-0006 accepted scoped: assisted WhatsApp first; Cloud API deferred.
+- ADR-0007 accepted scoped: working name only; clearance deferred.
 
-The Product Owner's standing product decisions were applied through the ADR-status review PR:
+## M4 — lead model and app shell (Product Owner confirmed 2026-12-04)
 
-- **ADR-0001 — Accepted:** Better Auth with Organization plugin; owner/admin/member baseline. Fine-grained permissions and account-security policy remain deferred.
-- **ADR-0002 — Accepted:** Shared schema, organization_id on tenant-owned rows and server-only DAL. RLS and dedicated-tenant infrastructure remain deferred. The PostgreSQL foreign-key/unique-check RLS bypass covert channel is recorded in ADR-0002.
-- **ADR-0003 — Accepted, scoped:** Neon for development/staging only. Production hosting/database and public deployment remain deferred.
-- **ADR-0004 — Deferred:** Plan table values are placeholders, not approved limits or promises.
-- **ADR-0005 — Accepted, scoped:** Security-only transactional email plus one optional digest. Provider and delivery policy details remain deferred.
-- **ADR-0006 — Accepted, scoped:** Assisted WhatsApp mode first. Cloud API and automated sending remain deferred.
-- **ADR-0007 — Accepted, scoped:** Leadloop is an internal working name only. Legal/name clearance, public branding and DPDP determinations remain deferred.
+### Fields
+- Required: name, trimmed length 1–120. All other business fields optional.
+- Optional: phone, email, source, service_interest, estimated_value, notes, assigned_to, lost_reason.
+- estimated_value is a non-negative integer in minor currency units (INR paise), safe-integer bounded.
+- assigned_to must be an organization member.
+- Source: whatsapp, call, walk_in, referral, social, website, other.
+- Required system fields: UUID id, organization_id, created_by, created_at, updated_at, nullable archived_at.
+- Mobile quick-add: name and phone only; remaining fields in an Add more expander.
 
-**Consequences:** These decisions guide milestone implementation but do not authorize work outside the approved sequence. M3 may implement authentication/organization foundations using Better Auth and the shared-schema/server-only DAL approach. No plan limits, production hosting, public branding, outbound email provider, or WhatsApp Cloud API may be assumed approved.
+### Status
+- new, contacted, quoted, won, lost; enforced by PostgreSQL CHECK and Zod enum.
+- Any transition is allowed; no strict pipeline.
+- Follow-up reminders are M5, not a status.
+- Archive via archived_at, never hard-delete; archived leads hidden by default.
 
-## Open decisions — do not silently assume
+### Phone and duplicates
+- Phone optional. Preserve original text and store E.164 normalized version.
+- Default country code is India (+91) until organization settings exist.
+- No phone uniqueness constraint; index (organization_id, phone_normalized).
+- Possible duplicate warning matches normalized phone within the current organization, links existing leads, and offers Save anyway.
+- Duplicate detection never crosses organizations. Never log phone, email or notes.
 
-- Database provider, hosting region, backups, and migration strategy.
-- Authentication provider and account recovery model.
-- Tenant model, roles, and authorization boundaries.
-- WhatsApp Business provider, onboarding, consent, template management, and pricing.
-- Email provider, sending limits, deliverability, and cost.
-- Payment provider, reconciliation, refunds, and payment status source of truth.
-- Free-plan limits and premium packaging.
-- Data retention, export, deletion, and privacy policy.
-- Production hosting, observability, incident response, and support model.
+### UI
+- Mobile-first from 360px, 44px minimum touch targets.
+- Bottom tabs Today placeholder, Leads, More; floating add-lead button.
+- Loading, empty, error states; accessible labels and visible focus.
+- Minimal sign-in/sign-up. First sign-in without an organization gets create-organization onboarding.
+- Leads search by name or phone, status filter, cursor pagination, newest first.
 
-## Decision process
+### Security and tests
+- All reads/mutations use server-only DAL; derive active organization from server session, recheck membership, explicit organization_id predicate.
+- Zod validation and generic public errors; no raw DB errors.
+- assigned_to validated against same organization.
+- Tests prove User A cannot list/read/update/archive Org B leads, non-members get nothing, duplicates never cross organizations.
+- Never log phone, email or notes.
 
-Record context, options, trade-offs, selection, and consequences before implementing decisions that affect customer data, recurring cost, security, or vendor lock-in.
-
-## M0.1 — repository safeguards
-
-- **Branch protection status:** Not verified or changed by the agent. The Product Owner must manually configure and verify protection for `main`, required status checks, up-to-date branches, force-push/deletion restrictions, bypass policy, and agent direct-push restrictions. Secret scanning and push protection availability and enablement are also unverified.
-- **CI trigger change:** The existing CI workflow now runs on pull requests targeting `main` and on pushes to `main`. The stable required-check job name is `Quality checks`; CI retains `contents: read`, uses concurrency cancellation, and has a 20-minute job timeout.
-- **Merge authorization:** No merge without explicit Product Owner approval. A passing CI run or draft/ready status does not constitute merge authorization.
-
-## M0.1 addendum — local developer experience
-
-- **Format command contract:** `package.json` exposes `format` (`prettier --write .`) and `format:check` (`prettier --check .`). CI invokes `pnpm format:check`, so local and CI checks use the same package script. The earlier discrepancy was a mismatch between the clean-clone result reported from the M0 commit and the package script visible in the inspected M0.1 branch; the M0.1 CI definition already called the script, while the developer-facing formatting command was not documented. The exact reported “script not found” could not be reproduced from the currently inspected branch package manifest, which already contained `format:check`.
-- **Bundler policy:** Keep Next.js defaults for ordinary development (`pnpm dev`, Turbopack) and keep the production build on Webpack (`pnpm build`, `next build --webpack`). This is intentional: Turbopack provides the default development experience on supported platforms, while the production build remains on the Webpack path already validated by CI and the Android/arm64 report. On a platform where Turbopack is unsupported, use the explicit `pnpm dev:webpack` workaround. This does not make Android/arm64 an officially supported development target.
-- **Webpack development performance:** Webpack may be slower in environments relying on WASM bindings. The workaround prioritizes compatibility, not performance parity.
+## Open decisions
+- Production hosting, observability, incident response and support.
+- WhatsApp Business provider, consent/template management.
+- Email provider, payments, plan packaging, retention and privacy policy.
