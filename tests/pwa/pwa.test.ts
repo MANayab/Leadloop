@@ -6,7 +6,10 @@ import { describe, expect, it } from "vitest";
 const manifestUrl = new URL("../../public/manifest.webmanifest", import.meta.url);
 const workerUrl = new URL("../../public/sw.js", import.meta.url);
 const offlineUrl = new URL("../../public/offline.html", import.meta.url);
-const registrationUrl = new URL("../../src/app/components/service-worker-registration.tsx", import.meta.url);
+const registrationUrl = new URL(
+  "../../src/app/components/service-worker-registration.tsx",
+  import.meta.url,
+);
 
 describe("PWA static shell", () => {
   it("provides a working-name manifest with standard install icon sizes", () => {
