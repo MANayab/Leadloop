@@ -466,8 +466,12 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
         ),
       )
       .limit(1);
-    expect(reversalAudit?.details).toMatchObject({ amountPaise: "100" });
+    expect(reversalAudit?.details).toEqual({
+      reversalId: expect.any(String),
+      amountPaise: "100",
+    });
     expect(JSON.stringify(reversalAudit?.details)).not.toContain("Customer payment correction");
+    expect(JSON.stringify(reversalAudit?.details)).not.toContain("Finance Lead A");
     expect(details.paidPaise).toBeGreaterThanOrEqual(25912n);
 
     await reversePayment({
@@ -536,6 +540,31 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
       .from(financialDocumentSequences).where(eq(financialDocumentSequences.id, sequence.id))
       .limit(1);
     expect(after?.lastNumber).toBe(9999);
+
+    const acceptedQuote = await createQuotation(quoteInput(ids.leadA));
+    await markQuotationSent({ id: acceptedQuote.id });
+    await acceptQuotation({ id: acceptedQuote.id });
+    const [invoiceSequence] = await db()
+      .select({ id: financialDocumentSequences.id })
+      .from(financialDocumentSequences)
+      .where(and(
+        eq(financialDocumentSequences.organizationId, ids.orgA),
+        eq(financialDocumentSequences.documentType, "invoice"),
+      ))
+      .limit(1);
+    if (!invoiceSequence) throw new Error("Expected invoice sequence row");
+    await db().update(financialDocumentSequences)
+      .set({ lastNumber: 9999 })
+      .where(eq(financialDocumentSequences.id, invoiceSequence.id));
+    await expect(createInvoiceFromQuotation({
+      quotationId: acceptedQuote.id, dueDate: datePlus(15),
+    })).rejects.toMatchObject({ message: "Invalid request." });
+    const [invoiceAfter] = await db()
+      .select({ lastNumber: financialDocumentSequences.lastNumber })
+      .from(financialDocumentSequences)
+      .where(eq(financialDocumentSequences.id, invoiceSequence.id))
+      .limit(1);
+    expect(invoiceAfter?.lastNumber).toBe(9999);
   });
 
   it("allocates invoice numbers consecutively under concurrent invoice creation", async () => {
