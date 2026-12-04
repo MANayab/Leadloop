@@ -42,7 +42,7 @@ Consider a concise `llms.txt` only after public documentation is approved. It sh
 
 ## Preconditions before launch
 
-- [ ] Complete trademark search and naming review per ADR-0007; resolve the known naming-conflict signal.
+- [ ] Complete trademark search and naming review per [ADR-0007](../adr/ADR-0007-name-and-legal.md); resolve the known naming-conflict signal.
 - [ ] Confirm domain availability and ownership only after explicit purchase/registration approval.
 - [ ] Obtain explicit deployment and hosting approval; hosting remains undecided.
 - [ ] Approve public product description, privacy policy, terms and support contact.
