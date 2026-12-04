@@ -193,7 +193,6 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Register the service worker only in production over a secure context. A future launch/deployment approval is still required before device acceptance on a public HTTPS origin.
 - No new dependencies are approved for M6.
 
-
 ## M7 — quotations, invoices and payment status
 
 - **Approved baseline:** quotations, invoices and multiple partial payments; INR default; exact decimal money; initial product target of 100 active leads; one workspace per user; WhatsApp remains paste-to-lead only.
