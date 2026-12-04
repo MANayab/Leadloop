@@ -42,6 +42,15 @@ All direct dependencies are exact-pinned in `package.json` and resolved in `pnpm
 
 The CI run linked from PR #1 is the evidence for resolver compatibility and executable checks. Exact pins and the committed lockfile keep subsequent installs reproducible.
 
+## M2 — dependency build-script policy and legacy esbuild packages
+
+- **Product Owner decision (confirmed):** dependency lifecycle/build scripts are denied by default. The branch-level pnpm policy is `allowBuilds: { esbuild: false }` (YAML form: `allowBuilds:\n  esbuild: false`). Do not enable esbuild or other dependency build scripts unless a required project tool is demonstrated to fail without that script and the Product Owner explicitly revisits the decision.
+- Do not set `strictDepBuilds=false` and do not use `dangerouslyAllowAllBuilds`. Keep the explicit deny policy in place.
+- The dependency installation reported ignored build scripts for esbuild **0.18.20**, **0.25.12**, and **0.28.2**. The Product Owner subsequently verified a frozen install with the explicit deny policy; the installed CLI tools and existing quality/build commands also ran successfully in the local Termux environment. CI evidence is tracked on PR #4 and must be rechecked on each new head.
+- Lockfile dependency trace: **esbuild 0.18.20** is pulled by `@esbuild-kit/core-utils@3.3.2`, which is a dependency of `@esbuild-kit/esm-loader@2.6.5`, itself used by `drizzle-kit@0.31.11`. **esbuild 0.25.12** is also pulled directly by `drizzle-kit@0.31.11`; **esbuild 0.28.2** is used by `tsx@4.23.15` and is also an optional Vite dependency in the Vite/Vitest toolchain. These are transitive toolchain dependencies, not direct project dependencies, and are not a reason to permit build scripts.
+- The lockfile marks **`@esbuild-kit/core-utils@3.3.2`** and **`@esbuild-kit/esm-loader@2.6.5`** deprecated with the notice “Merged into tsx”. They are present in the `drizzle-kit` dependency chain. Do not add, remove, replace, or upgrade dependencies solely as part of recording this decision; any dependency-tree cleanup requires a separate scoped review.
+- The policy does not imply that package scripts were executed. Successful CLI use under the deny policy is the observed compatibility evidence; continue to validate CI frozen installs and runtime tooling.
+
 ## Open decisions — do not silently assume
 
 - Database provider, hosting region, backups, and migration strategy.

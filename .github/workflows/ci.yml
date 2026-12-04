@@ -18,6 +18,22 @@ jobs:
     name: Quality checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://leadloop:leadloop_test_password@localhost:5432/leadloop_test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: leadloop_test
+          POSTGRES_USER: leadloop
+          POSTGRES_PASSWORD: leadloop_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U leadloop -d leadloop_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -38,6 +54,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Apply database migrations
+        run: pnpm db:migrate
+
+      - name: Seed plan catalogue
+        run: pnpm db:seed
 
       - name: Lint
         run: pnpm lint
