@@ -100,7 +100,7 @@ export const followups = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
-    completedBy: uuid("completed_by").references(() => user.id, { onDelete: "set null" }),
+    completedBy: uuid("completed_by").references(() => user.id, { onDelete: "restrict" }),
     completedNote: text("completed_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
