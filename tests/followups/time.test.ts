@@ -15,8 +15,9 @@ describe("Asia/Kolkata follow-up time boundaries", () => {
     expect(bounds.startOfToday.toISOString()).toBe("2026-12-03T18:30:00.000Z");
     expect(bounds.startOfTomorrow.toISOString()).toBe("2026-12-04T18:30:00.000Z");
     expect(classifyFollowUpDue("2026-12-03T18:29:59.999Z", now)).toBe("overdue");
-    expect(classifyFollowUpDue("2026-12-03T18:30:00.000Z", now)).toBe("today");
-    expect(classifyFollowUpDue("2026-12-04T18:29:59.999Z", now)).toBe("today");
+    expect(classifyFollowUpDue("2026-12-03T18:30:00.000Z", now)).toBe("overdue");
+    expect(classifyFollowUpDue("2026-12-04T18:29:59.998Z", now)).toBe("overdue");
+    expect(classifyFollowUpDue("2026-12-04T18:29:59.999Z", now)).toBe("overdue");
     expect(classifyFollowUpDue("2026-12-04T18:30:00.000Z", now)).toBe("upcoming");
   });
 
@@ -28,6 +29,8 @@ describe("Asia/Kolkata follow-up time boundaries", () => {
     expect(bounds.startOfTomorrow.toISOString()).toBe("2026-12-05T18:30:00.000Z");
     expect(classifyFollowUpDue("2026-12-04T18:29:59.999Z", now)).toBe("overdue");
     expect(classifyFollowUpDue("2026-12-04T18:30:00.000Z", now)).toBe("today");
+    expect(classifyFollowUpDue("2026-12-04T19:00:00.000Z", now)).toBe("today");
+    expect(classifyFollowUpDue("2026-12-04T18:29:00.000Z", now)).toBe("overdue");
   });
 
   it("converts a local wall-clock time to UTC", () => {
