@@ -109,7 +109,8 @@ export async function createOrRescheduleFollowUp(input: unknown) {
       !lead ||
       lead.archivedAt ||
       lead.status === "won" ||
-      lead.status === "lost"
+      lead.status === "lost" ||
+      (context.role === "member" && lead.assignedTo && lead.assignedTo !== context.memberId)
     ) {
       throw new AccessDeniedError();
     }
