@@ -50,10 +50,7 @@ async function getContext() {
     .select({ id: member.id })
     .from(member)
     .where(
-      and(
-        eq(member.organizationId, current.organizationId),
-        eq(member.userId, current.userId),
-      ),
+      and(eq(member.organizationId, current.organizationId), eq(member.userId, current.userId)),
     )
     .limit(1);
 
@@ -100,7 +97,11 @@ function buildItems(items: Array<{ description: string; quantity: number; unitPr
   });
 }
 
-function calculate(items: Array<{ description: string; quantity: number; unitPrice: string }>, discount: string, taxRate: string) {
+function calculate(
+  items: Array<{ description: string; quantity: number; unitPrice: string }>,
+  discount: string,
+  taxRate: string,
+) {
   const discountPaise = parseInrToPaise(discount);
   const taxRateBps = parseTaxRateBps(taxRate);
   const totals = calculateQuoteTotals(items, discountPaise, taxRateBps);
@@ -192,10 +193,7 @@ export async function updateQuotation(input: unknown) {
       .select({ id: quotations.id, status: quotations.status, leadId: quotations.leadId })
       .from(quotations)
       .where(
-        and(
-          eq(quotations.id, parsed.id),
-          eq(quotations.organizationId, current.organizationId),
-        ),
+        and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       )
       .for("update")
       .limit(1);
@@ -216,10 +214,7 @@ export async function updateQuotation(input: unknown) {
         updatedAt: new Date(),
       })
       .where(
-        and(
-          eq(quotations.id, parsed.id),
-          eq(quotations.organizationId, current.organizationId),
-        ),
+        and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       );
 
     await tx
@@ -252,10 +247,7 @@ export async function markQuotationSent(input: unknown) {
       .select({ id: quotations.id, leadId: quotations.leadId, status: quotations.status })
       .from(quotations)
       .where(
-        and(
-          eq(quotations.id, parsed.id),
-          eq(quotations.organizationId, current.organizationId),
-        ),
+        and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       )
       .for("update")
       .limit(1);
@@ -267,12 +259,7 @@ export async function markQuotationSent(input: unknown) {
     const [lead] = await tx
       .select({ id: leads.id, status: leads.status, archivedAt: leads.archivedAt })
       .from(leads)
-      .where(
-        and(
-          eq(leads.id, quote.leadId),
-          eq(leads.organizationId, current.organizationId),
-        ),
-      )
+      .where(and(eq(leads.id, quote.leadId), eq(leads.organizationId, current.organizationId)))
       .limit(1);
 
     if (!lead || lead.archivedAt || lead.status === "won" || lead.status === "lost") {
@@ -284,22 +271,14 @@ export async function markQuotationSent(input: unknown) {
       .update(quotations)
       .set({ status: "sent", sentAt: now, updatedAt: now })
       .where(
-        and(
-          eq(quotations.id, parsed.id),
-          eq(quotations.organizationId, current.organizationId),
-        ),
+        and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       );
 
     if (lead.status === "new" || lead.status === "contacted") {
       await tx
         .update(leads)
         .set({ status: "quoted", updatedAt: now })
-        .where(
-          and(
-            eq(leads.id, quote.leadId),
-            eq(leads.organizationId, current.organizationId),
-          ),
-        );
+        .where(and(eq(leads.id, quote.leadId), eq(leads.organizationId, current.organizationId)));
     }
 
     return { id: parsed.id, leadId: quote.leadId };
@@ -313,13 +292,15 @@ export async function acceptQuotation(input: unknown) {
 
   return getDb().transaction(async (tx) => {
     const [quote] = await tx
-      .select({ id: quotations.id, status: quotations.status, validUntil: quotations.validUntil, leadId: quotations.leadId })
+      .select({
+        id: quotations.id,
+        status: quotations.status,
+        validUntil: quotations.validUntil,
+        leadId: quotations.leadId,
+      })
       .from(quotations)
       .where(
-        and(
-          eq(quotations.id, parsed.id),
-          eq(quotations.organizationId, current.organizationId),
-        ),
+        and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       )
       .for("update")
       .limit(1);
@@ -336,10 +317,7 @@ export async function acceptQuotation(input: unknown) {
       .update(quotations)
       .set({ status: "accepted", acceptedAt: new Date(), updatedAt: new Date() })
       .where(
-        and(
-          eq(quotations.id, parsed.id),
-          eq(quotations.organizationId, current.organizationId),
-        ),
+        and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       );
 
     return { id: parsed.id, leadId: quote.leadId };
@@ -355,10 +333,7 @@ export async function rejectQuotation(input: unknown) {
       .select({ id: quotations.id, status: quotations.status, leadId: quotations.leadId })
       .from(quotations)
       .where(
-        and(
-          eq(quotations.id, parsed.id),
-          eq(quotations.organizationId, current.organizationId),
-        ),
+        and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       )
       .for("update")
       .limit(1);
@@ -371,10 +346,7 @@ export async function rejectQuotation(input: unknown) {
       .update(quotations)
       .set({ status: "rejected", rejectedAt: new Date(), updatedAt: new Date() })
       .where(
-        and(
-          eq(quotations.id, parsed.id),
-          eq(quotations.organizationId, current.organizationId),
-        ),
+        and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)),
       );
 
     return { id: parsed.id, leadId: quote.leadId };
@@ -495,10 +467,7 @@ export async function recordPayment(input: unknown) {
       })
       .from(invoices)
       .where(
-        and(
-          eq(invoices.id, parsed.invoiceId),
-          eq(invoices.organizationId, current.organizationId),
-        ),
+        and(eq(invoices.id, parsed.invoiceId), eq(invoices.organizationId, current.organizationId)),
       )
       .for("update")
       .limit(1);
@@ -548,12 +517,7 @@ export async function voidInvoice(input: unknown) {
     const [invoice] = await tx
       .select({ id: invoices.id, status: invoices.status })
       .from(invoices)
-      .where(
-        and(
-          eq(invoices.id, parsed.id),
-          eq(invoices.organizationId, current.organizationId),
-        ),
-      )
+      .where(and(eq(invoices.id, parsed.id), eq(invoices.organizationId, current.organizationId)))
       .for("update")
       .limit(1);
 
@@ -578,13 +542,13 @@ export async function voidInvoice(input: unknown) {
 
     await tx
       .update(invoices)
-      .set({ status: "void", voidedAt: new Date(), voidedBy: current.userId, updatedAt: new Date() })
-      .where(
-        and(
-          eq(invoices.id, invoice.id),
-          eq(invoices.organizationId, current.organizationId),
-        ),
-      );
+      .set({
+        status: "void",
+        voidedAt: new Date(),
+        voidedBy: current.userId,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(invoices.id, invoice.id), eq(invoices.organizationId, current.organizationId)));
 
     return { id: invoice.id };
   });
@@ -597,12 +561,7 @@ export async function getQuotation(input: unknown) {
   const [quote] = await getDb()
     .select()
     .from(quotations)
-    .where(
-      and(
-        eq(quotations.id, parsed.id),
-        eq(quotations.organizationId, current.organizationId),
-      ),
-    )
+    .where(and(eq(quotations.id, parsed.id), eq(quotations.organizationId, current.organizationId)))
     .limit(1);
 
   if (!quote) {
@@ -636,12 +595,7 @@ export async function getInvoice(input: unknown) {
   const [invoice] = await getDb()
     .select()
     .from(invoices)
-    .where(
-      and(
-        eq(invoices.id, parsed.id),
-        eq(invoices.organizationId, current.organizationId),
-      ),
-    )
+    .where(and(eq(invoices.id, parsed.id), eq(invoices.organizationId, current.organizationId)))
     .limit(1);
 
   if (!invoice) {
@@ -692,12 +646,7 @@ export async function listLeadFinancialRecords(input: unknown) {
   const [lead] = await getDb()
     .select({ id: leads.id })
     .from(leads)
-    .where(
-      and(
-        eq(leads.id, parsed.leadId),
-        eq(leads.organizationId, current.organizationId),
-      ),
-    )
+    .where(and(eq(leads.id, parsed.leadId), eq(leads.organizationId, current.organizationId)))
     .limit(1);
 
   if (!lead) {

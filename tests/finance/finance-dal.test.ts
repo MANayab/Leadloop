@@ -155,9 +155,9 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     });
 
     await markQuotationSent({ id: created.id });
-    await expect(updateQuotation({ id: created.id, ...quoteInput(ids.leadA) })).rejects.toBeInstanceOf(
-      AccessDeniedError,
-    );
+    await expect(
+      updateQuotation({ id: created.id, ...quoteInput(ids.leadA) }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
     await expect(
       db()
         .select({ status: leads.status })
@@ -283,17 +283,27 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
   });
 
   afterAll(async () => {
-    await db().delete(payments).where(inArray(payments.organizationId, [ids.orgA, ids.orgB]));
-    await db().delete(invoices).where(inArray(invoices.organizationId, [ids.orgA, ids.orgB]));
+    await db()
+      .delete(payments)
+      .where(inArray(payments.organizationId, [ids.orgA, ids.orgB]));
+    await db()
+      .delete(invoices)
+      .where(inArray(invoices.organizationId, [ids.orgA, ids.orgB]));
     await db()
       .delete(quotations)
       .where(inArray(quotations.organizationId, [ids.orgA, ids.orgB]));
-    await db().delete(leads).where(inArray(leads.organizationId, [ids.orgA, ids.orgB]));
-    await db().delete(member).where(inArray(member.id, [ids.memberA, ids.memberB]));
+    await db()
+      .delete(leads)
+      .where(inArray(leads.organizationId, [ids.orgA, ids.orgB]));
+    await db()
+      .delete(member)
+      .where(inArray(member.id, [ids.memberA, ids.memberB]));
     await db()
       .delete(organization)
       .where(inArray(organization.id, [ids.orgA, ids.orgB]));
-    await db().delete(user).where(inArray(user.id, [ids.userA, ids.userB]));
+    await db()
+      .delete(user)
+      .where(inArray(user.id, [ids.userA, ids.userB]));
     await closeDatabaseConnection();
   });
 });

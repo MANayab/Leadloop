@@ -50,11 +50,11 @@ describe("exact INR money", () => {
   });
 
   it("rejects discount above subtotal and invalid quantities", () => {
-    expect(() =>
-      calculateQuoteTotals([{ quantity: 1, unitPrice: "10.00" }], 1001n, 0),
-    ).toThrow(RangeError);
-    expect(() =>
-      calculateQuoteTotals([{ quantity: 0, unitPrice: "10.00" }], 0n, 0),
-    ).toThrow(RangeError);
+    expect(() => calculateQuoteTotals([{ quantity: 1, unitPrice: "10.00" }], 1001n, 0)).toThrow(
+      RangeError,
+    );
+    expect(() => calculateQuoteTotals([{ quantity: 0, unitPrice: "10.00" }], 0n, 0)).toThrow(
+      RangeError,
+    );
   });
 });

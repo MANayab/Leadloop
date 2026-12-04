@@ -151,9 +151,13 @@ export const quotations = pgTable(
     issueDate: date("issue_date").notNull(),
     validUntil: date("valid_until"),
     subtotalPaise: bigint("subtotal_paise", { mode: "bigint" }).notNull(),
-    discountPaise: bigint("discount_paise", { mode: "bigint" }).notNull().default(sql`0`),
+    discountPaise: bigint("discount_paise", { mode: "bigint" })
+      .notNull()
+      .default(sql`0`),
     taxRateBps: integer("tax_rate_bps").notNull().default(0),
-    taxPaise: bigint("tax_paise", { mode: "bigint" }).notNull().default(sql`0`),
+    taxPaise: bigint("tax_paise", { mode: "bigint" })
+      .notNull()
+      .default(sql`0`),
     totalPaise: bigint("total_paise", { mode: "bigint" }).notNull(),
     createdBy: uuid("created_by")
       .notNull()
@@ -179,10 +183,7 @@ export const quotations = pgTable(
       "quotations_validity_check",
       sql`${table.validUntil} is null or ${table.validUntil} >= ${table.issueDate}`,
     ),
-    check(
-      "quotations_tax_rate_check",
-      sql`${table.taxRateBps} between 0 and 10000`,
-    ),
+    check("quotations_tax_rate_check", sql`${table.taxRateBps} between 0 and 10000`),
     check(
       "quotations_totals_check",
       sql`${table.subtotalPaise} >= 0 and ${table.discountPaise} between 0 and ${table.subtotalPaise} and ${table.taxPaise} >= 0 and ${table.totalPaise} = ${table.subtotalPaise} - ${table.discountPaise} + ${table.taxPaise}`,
@@ -192,7 +193,10 @@ export const quotations = pgTable(
       sql`(${table.status} = 'draft' and ${table.sentAt} is null and ${table.acceptedAt} is null and ${table.rejectedAt} is null) or (${table.status} = 'sent' and ${table.sentAt} is not null and ${table.acceptedAt} is null and ${table.rejectedAt} is null) or (${table.status} = 'accepted' and ${table.sentAt} is not null and ${table.acceptedAt} is not null and ${table.rejectedAt} is null) or (${table.status} = 'rejected' and ${table.sentAt} is not null and ${table.acceptedAt} is null and ${table.rejectedAt} is not null)`,
     ),
     uniqueIndex("quotations_organization_id_id_unique").on(table.organizationId, table.id),
-    uniqueIndex("quotations_organization_number_unique").on(table.organizationId, table.quoteNumber),
+    uniqueIndex("quotations_organization_number_unique").on(
+      table.organizationId,
+      table.quoteNumber,
+    ),
     index("quotations_organization_lead_created_idx").on(
       table.organizationId,
       table.leadId,
@@ -253,9 +257,13 @@ export const invoices = pgTable(
     issueDate: date("issue_date").notNull(),
     dueDate: date("due_date").notNull(),
     subtotalPaise: bigint("subtotal_paise", { mode: "bigint" }).notNull(),
-    discountPaise: bigint("discount_paise", { mode: "bigint" }).notNull().default(sql`0`),
+    discountPaise: bigint("discount_paise", { mode: "bigint" })
+      .notNull()
+      .default(sql`0`),
     taxRateBps: integer("tax_rate_bps").notNull().default(0),
-    taxPaise: bigint("tax_paise", { mode: "bigint" }).notNull().default(sql`0`),
+    taxPaise: bigint("tax_paise", { mode: "bigint" })
+      .notNull()
+      .default(sql`0`),
     totalPaise: bigint("total_paise", { mode: "bigint" }).notNull(),
     createdBy: uuid("created_by")
       .notNull()
@@ -278,10 +286,7 @@ export const invoices = pgTable(
     }).onDelete("restrict"),
     check("invoices_currency_check", sql`${table.currency} = 'INR'`),
     check("invoices_status_check", sql`${table.status} in ('open','void')`),
-    check(
-      "invoices_due_date_check",
-      sql`${table.dueDate} >= ${table.issueDate}`,
-    ),
+    check("invoices_due_date_check", sql`${table.dueDate} >= ${table.issueDate}`),
     check(
       "invoices_totals_check",
       sql`${table.subtotalPaise} >= 0 and ${table.discountPaise} between 0 and ${table.subtotalPaise} and ${table.taxPaise} >= 0 and ${table.totalPaise} = ${table.subtotalPaise} - ${table.discountPaise} + ${table.taxPaise}`,
@@ -291,7 +296,10 @@ export const invoices = pgTable(
       sql`(${table.status} = 'open' and ${table.voidedAt} is null and ${table.voidedBy} is null) or (${table.status} = 'void' and ${table.voidedAt} is not null and ${table.voidedBy} is not null)`,
     ),
     uniqueIndex("invoices_organization_id_id_unique").on(table.organizationId, table.id),
-    uniqueIndex("invoices_organization_number_unique").on(table.organizationId, table.invoiceNumber),
+    uniqueIndex("invoices_organization_number_unique").on(
+      table.organizationId,
+      table.invoiceNumber,
+    ),
     uniqueIndex("invoices_one_per_quotation_unique")
       .on(table.organizationId, table.quotationId)
       .where(sql`${table.quotationId} is not null`),
