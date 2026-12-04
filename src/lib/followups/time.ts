@@ -140,7 +140,7 @@ export function classifyFollowUpDue(dueAt: Date | string, now = new Date()) {
   const due = new Date(dueAt).getTime();
   const bounds = getTodayBounds(now);
 
-  if (due < bounds.startOfToday.getTime()) {
+  if (due < now.getTime()) {
     return "overdue" as const;
   }
 
