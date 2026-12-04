@@ -9,4 +9,6 @@ coverage/
 *.log
 .DS_Store
 
+# Generated TypeScript and Next.js build artifacts
 tsconfig.tsbuildinfo
+next-env.d.ts
