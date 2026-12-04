@@ -2467,7 +2467,7 @@
         },
         "financial_document_sequences_number_check": {
           "name": "financial_document_sequences_number_check",
-          "value": "\"financial_document_sequences\".\"last_number\" between 0 and 9999"
+          "value": "\"financial_document_sequences\".\"last_number\" between 0 and 10000"
         }
       },
       "isRLSEnabled": false
