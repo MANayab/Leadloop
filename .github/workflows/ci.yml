@@ -83,10 +83,7 @@ jobs:
         run: pnpm test
 
       - name: Format check
-        run: |
-          pnpm exec prettier --write docs/decisions.md docs/M5-FOLLOWUPS-TODAY.md drizzle/meta/0003_snapshot.json src/app/components/follow-up-panel.tsx src/app/components/today-workspace.tsx src/app/today/error.tsx src/lib/db/schema.ts src/lib/followups/dal.ts tests/followups/followups-dal.test.ts tests/followups/time.test.ts
-          git diff -- docs/decisions.md docs/M5-FOLLOWUPS-TODAY.md drizzle/meta/0003_snapshot.json src/app/components/follow-up-panel.tsx src/app/components/today-workspace.tsx src/app/today/error.tsx src/lib/db/schema.ts src/lib/followups/dal.ts tests/followups/followups-dal.test.ts tests/followups/time.test.ts
-          exit 1
+        run: pnpm format:check
 
       - name: Production build
         env:
