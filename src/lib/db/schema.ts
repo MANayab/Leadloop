@@ -26,3 +26,6 @@ export const plans = pgTable(
   },
   (table) => [uniqueIndex("plans_key_unique").on(table.key)],
 );
+
+// Better Auth core and Organization plugin tables are generated from the pinned config.
+export * from "./auth-schema";
