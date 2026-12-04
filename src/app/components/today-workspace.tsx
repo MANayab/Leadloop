@@ -43,7 +43,6 @@ function FollowUpRow({ item }: { item: FollowUpRowData }) {
       return;
     }
     setShowNext(true);
-    router.refresh();
   }
 
   async function scheduleNext(dueAt: string) {
@@ -147,7 +146,14 @@ function FollowUpRow({ item }: { item: FollowUpRowData }) {
                 {preset.label}
               </button>
             ))}
-            <button className="touch text-sm underline" type="button" onClick={() => setShowNext(false)}>
+            <button
+              className="touch text-sm underline"
+              type="button"
+              onClick={() => {
+                setShowNext(false);
+                router.refresh();
+              }}
+            >
               Skip
             </button>
           </div>
