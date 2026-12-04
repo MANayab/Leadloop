@@ -80,7 +80,7 @@ The service worker caches only an explicit static asset allowlist, manifest, neu
 
 Quotations and invoices are tenant-owned snapshots. INR values use integer paise in PostgreSQL BIGINT columns. The server calculates totals and outstanding balances. Payments are manually recorded append-only rows; invoice row locking protects balance updates and overpayment is rejected. There is no payment gateway or custody of funds.
 
-M7 hardening remains outstanding: sequential per-organization number allocation, request-level payment idempotency, payment reversal with append-only audit events and a concurrent-payment integration test.
+M7 financial hardening is implemented on the current draft branch but not yet merged: organization-timezone financial-year numbering, mandatory payment idempotency, owner/admin reversals with reasons, append-only audit events and PostgreSQL concurrency tests.
 
 ### Dashboard, export and email (M8)
 
