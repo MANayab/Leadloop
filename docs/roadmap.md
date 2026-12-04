@@ -2,20 +2,20 @@
 
 M0–M7 implementation is merged. This describes implementation status, not Product Owner acceptance or a production launch.
 
-| Milestone | Scope                                             | Status |
-| --------- | ------------------------------------------------- | ------ |
-| M0        | Repository and toolchain foundation               | Implemented |
-| M1        | Architecture decisions and engineering guardrails | Implemented |
-| M2        | PostgreSQL and database foundation                | Implemented |
-| M3        | Authentication and organizations                  | Implemented |
-| M3b       | Tenant-safe auth and organization DAL             | Implemented |
-| M4        | Mobile-first app shell and leads                  | Implemented |
-| M5        | Follow-ups and Today workflow                     | Implemented |
-| M6        | PWA foundation and installability                 | Implemented; Android/iPhone device acceptance pending |
-| M7        | Quotations and payment status                     | Implementation merged (PR #20); Product Owner acceptance pending |
-| M8        | Dashboard, CSV and security email digest          | Planning merged (PR #22); implementation pending |
-| M9        | WhatsApp assisted mode                            | Planned |
-| M10       | Production hardening                              | Planned |
+## Milestone status
+
+- **M0 — Repository and toolchain foundation:** Implemented.
+- **M1 — Architecture decisions and engineering guardrails:** Implemented.
+- **M2 — PostgreSQL and database foundation:** Implemented.
+- **M3 — Authentication and organizations:** Implemented.
+- **M3b — Tenant-safe auth and organization DAL:** Implemented.
+- **M4 — Mobile-first app shell and leads:** Implemented.
+- **M5 — Follow-ups and Today workflow:** Implemented.
+- **M6 — PWA foundation and installability:** Implemented; Android/iPhone device acceptance pending.
+- **M7 — Quotations and payment status:** Implementation merged (PR #20); Product Owner acceptance pending.
+- **M8 — Dashboard, CSV and security email digest:** Planning merged (PR #22); implementation pending.
+- **M9 — WhatsApp assisted mode:** Planned.
+- **M10 — Production hardening:** Planned.
 
 ## Recorded local smoke test — not acceptance
 
