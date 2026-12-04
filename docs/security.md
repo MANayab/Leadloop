@@ -43,10 +43,12 @@ Keep `.env.local` git-ignored and never commit real credentials. Never paste sec
 - Store INR values as integer paise in PostgreSQL BIGINT columns.
 - Calculate line totals, discounts, tax and invoice totals in the server-only DAL. Ignore client-supplied subtotal, tax, total, paid amount or balance.
 - Snapshot quotation and invoice line-item descriptions, quantities and unit prices.
-- The application only inserts payment rows; it never updates or deletes them. Database-level immutability is not enforced.
+- The application only inserts original payment rows; it never updates or deletes them. Database-level immutability for original payment rows is not enforced.
+- Payment reversals are separate insert-only records; PostgreSQL triggers reject UPDATE/DELETE on reversal rows and financial audit events.
+- Financial audit events record document creation, payment recording and reversals without copying customer contact data or payment references.
 - Calculate outstanding balance from invoice total minus recorded payments inside a transaction; lock the invoice row and reject overpayment.
 - Tenant-scope every quotation, item, invoice and payment query and relationship.
-- M7 lacks request-level payment idempotency, sequential per-organization number allocation, payment reversal workflow and concurrent-payment integration test. These are hardening gaps, not implemented controls.
+- The M7 financial hardening implementation is in a draft PR and is not merged or Product Owner accepted yet. Review its migration, concurrency tests, idempotency behavior and authorization boundaries before treating these controls as shipped.
 
 ## Reporting a vulnerability
 
