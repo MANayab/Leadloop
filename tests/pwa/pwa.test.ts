@@ -60,7 +60,9 @@ describe("PWA static shell", () => {
   it("uses a generic offline message without CRM data", () => {
     const offline = readFileSync(offlineUrl, "utf8");
     expect(offline).toContain("You're offline");
-    expect(offline.replace(/\s+/g, " ")).toContain("private information is not stored for offline use");
+    expect(offline.replace(/\s+/g, " ")).toContain(
+      "private information is not stored for offline use",
+    );
     expect(offline).not.toContain("leadId");
     expect(offline).not.toContain("phone");
   });
