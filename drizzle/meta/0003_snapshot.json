@@ -928,6 +928,27 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "leads_organization_id_id_unique": {
+          "name": "leads_organization_id_id_unique",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -1203,19 +1224,6 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "followups_lead_id_leads_id_fk": {
-          "name": "followups_lead_id_leads_id_fk",
-          "tableFrom": "followups",
-          "tableTo": "leads",
-          "columnsFrom": [
-            "lead_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
         "followups_assigned_to_member_id_fk": {
           "name": "followups_assigned_to_member_id_fk",
           "tableFrom": "followups",
@@ -1252,7 +1260,22 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "followups_organization_lead_fk": {
+          "name": "followups_organization_lead_fk",
+          "tableFrom": "followups",
+          "tableTo": "leads",
+          "columnsFrom": [
+            "organization_id",
+            "lead_id"
+          ],
+          "columnsTo": [
+            "organization_id",
+            "id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
