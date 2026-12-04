@@ -14,6 +14,7 @@ import {
   updateQuotationAction,
   voidInvoiceAction,
 } from "@/lib/finance/actions";
+import { createPaymentIdempotencyKey } from "@/lib/finance/idempotency-key";
 import { formatInr, formatTaxRate, paiseToInput } from "@/lib/finance/money";
 
 type QuoteItem = {
@@ -479,7 +480,7 @@ export function FinancePanel({
                       onSubmit={async (event) => {
                         event.preventDefault();
                         const idempotencyKey =
-                          paymentIdempotencyKeys[invoice.id] ?? crypto.randomUUID();
+                          paymentIdempotencyKeys[invoice.id] ?? createPaymentIdempotencyKey();
                         if (!paymentIdempotencyKeys[invoice.id]) {
                           setPaymentIdempotencyKeys((current) => ({
                             ...current,
