@@ -3,10 +3,10 @@ import "server-only";
 import { and, desc, eq, ilike, isNull, lt, or } from "drizzle-orm";
 import { z } from "zod";
 
-import { AccessDeniedError, InvalidInputError } from "@/lib/auth/errors";
-import { getActiveOrganizationContext } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
-import { leads, member, user } from "@/lib/db/schema";
+import { AccessDeniedError, InvalidInputError } from "../auth/errors";
+import { getActiveOrganizationContext } from "../auth/session";
+import { getDb } from "../db";
+import { leads, member, user } from "../db/schema";
 
 import { normalizePhone } from "./phone";
 import { leadInputSchema, leadListSchema, leadUpdateSchema } from "./schema";
