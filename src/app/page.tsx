@@ -14,7 +14,9 @@ export default async function HomePage() {
   try {
     await getActiveOrganizationContext();
     hasOrganization = true;
-  } catch {}
+  } catch {
+    hasOrganization = false;
+  }
 
   if (hasOrganization) {
     redirect("/leads");

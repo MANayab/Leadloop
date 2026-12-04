@@ -82,6 +82,7 @@ export async function createLead(input: unknown) {
 export async function listLeads(input: unknown) {
   const parsed = parseInput(leadListSchema, input);
   const current = await getContext();
+  const normalizedSearch = parsed.search?.replace(/\\D/g, "") ?? "";
   const conditions = [
     eq(leads.organizationId, current.organizationId),
     isNull(leads.archivedAt),
@@ -275,6 +276,7 @@ export async function listLeadAssignees() {
     .orderBy(user.name);
 }
 
-export function getSafeLeadError(_error: unknown) {
+export function getSafeLeadError(error: unknown) {
+  void error;
   return { message: "The request could not be completed." } as const;
 }
