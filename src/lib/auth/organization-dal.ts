@@ -220,7 +220,16 @@ export async function removeOrganizationMember(input: unknown) {
 
 
 /** Convert internal failures to a non-enumerating public error at route/action boundaries. */
-export function getSafeOrganizationError(_error: unknown) {
+export function getSafeOrganizationError(error: unknown) {
+  if (error instanceof AccessDeniedError) {
+    return { message: "Resource unavailable." } as const;
+  }
+
+  if (error instanceof InvalidInputError) {
+    return { message: "Invalid request." } as const;
+  }
+
+  void error;
   return {
     message: "The request could not be completed.",
   } as const;
