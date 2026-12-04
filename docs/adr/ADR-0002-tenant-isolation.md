@@ -1,6 +1,6 @@
 # ADR-0002: Tenant isolation and data access
 
-- **Status:** Proposed — Product Owner decision required
+- **Status:** Accepted — shared schema, organization_id and server-only DAL; RLS deferred
 - **Date:** 2026-12-04
 - **Decision owner:** Product Owner
 - **Scope:** Architecture and test plan only; no schema or application code
@@ -47,6 +47,10 @@ Leadloop is a multi-tenant CRM. Leads, contacts, follow-ups, quotations, payment
 
 Do not enable RLS partially and assume it protects tables without policies.
 
+## PostgreSQL RLS covert-channel limitation
+
+**Verified:** PostgreSQL row security does not apply to every integrity check. Referential-integrity checks, including foreign-key and unique-constraint checks, bypass row security so that database integrity is preserved. As a result, constraint success/failure (including duplicate-key or foreign-key errors) can reveal information about rows that the caller cannot otherwise see. This is a covert channel and must be considered when designing tenant-scoped constraints and error handling. Do not expose raw constraint errors to clients; map them to generic, non-enumerating responses. Where feasible, avoid using cross-tenant-confusable values in globally unique constraints and include organization scope in tenant-scoped unique keys. [PostgreSQL Row Security Policies — referential integrity checks](https://www.postgresql.org/docs/current/ddl-rowsecurity.html#DDL-ROWSECURITY-EXEMPTIONS) (accessed 2026-12-04).
+
 ## Cross-tenant test plan
 
 The following is a required acceptance suite before any CRM data feature is considered production-ready.
@@ -69,7 +73,13 @@ The following is a required acceptance suite before any CRM data feature is cons
 - RLS adds a second enforcement layer but also operational complexity and must be implemented as a complete, tested policy set.
 - No database schema or application code is introduced by this ADR.
 
-## Open questions for Product Owner
+## Accepted decision and consequences
+
+**Accepted:** Use a shared PostgreSQL schema with a non-null `organization_id` on every tenant-owned table. All tenant reads and mutations must pass through server-only DAL functions that derive authority from the authenticated membership context and include organization scope in their predicates. Composite foreign keys and organization-scoped unique constraints are required where appropriate.
+
+**Deferred:** RLS is not required for the first implementation milestone; it remains a defense-in-depth decision to revisit before production after DAL isolation tests and security review. Dedicated schema/database per tenant is deferred unless a demonstrated customer, regulatory, contractual or scale requirement emerges.
+
+**Consequences:** Every M3+ tenant-owned schema and DAL interface must be organization-scoped from inception. Tenant A/B read and write isolation is a release-blocking test requirement. Generic errors must prevent constraint errors and identifier probing from disclosing another tenant's records. If RLS is later introduced, its policy set must be complete and the foreign-key/unique covert-channel limitation must be included in the threat model.
 
 1. Approve shared-schema tenancy with organization_id and server-only DAL?
 2. Require RLS before first production customer, or permit a staged rollout after DAL tests and security review?
