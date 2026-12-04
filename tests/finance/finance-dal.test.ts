@@ -298,6 +298,20 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
     expect(numbers.every((number) => /^QTN-\d{4}-\d{2}-\d{4}$/.test(number))).toBe(true);
     const sequence = numbers.map((number) => Number(number.slice(-4))).sort((a, b) => a - b);
     expect(sequence).toEqual(Array.from({ length: 5 }, (_, index) => sequence[0]! + index));
+
+    for (const quotation of created) {
+      await markQuotationSent({ id: quotation.id });
+      await acceptQuotation({ id: quotation.id });
+    }
+    const createdInvoices = await Promise.all(created.map((quotation) =>
+      createInvoiceFromQuotation({ quotationId: quotation.id, dueDate: datePlus(15) }),
+    ));
+    const invoiceNumbers = await Promise.all(createdInvoices.map(async (invoice) =>
+      (await getInvoice({ id: invoice.id })).invoice.invoiceNumber,
+    ));
+    expect(invoiceNumbers.every((number) => /^INV-\d{4}-\d{2}-\d{4}$/.test(number))).toBe(true);
+    const invoiceSequence = invoiceNumbers.map((number) => Number(number.slice(-4))).sort((a, b) => a - b);
+    expect(invoiceSequence).toEqual(Array.from({ length: 5 }, (_, index) => invoiceSequence[0]! + index));
   });
 
   it("makes payment recording idempotent, serializes concurrent payments and appends reversals", async () => {
@@ -343,34 +357,20 @@ describe.skipIf(!databaseAvailable)("financial DAL tenant isolation and lifecycl
       .rejects.toBeInstanceOf(InvalidInputError);
     await expect(reversePayment({ paymentId: latestPayment.id, amount: "1.00", reason: "Too much" }))
       .rejects.toBeInstanceOf(InvalidInputError);
+    const [auditEvent] = await db().select({ id: financialAuditEvents.id })
+      .from(financialAuditEvents).where(eq(financialAuditEvents.organizationId, ids.orgA)).limit(1);
+    if (!auditEvent) throw new Error("Expected a financial audit event");
+    await expect(db().update(financialAuditEvents).set({ eventType: "tampered" })
+      .where(eq(financialAuditEvents.id, auditEvent.id))).rejects.toBeTruthy();
+    await expect(db().delete(financialAuditEvents)
+      .where(eq(financialAuditEvents.id, auditEvent.id))).rejects.toBeTruthy();
+
     await db().update(member).set({ role: "owner" }).where(eq(member.id, ids.memberA));
   });
 
   afterAll(async () => {
-    await db().delete(paymentReversals).where(inArray(paymentReversals.organizationId, [ids.orgA, ids.orgB]));
-    await db().delete(financialAuditEvents).where(inArray(financialAuditEvents.organizationId, [ids.orgA, ids.orgB]));
-    await db().delete(financialDocumentSequences).where(inArray(financialDocumentSequences.organizationId, [ids.orgA, ids.orgB]));
-    await db()
-      .delete(payments)
-      .where(inArray(payments.organizationId, [ids.orgA, ids.orgB]));
-    await db()
-      .delete(invoices)
-      .where(inArray(invoices.organizationId, [ids.orgA, ids.orgB]));
-    await db()
-      .delete(quotations)
-      .where(inArray(quotations.organizationId, [ids.orgA, ids.orgB]));
-    await db()
-      .delete(leads)
-      .where(inArray(leads.organizationId, [ids.orgA, ids.orgB]));
-    await db()
-      .delete(member)
-      .where(inArray(member.id, [ids.memberA, ids.memberB]));
-    await db()
-      .delete(organization)
-      .where(inArray(organization.id, [ids.orgA, ids.orgB]));
-    await db()
-      .delete(user)
-      .where(inArray(user.id, [ids.userA, ids.userB]));
+    // Financial audit and reversal rows are database-enforced append-only.
+    // The integration database is ephemeral; retain these synthetic fixtures.
     await closeDatabaseConnection();
   });
 });
