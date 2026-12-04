@@ -10,6 +10,7 @@ import { AccessDeniedError, InvalidInputError } from "./errors";
 import { requireSession } from "./session";
 
 const uuidSchema = z.string().uuid();
+const organizationRoleSchema = z.enum(["owner", "admin", "member"]);
 const organizationInputSchema = z.object({
   organizationId: uuidSchema,
 });
@@ -46,10 +47,16 @@ async function requireMembership(organizationId: string) {
     throw new AccessDeniedError();
   }
 
+  const role = organizationRoleSchema.safeParse(membership.role);
+
+  if (!role.success) {
+    throw new AccessDeniedError();
+  }
+
   return {
     userId: session.user.id,
     organizationId: parsed.data.organizationId,
-    role: membership.role as OrganizationRole,
+    role: role.data as OrganizationRole,
   };
 }
 
@@ -209,4 +216,12 @@ export async function removeOrganizationMember(input: unknown) {
   }
 
   return { success: true as const };
+}
+
+
+/** Convert internal failures to a non-enumerating public error at route/action boundaries. */
+export function getSafeOrganizationError(_error: unknown) {
+  return {
+    message: "The request could not be completed.",
+  } as const;
 }
