@@ -1,6 +1,6 @@
 # ADR-0005: Email notifications and reminders
 
-- **Status:** Proposed — Product Owner decision required
+- **Status:** Accepted (scoped) — security-only email plus one optional digest; provider deferred
 - **Date:** 2026-12-04
 - **Decision owner:** Product Owner
 - **Scope:** Provider evaluation and notification policy only; no email integration
@@ -40,7 +40,13 @@ Leadloop's core workflow is WhatsApp-first, but reminders must not depend on a t
 - A digest can be deferred or skipped when daily/monthly quotas approach limits; security messages receive priority.
 - Provider and sender domain remain unselected.
 
-## Open questions for Product Owner
+## Accepted decision and consequences
+
+**Accepted:** Email scope is limited to account/security events and one optional digest. Email is not the primary operational reminder channel. No per-lead follow-up email or general marketing email is included in the initial product scope.
+
+**Deferred:** Provider selection, sender domain, digest frequency, quotas, delivery SLA and fallback/recovery behavior remain unselected. The digest frequency in the proposal is not yet a final user-facing commitment.
+
+**Consequences:** Any future email integration must be server-only, rate-limited, idempotent, auditable and suppression-aware. Security messages take priority over digest delivery. Provider credentials and sender-domain setup require separate approval and must never be committed.
 
 1. Approve in-app reminders as primary?
 2. Approve one weekly opt-in digest and security-only transactional email?

@@ -1,6 +1,6 @@
 # ADR-0004: Free and Pro plans and entitlements
 
-- **Status:** Proposed — Product Owner decision required
+- **Status:** Deferred — plan limits and entitlement policy remain placeholders
 - **Date:** 2026-12-04
 - **Decision owner:** Product Owner
 - **Scope:** Placeholder commercial model and enforcement design only
@@ -62,7 +62,11 @@ Begin with hard caps for scarce resources (members, active leads, monthly quotat
 - Downgrade behavior and grandfathering need explicit policy.
 - These are proposed business rules only; no billing, counters or code are introduced.
 
-## Open questions for Product Owner
+## Product Owner decision and consequences
+
+**Deferred:** The Free and Pro table remains a non-binding placeholder. No numeric limit, price, entitlement, hard-cap policy, downgrade behavior or support promise is approved for implementation or public communication. The product remains free-first, but commercial packaging requires customer validation and a separate explicit decision.
+
+**Consequences:** M3 and subsequent milestones must not enforce the sample organization/member/lead/quotation limits or expose them as customer promises. Any temporary plan catalogue values remain clearly marked as placeholders. Entitlement enforcement, billing, usage counters and upgrade flows stay out of scope until the limits and policy are approved.
 
 1. Approve or change each placeholder limit?
 2. Should Free include one organization and two members, or should solo use be the only free case?

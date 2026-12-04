@@ -1,6 +1,6 @@
 # ADR-0007: Product name, legal clearance and DPDP readiness
 
-- **Status:** Proposed — Product Owner decision required
+- **Status:** Accepted (scoped) — Leadloop is an internal working name; clearance deferred
 - **Date:** 2026-12-04
 - **Decision owner:** Product Owner
 - **Scope:** Risk register and compliance planning only; no trademark filing or legal conclusion
@@ -61,7 +61,13 @@ The list is a planning checklist, not a complete legal compliance determination.
 - DPDP readiness affects product architecture, data lifecycle, customer contracts and operational support; it cannot be solved only by a privacy-policy page.
 - No legal filing, purchase, registration, public launch or compliance certification is performed in M1.
 
-## Open questions for Product Owner
+## Accepted decision and consequences
+
+**Accepted:** Retain “Leadloop” as the internal working name only. Do not buy/register a domain, commission public branding, file a trademark, publish a public site or claim the name is cleared.
+
+**Deferred:** Trademark, company-name, domain, social-handle and app-store clearance; any rename decision; legal determination of controller/processor roles; and a complete DPDP applicability/compliance assessment remain open. The ADR's DPDP checklist is planning guidance, not a compliance certification or legal opinion.
+
+**Consequences:** Repository and internal development may continue using Leadloop as the working name. Public launch, paid branding, customer-facing brand commitments and legal compliance claims remain blocked pending separate review and approval.
 
 1. Should “Leadloop” remain an internal working name while clearance research is commissioned?
 2. Should the three alternatives above be screened, or should a fresh naming exercise begin?

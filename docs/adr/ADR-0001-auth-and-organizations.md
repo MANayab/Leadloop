@@ -1,6 +1,6 @@
 # ADR-0001: Authentication and organizations
 
-- **Status:** Proposed — Product Owner decision required
+- **Status:** Accepted — Better Auth Organization plugin selected
 - **Date:** 2026-12-04
 - **Decision owner:** Product Owner
 - **Scope:** Architecture only; no authentication code or dependency added
@@ -59,7 +59,13 @@ Leadloop needs individual identities and organization workspaces. One person may
 - Session revocation, invitation email verification, account recovery, MFA/passkeys and ownership transfer need explicit product/security decisions before production.
 - No auth library is selected until the Product Owner approves this ADR. No package is added in M1.
 
-## Open questions for Product Owner
+## Accepted decision and consequences
+
+**Accepted:** Use Better Auth with its Organization plugin for authentication and organization membership. Begin with owner, admin and member roles. Keep the application's permission matrix independent of UI labels and enforce it in the server-only DAL. Better Auth's active-organization value is context only and never authorization proof.
+
+**Deferred:** Fine-grained member permissions, viewer role, MFA/passkeys, session lifetime and revocation policy, invitation verification, account recovery, and ownership-transfer details require explicit design before production. No package or authentication code is authorized by this documentation PR.
+
+**Consequences:** M3 may evaluate and implement Better Auth plus the Organization plugin within the approved M3 scope. Every protected request must independently authenticate the user, verify current organization membership and permission, validate inputs, and authorize the resource at the data boundary. Better Auth plugin defaults must not be treated as the final CRM permission model.
 
 1. Approve Better Auth Organization plugin, or choose Auth.js/custom organization model?
 2. Should a standard member create/edit leads, quotations and payments, or should operational permissions be separately configurable?
