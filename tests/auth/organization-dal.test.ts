@@ -22,7 +22,7 @@ const databaseAvailable = Boolean(process.env.DATABASE_URL);
 const mockRequireSession = vi.mocked(requireSession);
 
 describe.skipIf(!databaseAvailable)("organization DAL tenant isolation", () => {
-  const db = getDb();
+  const db = () => getDb();
   const ids = {
     userA: crypto.randomUUID(),
     userAAdmin: crypto.randomUUID(),
@@ -37,19 +37,19 @@ describe.skipIf(!databaseAvailable)("organization DAL tenant isolation", () => {
   };
 
   beforeAll(async () => {
-    await db.insert(user).values([
+    await db().insert(user).values([
       { id: ids.userA, name: "Owner A", email: `owner-a-${ids.userA}@example.test` },
       { id: ids.userAAdmin, name: "Admin A", email: `admin-a-${ids.userAAdmin}@example.test` },
       { id: ids.userAMember, name: "Member A", email: `member-a-${ids.userAMember}@example.test` },
       { id: ids.userB, name: "Owner B", email: `owner-b-${ids.userB}@example.test` },
     ]);
 
-    await db.insert(organization).values([
+    await db().insert(organization).values([
       { id: ids.orgA, name: "Organization A", slug: `organization-a-${ids.orgA}`, createdAt: new Date() },
       { id: ids.orgB, name: "Organization B", slug: `organization-b-${ids.orgB}`, createdAt: new Date() },
     ]);
 
-    await db.insert(member).values([
+    await db().insert(member).values([
       { id: ids.memberAOwner, organizationId: ids.orgA, userId: ids.userA, role: "owner", createdAt: new Date() },
       { id: ids.memberAAdmin, organizationId: ids.orgA, userId: ids.userAAdmin, role: "admin", createdAt: new Date() },
       { id: ids.memberAMember, organizationId: ids.orgA, userId: ids.userAMember, role: "member", createdAt: new Date() },
@@ -62,8 +62,8 @@ describe.skipIf(!databaseAvailable)("organization DAL tenant isolation", () => {
   });
 
   afterAll(async () => {
-    await db.delete(organization).where(inArray(organization.id, [ids.orgA, ids.orgB]));
-    await db.delete(user).where(inArray(user.id, [ids.userA, ids.userAAdmin, ids.userAMember, ids.userB]));
+    await db().delete(organization).where(inArray(organization.id, [ids.orgA, ids.orgB]));
+    await db().delete(user).where(inArray(user.id, [ids.userA, ids.userAAdmin, ids.userAMember, ids.userB]));
     await closeDatabaseConnection();
   });
 
