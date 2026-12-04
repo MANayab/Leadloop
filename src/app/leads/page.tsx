@@ -10,10 +10,7 @@ export default async function LeadsPage() {
   let assignees;
 
   try {
-    [initial, assignees] = await Promise.all([
-      listLeads({ limit: 20 }),
-      listLeadAssignees(),
-    ]);
+    [initial, assignees] = await Promise.all([listLeads({ limit: 20 }), listLeadAssignees()]);
   } catch {
     redirect("/onboarding");
   }

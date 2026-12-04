@@ -24,13 +24,7 @@ type Assignee = { id: string; name: string };
 const sources = ["whatsapp", "call", "walk_in", "referral", "social", "website", "other"];
 const statuses = ["new", "contacted", "quoted", "won", "lost"];
 
-export function LeadDetail({
-  lead,
-  assignees,
-}: {
-  lead: Detail;
-  assignees: Assignee[];
-}) {
+export function LeadDetail({ lead, assignees }: { lead: Detail; assignees: Assignee[] }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -84,12 +78,7 @@ export function LeadDetail({
         </label>
         <label className="block text-sm">
           Email
-          <input
-            name="email"
-            type="email"
-            defaultValue={lead.email ?? ""}
-            className="field mt-1"
-          />
+          <input name="email" type="email" defaultValue={lead.email ?? ""} className="field mt-1" />
         </label>
         <label className="block text-sm">
           Status
@@ -144,11 +133,7 @@ export function LeadDetail({
         </label>
         <label className="block text-sm">
           Lost reason
-          <input
-            name="lostReason"
-            defaultValue={lead.lostReason ?? ""}
-            className="field mt-1"
-          />
+          <input name="lostReason" defaultValue={lead.lostReason ?? ""} className="field mt-1" />
         </label>
         {error && (
           <p role="alert" className="text-sm text-red-700">

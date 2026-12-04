@@ -78,9 +78,7 @@ export function LeadsWorkspace({
       email: String(form.get("email") ?? ""),
       source: String(form.get("source") ?? "") || undefined,
       serviceInterest: String(form.get("serviceInterest") ?? ""),
-      estimatedValue: form.get("estimatedValue")
-        ? Number(form.get("estimatedValue"))
-        : undefined,
+      estimatedValue: form.get("estimatedValue") ? Number(form.get("estimatedValue")) : undefined,
       notes: String(form.get("notes") ?? ""),
       lostReason: String(form.get("lostReason") ?? ""),
       assignedTo: String(form.get("assignedTo") ?? ""),
@@ -97,7 +95,9 @@ export function LeadsWorkspace({
       if (duplicateResult.data.length > 0) {
         setDuplicates(duplicateResult.data);
         setPending(
-          Object.fromEntries(Array.from(form.entries()).map(([key, value]) => [key, String(value)])),
+          Object.fromEntries(
+            Array.from(form.entries()).map(([key, value]) => [key, String(value)]),
+          ),
         );
         return;
       }
@@ -188,16 +188,16 @@ export function LeadsWorkspace({
       </div>
 
       {cursor && (
-        <button className="secondary mt-5 w-full" disabled={loading} onClick={() => refresh(cursor)}>
+        <button
+          className="secondary mt-5 w-full"
+          disabled={loading}
+          onClick={() => refresh(cursor)}
+        >
           Load more
         </button>
       )}
 
-      <button
-        aria-label="Add lead"
-        className="fab sm:hidden"
-        onClick={() => setOpen(true)}
-      >
+      <button aria-label="Add lead" className="fab sm:hidden" onClick={() => setOpen(true)}>
         ＋
       </button>
 
@@ -213,11 +213,7 @@ export function LeadsWorkspace({
               <h2 id="quick-add-title" className="text-xl font-semibold">
                 Add a lead
               </h2>
-              <button
-                className="touch"
-                onClick={() => setOpen(false)}
-                aria-label="Close"
-              >
+              <button className="touch" onClick={() => setOpen(false)} aria-label="Close">
                 ✕
               </button>
             </div>
@@ -236,12 +232,7 @@ export function LeadsWorkspace({
               </label>
               <label className="block text-sm font-medium">
                 Phone
-                <input
-                  name="phone"
-                  type="tel"
-                  className="field mt-1"
-                  placeholder="+91…"
-                />
+                <input name="phone" type="tel" className="field mt-1" placeholder="+91…" />
               </label>
 
               <button

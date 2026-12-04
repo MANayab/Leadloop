@@ -105,6 +105,7 @@ Record context, options, trade-offs, selection, and consequences before implemen
 ## M4 — lead model and app shell (Product Owner confirmed 2026-12-04)
 
 ### Lead fields
+
 - Required: name, trimmed length 1–120 characters. Every other business field is optional.
 - Optional fields: phone, email, source, service_interest, estimated_value, notes, assigned_to, lost_reason.
 - estimated_value is a non-negative integer in minor currency units (INR paise), bounded by JavaScript's safe integer range.
@@ -114,6 +115,7 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Mobile quick-add asks for name and phone only; all remaining fields are available in the Add more expander.
 
 ### Status lifecycle
+
 - Status values: new, contacted, quoted, won, lost.
 - Enforce the status enum in PostgreSQL with a CHECK constraint and at the input boundary with a Zod enum.
 - Any status-to-status transition is allowed. No strict pipeline transitions are imposed.
@@ -121,6 +123,7 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Archive leads using archived_at; do not hard-delete. Archived leads are hidden by default.
 
 ### Phone and duplicates
+
 - Phone is optional. Preserve the entered text in phone and store a normalized E.164 value in phone_normalized.
 - Until organization settings exist, use India (+91) as the default country calling code.
 - Do not add a uniqueness constraint on phone. Add an index on (organization_id, phone_normalized).
@@ -129,6 +132,7 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Never log phone numbers, email addresses or notes.
 
 ### App shell and UI
+
 - Mobile-first from 360px with minimum 44px touch targets.
 - Bottom navigation: Today (M5 placeholder), Leads, More; floating add-lead action.
 - Include loading, empty and error states; accessible labels and visible focus.
@@ -137,6 +141,7 @@ Record context, options, trade-offs, selection, and consequences before implemen
 - Leads list supports search by name or phone, filter by status, cursor pagination and newest-first ordering.
 
 ### Security and tests
+
 - All lead reads and writes use the server-only DAL. Each operation derives the active organization from the authenticated server session, rechecks membership and includes an explicit organization_id predicate.
 - Validate every input with Zod. Return generic public errors and never expose raw database errors.
 - Verify assigned_to belongs to the same organization.
