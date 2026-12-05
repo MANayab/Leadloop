@@ -12,10 +12,12 @@ M0–M7 implementation is merged. This roadmap distinguishes merged implementati
 - **M4 — Mobile-first app shell and leads:** Implemented and merged.
 - **M5 — Follow-ups and Today workflow:** Implemented and merged.
 - **M6 — PWA foundation and installability:** Implementation merged; Android and iPhone device acceptance pending.
-- **M7 — Quotations and payment status:** Implementation merged (PR #20); Product Owner acceptance pending. Financial hardening is under review in draft PR `feat/m7-financial-hardening`; it is not merged or accepted yet.
-- **M8 — Dashboard, CSV and security email digest:** Final Product Owner decisions recorded in PR #25 and merged. Application implementation pending.
+- **M7 — Quotations and payment status:** Baseline implementation (PR #20) and financial hardening (PR #27) are merged. The verified `main` commit `1c22e8e1b8fa900658410105871ab6e419bd57c3` passed its GitHub Actions CI run. Merge and CI success do not constitute Product Owner acceptance or production acceptance; those remain separate.
+- **M8 — Dashboard, CSV and security email digest:** Scope and final Product Owner decisions are recorded and merged (PRs #22 and #25). Application implementation is pending and is not authorized by this roadmap entry.
 - **M9 — WhatsApp assisted mode:** Planned; not implemented.
 - **M10 — Production hardening:** Planned; not implemented.
+
+M7 closeout does not verify audit-reason redaction, M6 mobile device acceptance, or the reported onboarding stall at “Create your workspace”. The onboarding issue remains undiagnosed; no reproduction or resolution is recorded here.
 
 ## Recorded local smoke test — not acceptance
 
