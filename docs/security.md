@@ -46,16 +46,21 @@ Keep `.env.local` git-ignored and never commit real credentials. Never paste sec
 - The application only inserts original payment rows; it never updates or deletes them. Database-level immutability for original payment rows is not enforced.
 - Payment reversals are separate insert-only records; PostgreSQL triggers reject UPDATE/DELETE on reversal rows and financial audit events.
 - **Retention/deletion gap:** append-only financial history currently blocks organization deletion (audit/reversal foreign keys plus mutation-rejecting triggers) and blocks user deletion while the user is referenced as an audit actor or reversal creator. There is no approved retention schedule, anonymization process, archival workflow or lawful-erasure exception yet. Do not describe this as a complete retention policy; product/legal review must define retention periods and compliant deletion/anonymization before production.
-- Financial audit events record document creation, payment recording and reversals without copying customer contact data or payment references.
+- Financial audit-event content and audit-reason redaction have not been independently verified as part of this closeout. Do not treat the intended exclusion of customer data or free-form reversal reasons as a verified guarantee.
 - Calculate outstanding balance from invoice total minus recorded payments inside a transaction; lock the invoice row and reject overpayment.
 - Tenant-scope every quotation, item, invoice and payment query and relationship.
-- The M7 financial hardening implementation is in a draft PR and is not merged or Product Owner accepted yet. Review its migration, concurrency tests, idempotency behavior and authorization boundaries before treating these controls as shipped.
+- M7 financial hardening was merged in PR #27. GitHub Actions CI passed on verified `main` commit `1c22e8e1b8fa900658410105871ab6e419bd57c3`. This confirms the merge and automated CI result only; it is not production acceptance. Product Owner acceptance remains pending, and the audit-reason redaction verification gap above remains open.
 
 ## Reporting a vulnerability
 
 Do not disclose suspected vulnerabilities in public issues. Avoid including secrets, access tokens, customer records or personal data in reports.
 
 **Security contact:** to be defined.
+
+## Additional acceptance items — not verified
+
+- M6 Android and iPhone device acceptance remains pending.
+- The reported onboarding stall at “Create your workspace” has not been reproduced or diagnosed; no fix or resolution is claimed.
 
 ## Production readiness gaps — not completed
 
