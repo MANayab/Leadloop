@@ -28,19 +28,19 @@ These are intended product personas, not claims from validated market research.
 - **M4 — Mobile-first app shell and lead management:** implemented and merged.
 - **M5 — Follow-ups and Today workflow:** implemented and merged.
 - **M6 — PWA manifest, installability and privacy-safe offline shell:** implemented and merged; Android/iPhone device acceptance pending.
-- **M7 — Quotations, invoice snapshots and manual partial-payment tracking:** implemented and merged; Product Owner acceptance pending; hardening not implemented.
+- **M7 — Quotations, invoice snapshots and manual partial-payment tracking:** baseline implemented and merged; financial hardening is in draft PR review and is not yet merged or accepted.
 - **M8 — Dashboard, CSV export, security emails and optional digest:** product decisions recorded; application implementation pending.
 - **M9 — WhatsApp assisted mode:** planned; not implemented.
 - **M10 — Production hardening:** planned; not implemented.
 
-### M7 hardening still pending
+### M7 financial hardening — draft PR, not yet merged
 
 - Quotation numbers: `QTN-2026-27-0001` format.
 - Invoice numbers: `INV-2026-27-0001` format.
-- Financial year: 1 April through 31 March; both sequences reset each financial year.
-- Number allocation: gapless and transactional; a rolled-back transaction consumes no number.
-- Payments: idempotency is required for every payment.
-- Reversals: full and partial reversals are allowed only to owner/admin, with a mandatory reason.
+- Financial year: 1 April through 31 March, calculated using each organization’s configured timezone; counters reset each financial year.
+- Number allocation: sequential per organization, document type and financial year; transactional and gapless on rollback.
+- Payments: every payment requires an idempotency key; retries with the same payload do not duplicate the payment.
+- Reversals: full and partial reversals are recorded as immutable events; owner/admin only, with a mandatory reason. Append-only financial audit events are database-protected.
 
 These are approved requirements, not implemented functionality.
 

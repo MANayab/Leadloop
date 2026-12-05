@@ -50,6 +50,13 @@ export const recordPaymentSchema = z.object({
   amount: moneySchema,
   method: z.enum(["cash", "upi", "bank_transfer", "card", "cheque", "other"]),
   reference: z.string().trim().max(120).optional(),
+  idempotencyKey: z.string().uuid(),
+});
+
+export const reversePaymentSchema = z.object({
+  paymentId: z.string().uuid(),
+  amount: moneySchema,
+  reason: z.string().trim().min(1).max(500),
 });
 
 export const invoiceIdSchema = z.object({ id: z.string().uuid() });

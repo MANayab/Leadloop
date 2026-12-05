@@ -1,6 +1,6 @@
 # M7 — Quotations, invoices and payment status
 
-**Status:** Merged; Product Owner acceptance review pending. This milestone adds a manual lead-to-payment record workflow; it does not process or move money.
+**Status:** M7 baseline merged; Product Owner acceptance review pending. Financial hardening is being implemented in draft PR review and is not merged yet. This milestone adds a manual lead-to-payment record workflow; it does not process or move money.
 
 ## Approved product baseline
 
@@ -15,8 +15,13 @@
 - Quotation number format: `QTN-2026-27-0001` (prefix `QTN`, financial-year label, four-digit sequence).
 - Invoice number format: `INV-2026-27-0001` (prefix `INV`, financial-year label, four-digit sequence).
 - The financial year runs from 1 April through 31 March; the sequence resets at the start of each financial year.
-- Number allocation is transactional and gapless: a rolled-back transaction consumes no number. Do not allocate a number outside the transaction or persist sequence advancement when document creation rolls back.
-- These are approved hardening requirements; they are not implemented in the merged M7 baseline yet.
+- Number allocation is scoped by organization, document type and financial-year start. The financial year is calculated from the organization timezone; the organization stores an IANA timezone (default `Asia/Kolkata`).
+- Sequence advancement and document insertion occur in the same PostgreSQL transaction. A rollback reuses the number; concurrent requests cannot duplicate committed numbers.
+- Existing quotation and invoice numbers are not rewritten by the hardening migration.
+- Payment idempotency is mandatory. A retry with the same organization-scoped key and identical payload returns the original payment; reusing a key with a different payload is rejected.
+- Full and partial payment reversals are separate immutable rows. Only owner/admin may reverse, and a non-empty reason is required.
+- Financial audit events are append-only and protected against UPDATE/DELETE by PostgreSQL triggers.
+- Implementation is proposed in the current draft PR and remains unmerged until Product Owner review.
 
 ## Included workflow
 
@@ -27,7 +32,7 @@
 5. Copy quotation items and totals into immutable invoice-item snapshots.
 6. Record multiple manual partial payments against an invoice.
 7. Derive invoice payment state as unpaid, partially paid or paid. Outstanding = invoice total − sum of recorded payments.
-8. Reject overpayment and payment against void invoices. A payment record is append-only.
+8. Reject overpayment and payment against void invoices. Original payment rows are never modified by reversal; reversals are separate records.
 
 ## Data and integrity
 
@@ -43,7 +48,7 @@
 
 - Quotation: draft → sent → accepted or rejected. A sent quotation cannot be edited.
 - Invoice lifecycle: open or void. Payment state is derived from recorded payments (unpaid, partially paid, paid).
-- Payments are append-only manual records. No refund, reversal or deletion workflow is included in M7.
+- Original payment rows are insert-only at the application layer. Full/partial reversals are separate append-only rows; no payment gateway or money movement is involved.
 
 ## Security and UX
 
@@ -54,16 +59,51 @@
 - No CSV export in M7 (M8), no PDF generation, no AI, no accounting/payment integration, no subscription enforcement and no WhatsApp API.
 - M7 supports INR only. Currency selection and multi-currency precision are deferred.
 
-## Automated acceptance
+## Automated acceptance — test-to-requirement map
 
-- Exact paise parsing/formatting and tax rounding.
-- Negative, malformed, excessive and over-precision amounts rejected.
-- Discount cannot exceed subtotal; line quantities and item counts are bounded.
-- Quote snapshot stability and sent/accepted immutability.
-- One accepted quote converts to one invoice; copied invoice items/totals are stable.
-- Multiple partial payments calculate exact balances; overpayment and payment on void invoice are rejected.
-- Cross-tenant read/write denial across all financial tables.
-- Empty-database migration, Drizzle snapshot, lint, typecheck, tests, Prettier and production build all pass on the exact PR head.
+The names below are the exact Vitest test titles. PostgreSQL integration tests run when `DATABASE_URL` is configured (including CI's PostgreSQL service); unit tests run without a database.
+
+| Approved acceptance row                                                      | Exact automated test name                                                                   |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Exact paise parsing and formatting                                           | `parses and formats rupees without floating-point conversion`                               |
+| Reject negative, malformed, over-precision and oversized amounts             | `rejects malformed, negative, over-precision and oversized values`                          |
+| Parse percentage tax as integer basis points                                 | `parses percentage tax rates as integer basis points`                                       |
+| Exact discount and half-up tax calculations                                  | `calculates discount and half-up tax exactly in paise`                                      |
+| Reject discount above subtotal and invalid quantities                        | `rejects discount above subtotal and invalid quantities`                                    |
+| Organization timezone controls April–March boundary                          | `uses the organization's timezone at the April boundary`                                    |
+| Format April–March labels and QTN/INV numbers                                | `formats April–March financial year labels and document numbers`                            |
+| Quotation snapshot, lifecycle and sent immutability                          | `creates, sends, accepts and converts an immutable quotation snapshot`                      |
+| Accepted quotation converts to one invoice; invoice snapshot remains stable  | `creates, sends, accepts and converts an immutable quotation snapshot`                      |
+| Multiple partial payments, exact balances and overpayment rejection          | `records partial payments exactly and rejects overpayment and void after payment`           |
+| Reject payment against void invoice                                          | `allows voiding an unpaid invoice but prevents later payments`                              |
+| Concurrent quotation numbering per organization                              | `allocates consecutive per-organization quotation numbers under concurrent creation`        |
+| Concurrent invoice numbering per organization                                | `allocates invoice numbers consecutively under concurrent invoice creation`                 |
+| Transaction rollback does not consume a sequence number                      | `rolls back a financial sequence increment with its transaction`                            |
+| The 10,000th document fails with a generic public error and counter rollback | `rejects the 10,000th document with a generic error and rolls back the counter`             |
+| Voiding an invoice does not reuse its document number                        | `does not reuse an invoice number after the invoice is voided`                              |
+| Existing historical quotation/invoice numbers remain unchanged               | `preserves historical quotation and invoice numbers when allocating new documents`          |
+| Identical payment idempotency retry returns original payment                 | `makes payment recording idempotent, serializes concurrent payments and appends reversals`  |
+| Conflicting reuse of an idempotency key is rejected                          | `rejects conflicting reuse of a payment idempotency key`                                    |
+| Concurrent payment recording serializes and prevents overpayment             | `makes payment recording idempotent, serializes concurrent payments and appends reversals`  |
+| Full and partial reversal records are separate; reason is required           | `makes payment recording idempotent, serializes concurrent payments and appends reversals`  |
+| Over-reversal is rejected without changing payment/reversal totals           | `rejects over-reversal without changing the original payment or reversal total`             |
+| Member cannot reverse; owner/admin can                                       | `rejects reversal attempts by a member and by a different tenant`                           |
+| Cross-tenant reversal is denied                                              | `rejects reversal attempts by a member and by a different tenant`                           |
+| Audit details contain no reversal reason or customer data                    | `makes payment recording idempotent, serializes concurrent payments and appends reversals`  |
+| UPDATE and DELETE are rejected for both audit and reversal tables            | `rejects UPDATE and DELETE on both append-only financial tables`                            |
+| Cross-tenant financial read/write/reversal denial                            | `prevents User A from reading or mutating Org B financial records`                          |
+| Payment idempotency key generation works on plain HTTP LAN origins           | `uses getRandomValues and returns a valid UUID without requiring secure-context randomUUID` |
+| Separate payment attempts receive distinct idempotency keys                  | `generates distinct keys for separate payment attempts`                                     |
+
+### Verified by migration/code review, not a standalone migration-upgrade test
+
+- Migration `0005` does not update quotation or invoice document-number columns; existing values are left in place.
+- The 10,000th number attempt throws the same generic `Invalid request.` error used for invalid requests; the transaction rolls the attempted counter increment back.
+- `financial_audit_events.details` stores only reversal ID and amount for reversal events. Free-form reason text remains in `payment_reversals.reason`; customer contact data and payment references are not copied into audit details.
+- The browser key generator uses Web Crypto `getRandomValues`, not `crypto.randomUUID()`. The former is available in insecure contexts, including ordinary HTTP LAN origins in supported browsers.
+- Append-only retention is a deliberate current limitation: organization deletion is blocked by the audit/reversal foreign keys and append-only triggers; user deletion is blocked while referenced by audit/reversal actor fields. No retention, anonymization or lawful-erasure workflow exists yet. This is documented as a retention/deletion gap, not a complete legal retention policy.
+
+A database-backed test result is meaningful only when the PostgreSQL integration suite actually ran; skipped integration tests are not acceptance evidence.
 
 ## Explicitly deferred
 

@@ -360,6 +360,7 @@ export const payments = pgTable(
     paidAt: timestamp("paid_at", { withTimezone: true }).notNull().defaultNow(),
     method: varchar("method", { length: 20 }).notNull(),
     reference: varchar("reference", { length: 120 }),
+    idempotencyKey: uuid("idempotency_key").notNull(),
     createdBy: uuid("created_by")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -376,6 +377,11 @@ export const payments = pgTable(
       "payments_method_check",
       sql`${table.method} in ('cash','upi','bank_transfer','card','cheque','other')`,
     ),
+    uniqueIndex("payments_organization_id_id_unique").on(table.organizationId, table.id),
+    uniqueIndex("payments_organization_idempotency_unique").on(
+      table.organizationId,
+      table.idempotencyKey,
+    ),
     index("payments_organization_invoice_paid_idx").on(
       table.organizationId,
       table.invoiceId,
@@ -385,3 +391,95 @@ export const payments = pgTable(
 );
 
 export * from "./auth-schema";
+
+export const financialDocumentSequences = pgTable(
+  "financial_document_sequences",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    documentType: varchar("document_type", { length: 12 }).notNull(),
+    financialYearStart: integer("financial_year_start").notNull(),
+    lastNumber: integer("last_number").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      "financial_document_sequences_type_check",
+      sql`${table.documentType} in ('quotation','invoice')`,
+    ),
+    check("financial_document_sequences_number_check", sql`${table.lastNumber} between 0 and 9999`),
+    uniqueIndex("financial_document_sequences_scope_unique").on(
+      table.organizationId,
+      table.documentType,
+      table.financialYearStart,
+    ),
+  ],
+);
+
+export const paymentReversals = pgTable(
+  "payment_reversals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    paymentId: uuid("payment_id").notNull(),
+    amountPaise: bigint("amount_paise", { mode: "bigint" }).notNull(),
+    reason: varchar("reason", { length: 500 }).notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "payment_reversals_organization_payment_fk",
+      columns: [table.organizationId, table.paymentId],
+      foreignColumns: [payments.organizationId, payments.id],
+    }).onDelete("restrict"),
+    check("payment_reversals_amount_check", sql`${table.amountPaise} > 0`),
+    check(
+      "payment_reversals_reason_check",
+      sql`char_length(trim(${table.reason})) between 1 and 500`,
+    ),
+    index("payment_reversals_organization_payment_idx").on(
+      table.organizationId,
+      table.paymentId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const financialAuditEvents = pgTable(
+  "financial_audit_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "restrict" }),
+    actorUserId: uuid("actor_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    eventType: varchar("event_type", { length: 40 }).notNull(),
+    entityType: varchar("entity_type", { length: 24 }).notNull(),
+    entityId: uuid("entity_id").notNull(),
+    details: jsonb("details").$type<Record<string, string | number>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("financial_audit_events_organization_created_idx").on(
+      table.organizationId,
+      table.createdAt,
+      table.id,
+    ),
+    index("financial_audit_events_entity_idx").on(
+      table.organizationId,
+      table.entityType,
+      table.entityId,
+      table.createdAt,
+    ),
+  ],
+);
