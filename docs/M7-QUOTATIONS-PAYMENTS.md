@@ -1,6 +1,6 @@
 # M7 — Quotations, invoices and payment status
 
-**Status:** M7 baseline merged; Product Owner acceptance review pending. Financial hardening is being implemented in draft PR review and is not merged yet. This milestone adds a manual lead-to-payment record workflow; it does not process or move money.
+**Status:** M7 baseline implementation (PR #20) and financial hardening (PR #27) are merged. GitHub Actions CI passed on verified `main` commit `1c22e8e1b8fa900658410105871ab6e419bd57c3`. This records merge and automated CI status only; it is not Product Owner acceptance, production acceptance, or authorization to process or move money. Product Owner acceptance remains pending. This milestone adds a manual lead-to-payment record workflow; it does not process or move money.
 
 ## Approved product baseline
 
@@ -21,7 +21,7 @@
 - Payment idempotency is mandatory. A retry with the same organization-scoped key and identical payload returns the original payment; reusing a key with a different payload is rejected.
 - Full and partial payment reversals are separate immutable rows. Only owner/admin may reverse, and a non-empty reason is required.
 - Financial audit events are append-only and protected against UPDATE/DELETE by PostgreSQL triggers.
-- Implementation is proposed in the current draft PR and remains unmerged until Product Owner review.
+- The financial hardening implementation was merged in PR #27. Its merge and passing CI do not establish production acceptance; Product Owner review remains pending.
 
 ## Included workflow
 
@@ -99,7 +99,7 @@ The names below are the exact Vitest test titles. PostgreSQL integration tests r
 
 - Migration `0005` does not update quotation or invoice document-number columns; existing values are left in place.
 - The 10,000th number attempt throws the same generic `Invalid request.` error used for invalid requests; the transaction rolls the attempted counter increment back.
-- `financial_audit_events.details` stores only reversal ID and amount for reversal events. Free-form reason text remains in `payment_reversals.reason`; customer contact data and payment references are not copied into audit details.
+- Audit-reason redaction and the absence of sensitive data in audit details have not been independently verified as part of this documentation closeout. Treat this as an open verification item; do not infer it from the merge or CI result.
 - The browser key generator uses Web Crypto `getRandomValues`, not `crypto.randomUUID()`. The former is available in insecure contexts, including ordinary HTTP LAN origins in supported browsers.
 - Append-only retention is a deliberate current limitation: organization deletion is blocked by the audit/reversal foreign keys and append-only triggers; user deletion is blocked while referenced by audit/reversal actor fields. No retention, anonymization or lawful-erasure workflow exists yet. This is documented as a retention/deletion gap, not a complete legal retention policy.
 
