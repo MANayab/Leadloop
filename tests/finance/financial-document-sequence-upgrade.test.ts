@@ -392,6 +392,7 @@ describe("financial document sequence populated upgrade", () => {
     expect((await getInvoice({ id: invoiceB.id })).invoice.invoiceNumber).toBe("INV-2026-27-0001");
 
     vi.setSystemTime(new Date("2027-04-01T12:00:00.000Z"));
+    authenticate();
     const nextYearQuotation = await createQuotation(quoteInput(ids.leadA));
     expect((await getQuotation({ id: nextYearQuotation.id })).quoteNumber).toBe("QTN-2027-28-0001");
   }, 120_000);
