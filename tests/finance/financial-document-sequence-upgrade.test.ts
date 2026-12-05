@@ -27,17 +27,14 @@ const mockContext = vi.mocked(getActiveOrganizationContext);
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  throw new Error(
-    "DATABASE_URL is required for the financial document sequence upgrade test.",
-  );
+  throw new Error("DATABASE_URL is required for the financial document sequence upgrade test.");
 }
 
 type MigrationJournal = {
   entries: Array<{ tag: string }>;
 };
 
-const scratchDatabaseName =
-  \`leadloop_upgrade_\${process.pid}_\${randomUUID().replaceAll("-", "")}\`;
+const scratchDatabaseName = `leadloop_upgrade_${process.pid}_${randomUUID().replaceAll("-", "")}`;
 const scratchUrl = new URL(databaseUrl);
 const maintenanceUrl = new URL(databaseUrl);
 maintenanceUrl.pathname = "/postgres";
@@ -65,10 +62,7 @@ function authenticate(userId = ids.userA, organizationId = ids.orgA) {
 }
 
 async function executeMigration(client: Client, filename: string) {
-  const migration = await readFile(
-    new URL(\`../../drizzle/\${filename}\`, import.meta.url),
-    "utf8",
-  );
+  const migration = await readFile(new URL(`../../drizzle/${filename}`, import.meta.url), "utf8");
 
   for (const statement of migration.split("--> statement-breakpoint")) {
     if (statement.trim()) {
@@ -83,15 +77,10 @@ async function readMigrationFilenames() {
     "utf8",
   );
   const journal = JSON.parse(journalText) as MigrationJournal;
-  const filenames = journal.entries.map(({ tag }) => \`\${tag}.sql\`);
+  const filenames = journal.entries.map(({ tag }) => `${tag}.sql`);
 
-  if (
-    filenames.length < 6 ||
-    filenames.at(-1) !== "0005_m7_financial_hardening.sql"
-  ) {
-    throw new Error(
-      "Expected 0005_m7_financial_hardening.sql to be the final journal entry.",
-    );
+  if (filenames.length < 6 || filenames.at(-1) !== "0005_m7_financial_hardening.sql") {
+    throw new Error("Expected 0005_m7_financial_hardening.sql to be the final journal entry.");
   }
 
   return filenames;
@@ -99,75 +88,56 @@ async function readMigrationFilenames() {
 
 async function seedHistoricalDocuments(client: Client) {
   await client.query(
-    \`
+    `
       INSERT INTO "user" ("id", "name", "email")
       VALUES
         ($1, 'Upgrade User A', $2),
         ($3, 'Upgrade User B', $4)
-    \`,
+    `,
     [
       ids.userA,
-      \`upgrade-a-\${ids.userA}@example.test\`,
+      `upgrade-a-${ids.userA}@example.test`,
       ids.userB,
-      \`upgrade-b-\${ids.userB}@example.test\`,
+      `upgrade-b-${ids.userB}@example.test`,
     ],
   );
 
   await client.query(
-    \`
+    `
       INSERT INTO "organization" ("id", "name", "slug", "created_at")
       VALUES
         ($1, 'Upgrade Organization A', $2, now()),
         ($3, 'Upgrade Organization B', $4, now())
-    \`,
-    [
-      ids.orgA,
-      \`upgrade-org-a-\${ids.orgA}\`,
-      ids.orgB,
-      \`upgrade-org-b-\${ids.orgB}\`,
-    ],
+    `,
+    [ids.orgA, `upgrade-org-a-${ids.orgA}`, ids.orgB, `upgrade-org-b-${ids.orgB}`],
   );
 
   await client.query(
-    \`
+    `
       INSERT INTO "member" (
         "id", "organization_id", "user_id", "role", "created_at"
       )
       VALUES
         ($1, $2, $3, 'owner', now()),
         ($4, $5, $6, 'owner', now())
-    \`,
-    [
-      ids.memberA,
-      ids.orgA,
-      ids.userA,
-      ids.memberB,
-      ids.orgB,
-      ids.userB,
-    ],
+    `,
+    [ids.memberA, ids.orgA, ids.userA, ids.memberB, ids.orgB, ids.userB],
   );
 
   await client.query(
-    \`
+    `
       INSERT INTO "leads" (
         "id", "organization_id", "name", "created_by"
       )
       VALUES
         ($1, $2, 'Upgrade Lead A', $3),
         ($4, $5, 'Upgrade Lead B', $6)
-    \`,
-    [
-      ids.leadA,
-      ids.orgA,
-      ids.userA,
-      ids.leadB,
-      ids.orgB,
-      ids.userB,
-    ],
+    `,
+    [ids.leadA, ids.orgA, ids.userA, ids.leadB, ids.orgB, ids.userB],
   );
 
   await client.query(
-    \`
+    `
       INSERT INTO "quotations" (
         "organization_id", "lead_id", "quote_number",
         "issue_date", "subtotal_paise", "discount_paise",
@@ -184,19 +154,12 @@ async function seedHistoricalDocuments(client: Client) {
           DATE '2026-04-03', 10000, 0, 0, 0, 10000, $3),
         ($4, $5, 'QTN-2026-27-0003',
           DATE '2026-04-01', 10000, 0, 0, 0, 10000, $6)
-    \`,
-    [
-      ids.orgA,
-      ids.leadA,
-      ids.userA,
-      ids.orgB,
-      ids.leadB,
-      ids.userB,
-    ],
+    `,
+    [ids.orgA, ids.leadA, ids.userA, ids.orgB, ids.leadB, ids.userB],
   );
 
   await client.query(
-    \`
+    `
       INSERT INTO "invoices" (
         "organization_id", "lead_id", "invoice_number",
         "issue_date", "due_date", "subtotal_paise",
@@ -213,7 +176,7 @@ async function seedHistoricalDocuments(client: Client) {
         ($1, $2, 'INV-2026-99-0099',
           DATE '2026-04-02', DATE '2026-04-15',
           10000, 0, 0, 0, 10000, $3)
-    \`,
+    `,
     [ids.orgA, ids.leadA, ids.userA],
   );
 }
@@ -225,18 +188,16 @@ async function cleanupScratchDatabase() {
     try {
       if (adminClient && scratchDatabaseCreated) {
         await adminClient.query(
-          \`
+          `
             SELECT pg_terminate_backend(pid)
             FROM pg_stat_activity
             WHERE datname = $1
               AND pid <> pg_backend_pid()
-          \`,
+          `,
           [scratchDatabaseName],
         );
 
-        await adminClient.query(
-          \`DROP DATABASE IF EXISTS "\${scratchDatabaseName}"\`,
-        );
+        await adminClient.query(`DROP DATABASE IF EXISTS "${scratchDatabaseName}"`);
         scratchDatabaseCreated = false;
       }
     } finally {
@@ -273,14 +234,14 @@ describe("financial document sequence populated upgrade", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-05T12:00:00.000Z"));
 
-    scratchUrl.pathname = \`/\${scratchDatabaseName}\`;
+    scratchUrl.pathname = `/${scratchDatabaseName}`;
     adminClient = new Client({
       connectionString: maintenanceUrl.toString(),
     });
 
     try {
       await adminClient.connect();
-      await adminClient.query(\`CREATE DATABASE "\${scratchDatabaseName}"\`);
+      await adminClient.query(`CREATE DATABASE "${scratchDatabaseName}"`);
       scratchDatabaseCreated = true;
 
       const scratchClient = new Client({
@@ -319,9 +280,9 @@ describe("financial document sequence populated upgrade", () => {
   }, 120_000);
 
   it("uses the scratch database through the DAL's lazy database connection", async () => {
-    const [databaseRow] = await getDb().select({
-      name: sql<string>\`current_database()\`,
-    });
+    const databaseRow = (
+      await getDb().execute<{ name: string }>(sql`select current_database() as name`)
+    ).rows[0];
 
     expect(databaseRow?.name).toBe(scratchDatabaseName);
   });
@@ -403,18 +364,12 @@ describe("financial document sequence populated upgrade", () => {
       .from(invoices)
       .where(eq(invoices.organizationId, ids.orgA));
     expect(historicalInvoices.map((row) => row.invoiceNumber)).toEqual(
-      expect.arrayContaining([
-        "INV-2025-26-0005",
-        "INV-2026-27-0012",
-        "INV-2026-99-0099",
-      ]),
+      expect.arrayContaining(["INV-2025-26-0005", "INV-2026-27-0012", "INV-2026-99-0099"]),
     );
 
     authenticate();
     const quotationA = await createQuotation(quoteInput(ids.leadA));
-    expect((await getQuotation({ id: quotationA.id })).quoteNumber).toBe(
-      "QTN-2026-27-0008",
-    );
+    expect((await getQuotation({ id: quotationA.id })).quoteNumber).toBe("QTN-2026-27-0008");
 
     await markQuotationSent({ id: quotationA.id });
     await acceptQuotation({ id: quotationA.id });
@@ -422,15 +377,11 @@ describe("financial document sequence populated upgrade", () => {
       quotationId: quotationA.id,
       dueDate: "2099-12-31",
     });
-    expect((await getInvoice({ id: invoiceA.id })).invoice.invoiceNumber).toBe(
-      "INV-2026-27-0013",
-    );
+    expect((await getInvoice({ id: invoiceA.id })).invoice.invoiceNumber).toBe("INV-2026-27-0013");
 
     authenticate(ids.userB, ids.orgB);
     const quotationB = await createQuotation(quoteInput(ids.leadB));
-    expect((await getQuotation({ id: quotationB.id })).quoteNumber).toBe(
-      "QTN-2026-27-0004",
-    );
+    expect((await getQuotation({ id: quotationB.id })).quoteNumber).toBe("QTN-2026-27-0004");
 
     await markQuotationSent({ id: quotationB.id });
     await acceptQuotation({ id: quotationB.id });
@@ -438,14 +389,10 @@ describe("financial document sequence populated upgrade", () => {
       quotationId: quotationB.id,
       dueDate: "2099-12-31",
     });
-    expect((await getInvoice({ id: invoiceB.id })).invoice.invoiceNumber).toBe(
-      "INV-2026-27-0001",
-    );
+    expect((await getInvoice({ id: invoiceB.id })).invoice.invoiceNumber).toBe("INV-2026-27-0001");
 
     vi.setSystemTime(new Date("2027-04-01T12:00:00.000Z"));
     const nextYearQuotation = await createQuotation(quoteInput(ids.leadA));
-    expect(
-      (await getQuotation({ id: nextYearQuotation.id })).quoteNumber,
-    ).toBe("QTN-2027-28-0001");
+    expect((await getQuotation({ id: nextYearQuotation.id })).quoteNumber).toBe("QTN-2027-28-0001");
   }, 120_000);
 });
