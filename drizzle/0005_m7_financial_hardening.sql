@@ -103,7 +103,7 @@ BEGIN
               ON o."id" = d."organization_id"
           ) source_rows
         ) parsed
-        WHERE parsed.number_parts IS NOT NULL
+        WHERE parsed.sequence_number IS NOT NULL
           AND parsed.encoded_financial_year_start =
               parsed.derived_financial_year_start
           AND parsed.encoded_financial_year_end =
