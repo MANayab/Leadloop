@@ -162,6 +162,21 @@ function getPeriodDates(
 }
 
 /**
+ * Returns the uncapped first instant of tomorrow in the supplied timezone.
+ *
+ * Unlike resolveDashboardPeriod, this boundary is not capped at now.
+ */
+export function getNextLocalDayStart(now: Date, timeZone: string): Date {
+  assertValidDate(now);
+  assertValidTimeZone(timeZone);
+
+  const today = getDateInTimeZone(now, timeZone);
+  const tomorrow = addCalendarDays(today, 1);
+
+  return firstInstantOfLocalDate(tomorrow, timeZone);
+}
+
+/**
  * Resolves a dashboard period using the organization's IANA timezone.
  *
  * The returned instants form a half-open interval [startUtc, endUtc).

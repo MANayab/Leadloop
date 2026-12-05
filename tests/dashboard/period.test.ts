@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { InvalidInputError } from "../../src/lib/auth/errors";
 import { getDateInTimeZone } from "../../src/lib/finance/financial-year";
-import { resolveDashboardPeriod } from "../../src/lib/dashboard/period";
+import { getNextLocalDayStart, resolveDashboardPeriod } from "../../src/lib/dashboard/period";
 import { dashboardPeriodSchema } from "../../src/lib/dashboard/schema";
 
 const instant = (value: string) => new Date(value);
@@ -345,5 +345,55 @@ describe("resolveDashboardPeriod", () => {
 
     expect(result.startUtc.toISOString()).toBe("2026-12-03T18:30:00.000Z");
     expect(result.endUtc.toISOString()).toBe("2026-12-04T18:30:00.000Z");
+  });
+});
+
+describe("getNextLocalDayStart", () => {
+  it("returns the next local midnight in Asia/Kolkata", () => {
+    const result = getNextLocalDayStart(instant("2026-12-05T12:00:00.000Z"), "Asia/Kolkata");
+
+    expect(result.toISOString()).toBe("2026-12-05T18:30:00.000Z");
+  });
+
+  it("returns a 23-hour next local day across New York spring-forward", () => {
+    const now = instant("2026-03-08T12:00:00.000Z");
+    const result = getNextLocalDayStart(now, "America/New_York");
+
+    expect(getDateInTimeZone(now, "America/New_York")).toBe("2026-03-08");
+    expect(result.toISOString()).toBe("2026-03-09T04:00:00.000Z");
+    expect(result.getTime() - instant("2026-03-08T05:00:00.000Z").getTime()).toBe(
+      23 * 60 * 60 * 1000,
+    );
+  });
+
+  it("returns a 25-hour next local day across New York fall-back", () => {
+    const now = instant("2026-11-01T12:00:00.000Z");
+    const result = getNextLocalDayStart(now, "America/New_York");
+
+    expect(getDateInTimeZone(now, "America/New_York")).toBe("2026-11-01");
+    expect(result.toISOString()).toBe("2026-11-02T05:00:00.000Z");
+    expect(result.getTime() - instant("2026-11-01T04:00:00.000Z").getTime()).toBe(
+      25 * 60 * 60 * 1000,
+    );
+  });
+
+  it("returns tomorrow's boundary when now is exactly local midnight", () => {
+    const now = instant("2026-12-04T18:30:00.000Z");
+    const result = getNextLocalDayStart(now, "Asia/Kolkata");
+
+    expect(getDateInTimeZone(now, "Asia/Kolkata")).toBe("2026-12-05");
+    expect(result.toISOString()).toBe("2026-12-05T18:30:00.000Z");
+  });
+
+  it("rejects an invalid timezone", () => {
+    expect(() =>
+      getNextLocalDayStart(instant("2026-12-05T12:00:00.000Z"), "Not/A_Time_Zone"),
+    ).toThrow(InvalidInputError);
+  });
+
+  it("rejects an invalid injected Date", () => {
+    expect(() => getNextLocalDayStart(new Date(Number.NaN), "Asia/Kolkata")).toThrow(
+      InvalidInputError,
+    );
   });
 });
