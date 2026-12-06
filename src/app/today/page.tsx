@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AccessDeniedError, AuthenticationRequiredError } from "@/lib/auth/errors";
@@ -29,6 +30,11 @@ export default async function TodayPage({
 
   return (
     <AppShell active="today">
+      <div className="flex justify-end">
+        <Link href="/dashboard" className="secondary touch inline-flex items-center justify-center">
+          Dashboard
+        </Link>
+      </div>
       <TodayWorkspace overview={overview} />
     </AppShell>
   );
