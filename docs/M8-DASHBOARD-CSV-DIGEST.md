@@ -51,7 +51,7 @@ PR #30 records that `InvalidInputError` can also arise from a misconfigured orga
 - Build a digest builder and secret-protected endpoint. No scheduler, scheduled workflow, provider delivery or deployment in M8 scope.
 - Keep secrets out of source, logs and responses; apply authorization and abuse controls.
 
-## Slice B manual acceptance — outstanding
+## Slice B manual acceptance outstanding
 
 PR #30's manual checklist remains uncompleted. Verify and record device/browser and exact commit SHA for each item; do not infer acceptance from merge or CI:
 
