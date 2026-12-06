@@ -51,16 +51,12 @@ export function parseDashboardPeriodQuery(
       endDate,
     });
 
-    return parsed.success
-      ? { valid: true, selection: parsed.data }
-      : { valid: false };
+    return parsed.success ? { valid: true, selection: parsed.data } : { valid: false };
   }
 
   const parsed = dashboardPeriodSchema.safeParse({
     type: periodType,
   });
 
-  return parsed.success
-    ? { valid: true, selection: parsed.data }
-    : { valid: false };
+  return parsed.success ? { valid: true, selection: parsed.data } : { valid: false };
 }
