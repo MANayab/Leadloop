@@ -90,4 +90,4 @@ Slices C, D and E have not been implemented. When implemented, tests must cover 
 
 ## Manual acceptance
 
-Record device, browser, commit SHA, steps and result. Do not treat a local smoke test as Product Owner acceptance or production readiness. The [2026-12-04 local smoke test](acceptance/2026-12-04-local-smoke-test.md) is limited to one Android phone/browser.
+Record device, browser, commit SHA, steps and result. Do not use local smoke tests as evidence of Product Owner acceptance or production readiness. No local test is cited as evidence for M8 Slice B acceptance.
