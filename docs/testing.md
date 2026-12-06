@@ -59,20 +59,35 @@ Prove cross-tenant denial for follow-up reads/mutations; member assignment restr
 
 ## M7 quotation and payment acceptance tests
 
-The merged M7 baseline tests cover integer-paise calculations, quotation and invoice snapshots, partial payments, overpayment rejection, void behavior and cross-tenant denial. Product Owner acceptance is still pending.
+M7 baseline implementation (PR #20) and financial hardening (PR #27) are merged. The current `main` commit `f99bad14f303eb7673c7e06e7559e8dc955f585e` has a successful GitHub Actions Quality checks run ([#47666130269](https://github.com/MANayab/Leadloop/actions/runs/47666130269)). This records merged code and automated CI only. Product Owner acceptance remains pending; production acceptance remains pending.
 
-The M7 hardening draft PR adds automated tests for the following; CI and review must pass on its exact final head before these controls are considered merged:
+The merged automated coverage is maintained in:
 
-- Race-safe, gapless per-organization quotation (`QTN-YYYY-YY-NNNN`) and invoice (`INV-YYYY-YY-NNNN`) numbering by document type and financial year; organization timezone determines the 1 April–31 March boundary. Verify rollback reuse and concurrent creation.
-- Payment idempotency: replaying the same idempotency key must not create a second payment or alter the balance twice; conflicting reuse must be rejected safely.
-- Payment reversal: full/partial reversal rows, owner/admin authorization, mandatory reason, immutable original payment history and database-protected append-only audit events.
-- Concurrent-payment integration test: submit two independent payments concurrently against an invoice whose remaining balance can accept only one; verify no overpayment, no lost update and correct persisted ledger/balance.
-- Prove no customer PII, payment references or secrets appear in captured logs for success and failure paths.
+- `tests/finance/financial-year.test.ts`: organization-timezone financial-year boundary and QTN/INV numbering format.
+- `tests/finance/idempotency-key.test.ts`: UUID idempotency-key generation and uniqueness.
+- `tests/finance/finance-dal.test.ts`: financial DAL authorization, tenant scoping, document/payment behavior, idempotency, reversals and transactional integrity.
+- `tests/finance/financial-document-sequence-upgrade.test.ts`: historical sequence backfill and subsequent numbering after migration.
+- `tests/finance/money.test.ts`: exact paise parsing/calculation and INR formatting; see the exact test map in [M7 documentation](M7-QUOTATIONS-PAYMENTS.md#automated-acceptance--test-to-requirement-map).
 
-## M8 acceptance gates
+PostgreSQL-backed tests require a reachable database and run against CI's PostgreSQL service. A successful CI run is not Product Owner or production acceptance.
 
-Use [the final M8 decisions](decisions.md#m8--final-product-owner-decisions-confirmed-2026-12-04). Tests must cover dashboard tenant/role visibility, members receiving no financial aggregates, CSV allowlists/formula escaping/row/date/rate limits, content-free audit events, security email scope and digest opt-in/role restrictions. Each implementation slice needs tenant-isolation tests and green exact-head CI.
+## M8 automated coverage — Slices A and B merged
+
+The following test files exist on `main` and cover the merged M8 A/B implementation:
+
+- `tests/dashboard/period.test.ts` (Slice A): period schema validation; preset and custom ranges; malformed/impossible dates; 366-day limit; future-date rejection; organization-local day/month/year boundaries; invalid timezones; half-open intervals; DST spring-forward/fall-back; ambiguous/nonexistent local midnight behavior.
+- `tests/dashboard/dashboard-dal.test.ts` (Slice A): lead/follow-up metrics; owner/admin organization-wide results; member assignment filtering; quotation and financial aggregates; reversals; cross-organization isolation; removed/non-member denial; invalid clock/range handling; read-only behavior.
+- `tests/dashboard/query.test.ts` (Slice B): default and preset query parsing; valid custom dates; unknown/repeated/missing/malformed parameters; reversed dates; delegation of future-date and maximum-range rules to the DAL.
+- `tests/finance/money.test.ts` (Slice B change): Indian lakh/crore grouping; negative signed paise; canonical integer-string validation; zero/one paise; exact INR and tax calculations.
+
+The current `main` commit `f99bad14f303eb7673c7e06e7559e8dc955f585e` has a successful GitHub Actions Quality checks run ([#47666130269](https://github.com/MANayab/Leadloop/actions/runs/47666130269)), including the Test and Format check steps. This is automated CI evidence for that SHA only; it does not establish Product Owner acceptance or production acceptance. Slice B's manual checklist remains outstanding.
+
+Slices C (CSV export), D (provider-agnostic security email transport/messages) and E (opt-in digest builder/protected endpoint) are not implemented. Their approved acceptance requirements remain in [the M8 scope document](M8-DASHBOARD-CSV-DIGEST.md).
+
+## M8 remaining acceptance gates
+
+Slices C, D and E have not been implemented. When implemented, tests must cover CSV role denial, tenant isolation, allowlisted columns, row/date/rate limits, formula escaping, streaming/encoding and content-free audit records; security-email scope and safe transport behavior; and digest opt-in, owner/admin role restrictions, endpoint authorization and abuse controls. Each remaining slice requires its own scoped PR and green CI on its exact latest head.
 
 ## Manual acceptance
 
-Record device, browser, commit SHA, steps and result. Do not treat a local smoke test as Product Owner acceptance or production readiness. The [2026-12-04 local smoke test](acceptance/2026-12-04-local-smoke-test.md) is limited to one Android phone/browser.
+Record device, browser, commit SHA, steps and result. Do not use local smoke tests as evidence of Product Owner acceptance or production readiness. No local test is cited as evidence for M8 Slice B acceptance.

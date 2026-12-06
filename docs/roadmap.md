@@ -1,6 +1,6 @@
 # Roadmap
 
-M0–M7 implementation is merged. This roadmap distinguishes merged implementation, manual/Product Owner acceptance and future work. It does not imply production readiness or launch approval.
+M0–M8 Slices A and B implementation is merged. This roadmap distinguishes merged implementation, manual/Product Owner acceptance and future work. It does not imply production readiness or launch approval.
 
 ## Milestone status
 
@@ -12,18 +12,16 @@ M0–M7 implementation is merged. This roadmap distinguishes merged implementati
 - **M4 — Mobile-first app shell and leads:** Implemented and merged.
 - **M5 — Follow-ups and Today workflow:** Implemented and merged.
 - **M6 — PWA foundation and installability:** Implementation merged; Android and iPhone device acceptance pending.
-- **M7 — Quotations and payment status:** Baseline implementation (PR #20) and financial hardening (PR #27) are merged. The verified `main` commit `1c22e8e1b8fa900658410105871ab6e419bd57c3` passed its GitHub Actions CI run. Merge and CI success do not constitute Product Owner acceptance or production acceptance; those remain separate.
-- **M8 — Dashboard, CSV and security email digest:** Scope and final Product Owner decisions are recorded and merged (PRs #22 and #25). Application implementation is pending and is not authorized by this roadmap entry.
+- **M7 — Quotations and payment status:** Baseline implementation (PR #20) and financial hardening (PR #27) are merged. The current verified `main` commit `f99bad14f303eb7673c7e06e7559e8dc955f585e` passed GitHub Actions Quality checks ([run #47666130269](https://github.com/MANayab/Leadloop/actions/runs/47666130269)). Product Owner acceptance remains pending; production acceptance remains pending.
+- **M8 — Dashboard, CSV and security email digest:** Scope and final Product Owner decisions are recorded (PRs #22 and #25). Slice A dashboard queries/DAL (PR #29) and Slice B dashboard UI (PR #30) are merged. Slice B manual acceptance remains outstanding. Slices C (CSV export), D (provider-agnostic security emails) and E (opt-in digest builder plus protected invocation endpoint) are not implemented. Product Owner acceptance and production acceptance remain pending.
 - **M9 — WhatsApp assisted mode:** Planned; not implemented.
 - **M10 — Production hardening:** Planned; not implemented.
 
 M7 closeout does not verify audit-reason redaction, M6 mobile device acceptance, or the reported onboarding stall at “Create your workspace”. The onboarding issue remains undiagnosed; no reproduction or resolution is recorded here.
 
-## Recorded local smoke test — not acceptance
+## M8 Slice B manual acceptance
 
-A local smoke test was reported on 2026-12-04 against PR #20 head e5c99449c3c0336e6de97d01229f90c083b67280, not current main. It is test evidence only; it does not close M6 device acceptance, M7 Product Owner acceptance or production readiness.
-
-See [2026-12-04 local smoke test](acceptance/2026-12-04-local-smoke-test.md).
+The Slice B manual checklist in [the M8 implementation record](M8-DASHBOARD-CSV-DIGEST.md#slice-b-manual-acceptance-outstanding) remains outstanding. No manual Product Owner acceptance or production acceptance is claimed.
 
 ## Milestone sequence
 

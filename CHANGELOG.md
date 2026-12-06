@@ -6,6 +6,8 @@ All notable changes are documented here. This changelog follows [Keep a Changelo
 
 ### Added
 
+- M8 Slice A dashboard metrics schema, timezone-aware period resolution and tenant/role-scoped DAL (PR #29).
+- M8 Slice B dashboard page and period selector, role-specific views, loading/error boundaries, query parsing and signed paise formatting (PR #30).
 - Professional README and documentation index covering product status, architecture, tenancy, security, development, testing and governance.
 - Explicit local environment instructions, including shell-export requirements for Drizzle Kit.
 - Pull request and exact-head squash-merge process documentation.
@@ -13,9 +15,9 @@ All notable changes are documented here. This changelog follows [Keep a Changelo
 ### Changed
 
 - M6 documentation distinguishes merged implementation from pending Android/iPhone acceptance.
-- M8 documentation records finalized Product Owner decisions and marks application implementation as pending.
+- M8 dashboard Slices A and B are merged (PRs #29 and #30); CSV export, security emails and the opt-in digest remain unimplemented, with Slice B manual acceptance outstanding.
 - Security guidance consolidated into one canonical docs/security.md file; duplicate docs/SECURITY.md removed.
-- M7 acceptance and outstanding hardening gaps clarified without claiming they are implemented.
+- M7 financial hardening (PR #27) recorded as merged; Product Owner and production acceptance remain separate and pending.
 
 ## [0.1.0-alpha.1] — draft, not published
 
@@ -41,5 +43,5 @@ All notable changes are documented here. This changelog follows [Keep a Changelo
 - Draft changelog entry only. No Git tag or GitHub Release has been created.
 - The product remains pre-release, uses an uncleared working name and is not deployed.
 - M6 real-device acceptance and M7 Product Owner acceptance remain pending.
-- M7 hardening is not implemented; M8 application work is pending.
+- M7 financial hardening and M8 dashboard Slices A/B are merged; M8 Slices C/D/E remain unimplemented and Slice B manual acceptance is outstanding.
 - M9 WhatsApp assisted mode and M10 production hardening are not implemented.

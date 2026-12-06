@@ -28,21 +28,21 @@ These are intended product personas, not claims from validated market research.
 - **M4 — Mobile-first app shell and lead management:** implemented and merged.
 - **M5 — Follow-ups and Today workflow:** implemented and merged.
 - **M6 — PWA manifest, installability and privacy-safe offline shell:** implemented and merged; Android/iPhone device acceptance pending.
-- **M7 — Quotations, invoice snapshots and manual partial-payment tracking:** baseline implemented and merged; financial hardening is in draft PR review and is not yet merged or accepted.
-- **M8 — Dashboard, CSV export, security emails and optional digest:** product decisions recorded; application implementation pending.
+- **M7 — Quotations, invoice snapshots and manual partial-payment tracking:** baseline (PR #20) and financial hardening (PR #27) are implemented and merged. Product Owner acceptance and production acceptance remain pending.
+- **M8 — Dashboard, CSV export, security emails and optional digest:** dashboard data layer (Slice A, PR #29) and dashboard UI (Slice B, PR #30) are merged. Slice B manual acceptance remains outstanding. Slice C (CSV export), D (provider-agnostic security emails) and E (opt-in digest builder plus protected invocation endpoint) are not implemented.
 - **M9 — WhatsApp assisted mode:** planned; not implemented.
 - **M10 — Production hardening:** planned; not implemented.
 
-### M7 financial hardening — draft PR, not yet merged
+### M7 financial hardening — merged (PR #27)
 
 - Quotation numbers: `QTN-2026-27-0001` format.
 - Invoice numbers: `INV-2026-27-0001` format.
-- Financial year: 1 April through 31 March, calculated using each organization’s configured timezone; counters reset each financial year.
-- Number allocation: sequential per organization, document type and financial year; transactional and gapless on rollback.
-- Payments: every payment requires an idempotency key; retries with the same payload do not duplicate the payment.
-- Reversals: full and partial reversals are recorded as immutable events; owner/admin only, with a mandatory reason. Append-only financial audit events are database-protected.
+- Financial year: 1 April through 31 March, calculated using each organization’s configured IANA timezone (default `Asia/Kolkata`); counters reset each financial year.
+- Number allocation: sequential per organization, document type and financial year; four-digit sequence; allocation and document creation share a transaction, so rollback does not consume a number. Historical displayed numbers are preserved.
+- Payments: organization-scoped idempotency keys prevent duplicate retries; conflicting payload reuse is rejected.
+- Reversals: full and partial reversals are separate append-only records; owner/admin only, with a mandatory reason. Financial audit events are protected against UPDATE/DELETE by PostgreSQL triggers.
 
-These are approved requirements, not implemented functionality.
+**Acceptance state:** M7 implementation is merged (baseline PR #20 and hardening PR #27). The current main commit `f99bad14f303eb7673c7e06e7559e8dc955f585e` has a successful GitHub Actions Quality checks run ([#47666130269](https://github.com/MANayab/Leadloop/actions/runs/47666130269)). Product Owner acceptance remains pending. Production acceptance remains pending.
 
 See [roadmap](docs/roadmap.md) and [final product decisions](docs/decisions.md).
 
