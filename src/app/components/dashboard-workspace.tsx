@@ -8,9 +8,7 @@ import type { DashboardPeriodSelection } from "@/lib/dashboard/schema";
 
 import { DashboardPeriodSelector } from "./dashboard-period-selector";
 
-type DashboardMetrics =
-  | DashboardOwnerAdminMetrics
-  | DashboardMemberMetrics;
+type DashboardMetrics = DashboardOwnerAdminMetrics | DashboardMemberMetrics;
 
 type DashboardLeadMetrics = DashboardMemberMetrics["leads"];
 
@@ -57,11 +55,7 @@ function MetricCard({
   );
 }
 
-function LeadsSection({
-  metrics,
-}: {
-  metrics: DashboardLeadMetrics;
-}) {
+function LeadsSection({ metrics }: { metrics: DashboardLeadMetrics }) {
   return (
     <section className="mt-6" aria-labelledby="dashboard-leads-heading">
       <div className="mb-3">
@@ -83,9 +77,7 @@ function LeadsSection({
               : `${metrics.conversionPercentage.toFixed(2)}%`
           }
           description={
-            metrics.conversionPercentage === null
-              ? "No leads in this period"
-              : undefined
+            metrics.conversionPercentage === null ? "No leads in this period" : undefined
           }
         />
       </div>
@@ -96,16 +88,9 @@ function LeadsSection({
           {metrics.byStatus.length ? (
             <ul className="mt-3 space-y-3">
               {metrics.byStatus.map((item) => (
-                <li
-                  key={item.status}
-                  className="flex items-center justify-between gap-3"
-                >
-                  <span className="capitalize">
-                    {item.status.replace(/_/g, " ")}
-                  </span>
-                  <span className="font-semibold tabular-nums">
-                    {item.count}
-                  </span>
+                <li key={item.status} className="flex items-center justify-between gap-3">
+                  <span className="capitalize">{item.status.replace(/_/g, " ")}</span>
+                  <span className="font-semibold tabular-nums">{item.count}</span>
                 </li>
               ))}
             </ul>
@@ -124,9 +109,7 @@ function LeadsSection({
                   className="flex items-center justify-between gap-3"
                 >
                   <span>{formatLeadSource(item.source)}</span>
-                  <span className="font-semibold tabular-nums">
-                    {item.count}
-                  </span>
+                  <span className="font-semibold tabular-nums">{item.count}</span>
                 </li>
               ))}
             </ul>
@@ -139,18 +122,11 @@ function LeadsSection({
   );
 }
 
-function FollowupsSection({
-  metrics,
-}: {
-  metrics: DashboardFollowupMetrics;
-}) {
+function FollowupsSection({ metrics }: { metrics: DashboardFollowupMetrics }) {
   return (
     <section className="mt-6" aria-labelledby="dashboard-followups-heading">
       <p className="eyebrow">STAY ON TRACK</p>
-      <h2
-        id="dashboard-followups-heading"
-        className="mb-3 mt-1 text-xl font-bold"
-      >
+      <h2 id="dashboard-followups-heading" className="mb-3 mt-1 text-xl font-bold">
         Follow-ups
       </h2>
 
@@ -158,20 +134,13 @@ function FollowupsSection({
         <MetricCard label="Open" value={metrics.openCount} />
         <MetricCard label="Overdue" value={metrics.overdueCount} />
         <MetricCard label="Due today" value={metrics.dueTodayCount} />
-        <MetricCard
-          label="Completed in period"
-          value={metrics.completedInPeriodCount}
-        />
+        <MetricCard label="Completed in period" value={metrics.completedInPeriodCount} />
       </div>
     </section>
   );
 }
 
-function MemberDashboard({
-  metrics,
-}: {
-  metrics: DashboardMemberMetrics;
-}) {
+function MemberDashboard({ metrics }: { metrics: DashboardMemberMetrics }) {
   return (
     <>
       <LeadsSection metrics={metrics.leads} />
@@ -180,11 +149,7 @@ function MemberDashboard({
   );
 }
 
-function OwnerAdminDashboard({
-  metrics,
-}: {
-  metrics: DashboardOwnerAdminMetrics;
-}) {
+function OwnerAdminDashboard({ metrics }: { metrics: DashboardOwnerAdminMetrics }) {
   return (
     <>
       <LeadsSection metrics={metrics.leads} />
@@ -192,31 +157,19 @@ function OwnerAdminDashboard({
 
       <section className="mt-6" aria-labelledby="dashboard-quotations-heading">
         <p className="eyebrow">SALES PROGRESS</p>
-        <h2
-          id="dashboard-quotations-heading"
-          className="mb-3 mt-1 text-xl font-bold"
-        >
+        <h2 id="dashboard-quotations-heading" className="mb-3 mt-1 text-xl font-bold">
           Quotations
         </h2>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <MetricCard
-            label="Sent in period"
-            value={metrics.quotations.sentInPeriodCount}
-          />
-          <MetricCard
-            label="Accepted in period"
-            value={metrics.quotations.acceptedInPeriodCount}
-          />
+          <MetricCard label="Sent in period" value={metrics.quotations.sentInPeriodCount} />
+          <MetricCard label="Accepted in period" value={metrics.quotations.acceptedInPeriodCount} />
         </div>
       </section>
 
       <section className="mt-6" aria-labelledby="dashboard-finance-heading">
         <p className="eyebrow">CASH AND COLLECTIONS</p>
-        <h2
-          id="dashboard-finance-heading"
-          className="mb-3 mt-1 text-xl font-bold"
-        >
+        <h2 id="dashboard-finance-heading" className="mb-3 mt-1 text-xl font-bold">
           Finance
         </h2>
 
@@ -229,18 +182,9 @@ function OwnerAdminDashboard({
             label="Net payments received"
             value={formatInr(metrics.paymentsReceivedNetPaise)}
           />
-          <MetricCard
-            label="Outstanding"
-            value={formatInr(metrics.outstanding.outstandingPaise)}
-          />
-          <MetricCard
-            label="Overdue invoices"
-            value={metrics.outstanding.overdueCount}
-          />
-          <MetricCard
-            label="Overdue amount"
-            value={formatInr(metrics.outstanding.overduePaise)}
-          />
+          <MetricCard label="Outstanding" value={formatInr(metrics.outstanding.outstandingPaise)} />
+          <MetricCard label="Overdue invoices" value={metrics.outstanding.overdueCount} />
+          <MetricCard label="Overdue amount" value={formatInr(metrics.outstanding.overduePaise)} />
         </div>
 
         <div className="panel mt-5">
@@ -258,9 +202,7 @@ function OwnerAdminDashboard({
                       {item.count} {item.count === "1" ? "invoice" : "invoices"}
                     </p>
                   </div>
-                  <p className="font-semibold tabular-nums">
-                    {formatInr(item.invoicedPaise)}
-                  </p>
+                  <p className="font-semibold tabular-nums">{formatInr(item.invoicedPaise)}</p>
                 </li>
               ))}
             </ul>

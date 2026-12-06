@@ -10,10 +10,7 @@ export default function DashboardLoading() {
         Loading your dashboard…
       </div>
 
-      <div
-        className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        aria-hidden="true"
-      >
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
         {Array.from({ length: 4 }, (_, index) => (
           <div className="panel min-h-28 motion-safe:animate-pulse" key={index}>
             <div className="h-3 w-2/3 rounded bg-slate-200" />

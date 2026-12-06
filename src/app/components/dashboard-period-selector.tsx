@@ -9,11 +9,7 @@ const presetPeriods = [
   { value: "this_month", label: "This month" },
 ] as const;
 
-export function DashboardPeriodSelector({
-  selection,
-}: {
-  selection: DashboardPeriodSelection;
-}) {
+export function DashboardPeriodSelector({ selection }: { selection: DashboardPeriodSelection }) {
   return (
     <section className="panel mt-6" aria-labelledby="dashboard-period-heading">
       <div>
@@ -23,17 +19,12 @@ export function DashboardPeriodSelector({
         </h2>
       </div>
 
-      <nav
-        aria-label="Dashboard reporting period"
-        className="mt-4 flex flex-wrap gap-2"
-      >
+      <nav aria-label="Dashboard reporting period" className="mt-4 flex flex-wrap gap-2">
         {presetPeriods.map((period) => (
           <Link
             key={period.value}
             href={`/dashboard?period=${period.value}`}
-            aria-current={
-              selection.type === period.value ? "page" : undefined
-            }
+            aria-current={selection.type === period.value ? "page" : undefined}
             className={
               selection.type === period.value
                 ? "primary touch inline-flex items-center justify-center"
@@ -57,9 +48,7 @@ export function DashboardPeriodSelector({
               type="date"
               name="startDate"
               required
-              defaultValue={
-                selection.type === "custom" ? selection.startDate : ""
-              }
+              defaultValue={selection.type === "custom" ? selection.startDate : ""}
             />
           </label>
 
@@ -70,9 +59,7 @@ export function DashboardPeriodSelector({
               type="date"
               name="endDate"
               required
-              defaultValue={
-                selection.type === "custom" ? selection.endDate : ""
-              }
+              defaultValue={selection.type === "custom" ? selection.endDate : ""}
             />
           </label>
         </div>
