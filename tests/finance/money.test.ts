@@ -16,6 +16,29 @@ describe("exact INR money", () => {
     expect(formatInr(123456789n)).toBe("₹12,34,567.89");
   });
 
+  it("formats paise using Indian lakh and crore grouping", () => {
+    expect(formatInr("100000")).toBe("₹1,000.00");
+    expect(formatInr("10000000")).toBe("₹1,00,000.00");
+    expect(formatInr("9007199254740993")).toBe("₹9,00,71,99,25,47,409.93");
+  });
+
+  it("formats negative paise with the sign before the rupee symbol", () => {
+    expect(formatInr("-123456")).toBe("-₹1,234.56");
+    expect(formatInr(-1n)).toBe("-₹0.01");
+  });
+
+  it("formats zero and one paise with exactly two decimal places", () => {
+    expect(formatInr("0")).toBe("₹0.00");
+    expect(formatInr("1")).toBe("₹0.01");
+    expect(formatInr(0n)).toBe("₹0.00");
+  });
+
+  it("rejects non-canonical paise strings", () => {
+    for (const value of ["", "-0", "00", "0123", "+123", " 123", "123 ", "1.0", "1.00", "1e3"]) {
+      expect(() => formatInr(value)).toThrow(RangeError);
+    }
+  });
+
   it("rejects malformed, negative, over-precision and oversized values", () => {
     for (const value of ["-1", "1.001", "1.", "01.00", "1,000", "1000000000000.00"]) {
       expect(() => parseInrToPaise(value)).toThrow(RangeError);

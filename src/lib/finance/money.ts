@@ -30,11 +30,35 @@ export function paiseToInput(value: bigint | string): string {
   return rupees.toString() + "." + fraction;
 }
 
+function groupIndianDigits(digits: string): string {
+  if (digits.length <= 3) {
+    return digits;
+  }
+
+  let remaining = digits.slice(0, -3);
+  let grouped = digits.slice(-3);
+
+  while (remaining.length > 0) {
+    grouped = remaining.slice(-2) + "," + grouped;
+    remaining = remaining.slice(0, -2);
+  }
+
+  return grouped;
+}
+
 export function formatInr(value: bigint | string): string {
-  const paise = BigInt(value);
-  const rupees = paise / 100n;
-  const fraction = (paise % 100n).toString().padStart(2, "0");
-  return "₹" + new Intl.NumberFormat("en-IN").format(rupees) + "." + fraction;
+  if (typeof value === "string" && !/^(?:0|[1-9]\d*|-[1-9]\d*)$/.test(value)) {
+    throw new RangeError("Invalid paise value");
+  }
+
+  const paise = typeof value === "bigint" ? value : BigInt(value);
+  const isNegative = paise < 0n;
+  const absolutePaise = isNegative ? -paise : paise;
+  const rupees = (absolutePaise / 100n).toString();
+  const fraction = (absolutePaise % 100n).toString().padStart(2, "0");
+  const sign = isNegative ? "-" : "";
+
+  return sign + "₹" + groupIndianDigits(rupees) + "." + fraction;
 }
 
 export function parseTaxRateBps(value: string): number {
