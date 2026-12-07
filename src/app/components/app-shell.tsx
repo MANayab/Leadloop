@@ -1,6 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+const navigation = [
+  { href: "/today", label: "Today", glyph: "◷", key: "today" },
+  { href: "/leads", label: "Leads", glyph: "◎", key: "leads" },
+  { href: "/more", label: "More", glyph: "•••", key: "more" },
+] as const;
+
 export function AppShell({
   children,
   active = "leads",
@@ -11,22 +17,24 @@ export function AppShell({
   return (
     <div className="app-frame">
       <header className="topbar">
-        <Link href="/leads" className="font-bold tracking-tight">
-          Leadloop
+        <Link href="/today" className="brand-lockup" aria-label="Leadloop home">
+          <span className="brand-mark" aria-hidden="true">∞</span>
+          <span className="brand-name">Leadloop</span>
         </Link>
-        <span className="text-xs text-slate-500">Your workspace</span>
+        <span className="workspace-chip">Your workspace</span>
       </header>
-      <main className="app-content">{children}</main>
+      <main className="app-content page-enter">{children}</main>
       <nav aria-label="Main navigation" className="bottom-nav">
-        <Link aria-current={active === "today" ? "page" : undefined} href="/today">
-          Today
-        </Link>
-        <Link aria-current={active === "leads" ? "page" : undefined} href="/leads">
-          Leads
-        </Link>
-        <Link aria-current={active === "more" ? "page" : undefined} href="/more">
-          More
-        </Link>
+        {navigation.map((item) => (
+          <Link
+            key={item.key}
+            aria-current={active === item.key ? "page" : undefined}
+            href={item.href}
+          >
+            <span className="nav-glyph" aria-hidden="true">{item.glyph}</span>
+            <span>{item.label}</span>
+          </Link>
+        ))}
       </nav>
     </div>
   );
