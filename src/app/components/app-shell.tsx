@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ThemeToggle } from "./theme-toggle";
+
 const navigation = [
   { href: "/today", label: "Today", glyph: "◷", key: "today" },
   { href: "/leads", label: "Leads", glyph: "◎", key: "leads" },
@@ -21,7 +23,10 @@ export function AppShell({
           <span className="brand-mark" aria-hidden="true">∞</span>
           <span className="brand-name">Leadloop</span>
         </Link>
-        <span className="workspace-chip">Your workspace</span>
+        <div className="flex items-center gap-2">
+          <span className="workspace-chip hidden sm:inline-flex">Your workspace</span>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="app-content page-enter">{children}</main>
       <nav aria-label="Main navigation" className="bottom-nav">
