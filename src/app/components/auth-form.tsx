@@ -9,11 +9,12 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit(form: FormData) {
+  async function submit(formElement: HTMLFormElement) {
     setBusy(true);
     setError("");
 
     try {
+      const form = new FormData(formElement);
       const email = String(form.get("email") ?? "");
       const password = String(form.get("password") ?? "");
       const result =
@@ -39,7 +40,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   }
 
   return (
-    <form action={async (data) => submit(data)} className="space-y-4">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit(event.currentTarget);
+      }}
+      className="space-y-4"
+    >
       {mode === "sign-up" && (
         <label className="block text-sm font-medium">
           Your name
@@ -73,7 +80,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           {error}
         </p>
       )}
-      <button disabled={busy} className="primary w-full">
+      <button type="submit" disabled={busy} className="primary w-full">
         {busy ? "Please wait…" : mode === "sign-up" ? "Create account" : "Sign in"}
       </button>
     </form>
