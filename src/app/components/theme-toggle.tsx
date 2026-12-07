@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = theme === "dark" ? "#0b1720" : "#f7f8f5";
+}
+
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("light");
 
@@ -11,13 +17,13 @@ export function ThemeToggle() {
     const saved = window.localStorage.getItem("leadloop-theme");
     const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     const initial: Theme = saved === "dark" || saved === "light" ? saved : preferred;
-    document.documentElement.dataset.theme = initial;
+    applyTheme(initial);
     setTheme(initial);
   }, []);
 
   function toggleTheme() {
     const next: Theme = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    applyTheme(next);
     window.localStorage.setItem("leadloop-theme", next);
     setTheme(next);
   }
