@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { AuthForm } from "../components/auth-form";
-import { ThemeToggle } from "../components/theme-toggle";
+import ThemeToggle from "../components/theme-toggle";
 
 export default function SignInPage() {
   return (
