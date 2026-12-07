@@ -10,7 +10,7 @@ function applyTheme(theme: Theme) {
   if (themeColor) themeColor.content = theme === "dark" ? "#0b1720" : "#f7f8f5";
 }
 
-export function ThemeToggle() {
+export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
