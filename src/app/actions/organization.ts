@@ -42,7 +42,49 @@ export async function createOrganizationAction(formData: FormData) {
       body: { organizationId },
       headers: await headers(),
     });
-  } catch {
+  } catch (error) {
+    const driverErrors: Array<Record<string, unknown>> = [];
+    let currentError: unknown = error;
+
+    for (let depth = 0; depth < 5 && currentError; depth += 1) {
+      if (typeof currentError !== "object" || currentError === null) {
+        driverErrors.push({ value: String(currentError) });
+        break;
+      }
+
+      const candidate = currentError as {
+        name?: unknown;
+        message?: unknown;
+        code?: unknown;
+        severity?: unknown;
+        detail?: unknown;
+        constraint?: unknown;
+        schema?: unknown;
+        table?: unknown;
+        column?: unknown;
+        position?: unknown;
+        routine?: unknown;
+        cause?: unknown;
+      };
+
+      driverErrors.push({
+        name: candidate.name,
+        message: candidate.message,
+        code: candidate.code,
+        severity: candidate.severity,
+        detail: candidate.detail,
+        constraint: candidate.constraint,
+        schema: candidate.schema,
+        table: candidate.table,
+        column: candidate.column,
+        position: candidate.position,
+        routine: candidate.routine,
+      });
+
+      currentError = candidate.cause;
+    }
+
+    console.error("[Leadloop] Workspace creation driver errors:", driverErrors);
     return { ok: false as const, message: "The organization could not be created." };
   }
 
