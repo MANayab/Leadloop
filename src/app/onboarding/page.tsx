@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getOptionalSession } from "@/lib/auth/session";
 
 import { OrganizationForm } from "../components/organization-form";
-import { ThemeToggle } from "../components/theme-toggle";
+import ThemeToggle from "../components/theme-toggle";
 
 export default async function OnboardingPage() {
   const session = await getOptionalSession();
